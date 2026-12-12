@@ -93,3 +93,27 @@ def test_a_damaged_or_hostile_pack_is_refused(tmp_path):
     with pytest.raises(ValueError, match="unexpected member"):
         hs.unpack(bad, dst)
     assert not (tmp_path / "outside.txt").exists()
+
+
+def test_failed_run_saves_checks_without_touching_the_state(tmp_path):
+    root, store_dir = tmp_path / "repo", tmp_path / "store"
+    _tree(root)
+    store = hs.DirStore(store_dir)
+    hs.push(root, store)
+    state_before = (store_dir / hs.STATE).read_bytes()
+    (root / "data/checks/financials_issues.csv").write_bytes(b"open warnings")
+    name = hs.push_failed(root, store, "2026-12-09T0654Z-run8")
+    assert name == "failed-runs/2026-12-09T0654Z-run8-checks.tar"
+    assert (store_dir / hs.STATE).read_bytes() == state_before          # the data's state stays the last good one
+    with tarfile.open(store_dir / name) as t:
+        names = set(t.getnames()) - {hs.MTIMES}
+    assert names == {"data/checks/issues.csv", "data/checks/financials_issues.csv"}
+    back = tmp_path / "back"                                             # a later pull ignores it
+    hs.pull(back, store)
+    assert not (back / "failed-runs").exists()
+
+
+def test_failed_run_without_checks_sends_nothing(tmp_path):
+    store_dir = tmp_path / "store"
+    assert hs.push_failed(tmp_path / "empty", hs.DirStore(store_dir), "x") is None
+    assert not store_dir.exists()

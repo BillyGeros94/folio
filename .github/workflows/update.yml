@@ -39,7 +39,14 @@ jobs:
       - name: Pull the data
         run: python tools/hf_sync.py pull
       - name: Update
+        id: update
         run: python -m pipeline.update
+      # a stopped update: its check reports go to the private dataset (failed-runs/), never to the public run page
+      # (D54); the dataset's data is not touched
+      - name: Keep the check reports of a failed update
+        if: failure() && steps.update.outcome == 'failure'
+        continue-on-error: true
+        run: python tools/hf_sync.py failed --message "$(date -u +%Y-%m-%dT%H%MZ)-run${{ github.run_number }}"
       - name: Push what changed
         run: python tools/hf_sync.py push --message "update $(date -u +%Y-%m-%dT%H:%MZ)"
       - name: Summary (aggregate numbers only)

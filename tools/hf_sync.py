@@ -5,6 +5,7 @@ database; GitHub's runner and the app start empty and pull it; the update pushes
   python tools/hf_sync.py push            pack and upload the changed packs, one commit (after a successful update)
   python tools/hf_sync.py pull            download and unpack everything an update needs
   python tools/hf_sync.py pull --only serving.duckdb      the app: its database alone
+  python tools/hf_sync.py failed --message "<run>"         a failed update: its check reports to failed-runs/
 
 The dataset and the token come from the environment (HF_DATASET, e.g. 'owner/mimir-data'; HF_TOKEN), never from the
 repo; the token is never printed. HF_STORE=<folder> uses a local folder instead of Hugging Face (tests, a dry run).
@@ -131,6 +132,7 @@ class DirStore:
         self.folder.mkdir(parents=True, exist_ok=True)
         for name, src in files.items():
             tmp = self.folder / (name + ".part")
+            tmp.parent.mkdir(parents=True, exist_ok=True)          # a name may hold a folder (failed-runs/)
             shutil.copyfile(src, tmp)
             tmp.replace(self.folder / name)
 
@@ -225,6 +227,27 @@ def push(root: Path, store, message: str = "update") -> list[str]:
         return names
 
 
+FAILED_DIR = "failed-runs"
+FAILED_FROM = "data/checks"
+
+
+def push_failed(root: Path, store, label: str) -> str | None:
+    """A failed update keeps its check reports where only the owner reads them (D54): data/checks as one tar under
+    failed-runs/ in the private dataset, beside the packs. state.json is not touched, so a pull, the next update and
+    the app never see it; the dataset's data stays the last good state."""
+    base = root / FAILED_FROM
+    files = [f.relative_to(root).as_posix() for f in sorted(base.rglob("*")) if f.is_file()] if base.exists() else []
+    if not files:
+        return None
+    safe = "".join(c if c.isalnum() or c in "-_" else "-" for c in label).strip("-") or "run"
+    name = f"{FAILED_DIR}/{safe}-checks.tar"
+    with tempfile.TemporaryDirectory() as tmp:
+        out = Path(tmp) / "checks.tar"
+        make_pack(root, files, out)
+        store.put({name: out}, f"failed update {label}: check reports")
+    return name
+
+
 def pull(root: Path, store, only: list[str] | None = None) -> dict:
     """Download, check and unpack; returns name -> files restored. A pack whose checksum differs stops the pull."""
     got = {}
@@ -256,9 +279,9 @@ def pull(root: Path, store, only: list[str] | None = None) -> dict:
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("action", choices=["status", "push", "pull"])
+    ap.add_argument("action", choices=["status", "push", "pull", "failed"])
     ap.add_argument("--only", nargs="*", help="pull: these packs or files only (e.g. serving.duckdb)")
-    ap.add_argument("--message", default="update", help="push: the commit message")
+    ap.add_argument("--message", default="update", help="push: the commit message; failed: the run's label")
     args = ap.parse_args(argv)
     root, store = Path.cwd(), store_from_env()
     if args.action == "status":
@@ -270,6 +293,10 @@ def main(argv: list[str] | None = None) -> int:
     if args.action == "push":
         names = push(root, store, args.message)
         print("pushed:", ", ".join(names) if names else "nothing changed")
+        return 0
+    if args.action == "failed":
+        name = push_failed(root, store, args.message)
+        print("check reports saved:", name if name else "none (no data/checks)")
         return 0
     got = pull(root, store, args.only)
     print("pulled:", ", ".join(f"{n} ({k} files)" for n, k in got.items()))
