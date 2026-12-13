@@ -380,3 +380,67 @@ def test_a_lock_whose_number_was_given_to_a_newer_program_is_taken_over(sandbox)
     assert not update.holds_lock(os.getpid())
     update.take_lock()
     assert lock.read_text() == str(os.getpid()) and update.holds_lock(os.getpid())
+
+
+# ---- 2026-12-13: an open warning on a figure published before the update does not stop it
+
+ISSUE_COLS = ["check", "severity", "company_id", "fiscal_year_end", "metric", "detail", "explanation"]
+
+
+def _figs(values: dict) -> pd.DataFrame:
+    return pd.DataFrame({"company_id": list(values), "fiscal_year_end": "2024-12-31", "metric": "revenue",
+                         "value": list(values.values())})
+
+
+def test_only_errors_and_warnings_on_new_figures_block():
+    old = _figs({"A": 10.0, "B": 5.0, "C": 7.0})
+    now = _figs({"A": 10.0, "B": 6.0, "C": 7.0, "N": 1.0})
+    issues = pd.DataFrame([("vs_yahoo", "warning", "A", "2024-12-31", "revenue", "x", None),      # published: passes
+                           ("vs_yahoo", "warning", "B", "2024-12-31", "revenue", "x", None),      # changed: blocks
+                           ("vs_yahoo", "warning", "N", "2024-12-31", "revenue", "x", None),      # new company: blocks
+                           ("sign", "error", "C", "2024-12-31", "revenue", "x", None),            # an error: blocks
+                           ("jump", "warning", "B", "2024-12-31", "revenue", "x", "a rule")],     # explained: ignored
+                          columns=ISSUE_COLS)
+    assert update.on_published_figures(issues, now, old).tolist() == [True, False, False, True, False]
+    stuck = update.still_blocking(issues, now, old)
+    assert sorted(stuck.company_id) == ["B", "C", "N"]
+
+
+def _run_with_moved_reference(sandbox, issues_rows):
+    """A and B published; the build rebuilds B (a new figure) and adds N; the checks give issues_rows both times."""
+    _figs({"A": 10.0, "B": 5.0}).to_parquet(sandbox.files["FIN"])
+    (sandbox.tmp / "fingerprints.csv").write_text("company_id,fingerprint\nA,a\nB,b\n")
+
+    def build():
+        _figs({"A": 10.0, "B": 6.0, "N": 1.0}).to_parquet(sandbox.files["FIN"])
+        (sandbox.tmp / "fingerprints.csv").write_text("company_id,fingerprint\nA,a\nB,b2\nN,n\n")
+
+    def check():
+        pd.DataFrame(issues_rows, columns=ISSUE_COLS).to_csv(sandbox.files["ISSUES"], index=False)
+    sandbox.actions["pipeline.build_financials"] = build
+    sandbox.actions["pipeline.check_financials"] = check
+    return update.main(["--no-fetch"])
+
+
+def test_a_moved_reference_on_published_figures_does_not_stop_the_update(sandbox):
+    """Yahoo moved: A (not rebuilt) and B's published figure warn. B is held and put back; the update publishes."""
+    rows = [("vs_yahoo", "warning", "A", "2024-12-31", "revenue", "ours 10 vs Yahoo 4", None),
+            ("vs_yahoo", "warning", "B", "2024-12-31", "revenue", "ours 5 vs Yahoo 2", None)]
+    assert _run_with_moved_reference(sandbox, rows) == 0
+    fin = pd.read_parquet(sandbox.files["FIN"]).set_index("company_id").value.to_dict()
+    assert fin == {"A": 10.0, "B": 5.0, "N": 1.0}           # B as published, N new and clean
+    s = sandbox.summary()
+    assert "STOPPED" not in s and ["pipeline.build_db"] in sandbox.calls
+    assert "kept as they were (to review): 2" in s and "  A: vs_yahoo revenue 2024-12-31" in s
+
+
+def test_an_error_or_a_warning_on_a_new_figure_still_stops_it(sandbox):
+    warn_new = [("vs_yahoo", "warning", "N", "2024-12-31", "revenue", "x", None)]          # N is held, never published
+    assert _run_with_moved_reference(sandbox, warn_new) == 1
+    assert "STOPPED: after holding back" in sandbox.summary()
+    assert pd.read_parquet(sandbox.files["FIN"]).set_index("company_id").value.to_dict() == {"A": 10.0, "B": 5.0}
+    sandbox.calls.clear()
+    error_old = [("sign", "error", "A", "2024-12-31", "revenue", "x", None)]               # on a published figure
+    assert _run_with_moved_reference(sandbox, error_old) == 1
+    assert "companies the update did not rebuild have errors" in sandbox.summary()
+    assert ["pipeline.build_db"] not in sandbox.calls

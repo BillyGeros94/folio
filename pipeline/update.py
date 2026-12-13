@@ -8,8 +8,11 @@
               figures, fingerprint and dropped-revenue rows go back to what they were before the
               update (a new company is left out), so the next update tries it again. Its new
               figures are kept for review in data/checks/update_held_figures.parquet and the
-              findings in data/checks/update_held.csv. The checks then run again and must be
-              clean (0 errors, 0 open warnings); otherwise the update stops.
+              findings in data/checks/update_held.csv. The checks then run again and must show
+              0 errors, and open warnings only on figures published before the update (the same
+              value for the company, year and metric); otherwise the update stops. Those warnings
+              come from a moved reference (Yahoo, prices), not from the update: their figures stay
+              as they were, listed in the summary for review (2026-12-13).
   4. db       build_db: the database is replaced only when it is built in full; then build_serving
               (the agent's database, D66) - a failure there is reported, the app keeps the previous one.
   5. summary  printed and written to data/checks/update_summary.txt.
@@ -378,6 +381,34 @@ def held_report(issues: pd.DataFrame, held: set, fin_new: pd.DataFrame) -> pd.Da
     return bad[["company_id", "check", "severity", "fiscal_year_end", "metric", "new_figure", "detail"]]
 
 
+def on_published_figures(issues: pd.DataFrame, fin: pd.DataFrame, old_fin: pd.DataFrame) -> pd.Series:
+    """True where an issue's figure is the one published before this update: the same value for its company, year and
+    metric. 2026-12-13: Yahoo changed its revenue for Amdocs and Novo Nordisk, figures published since November turned
+    into open warnings, and four updates in a row stopped with nothing of theirs changed."""
+    key = ["company_id", "fiscal_year_end", "metric"]
+
+    def values(f: pd.DataFrame) -> pd.Series:
+        f = f.assign(fiscal_year_end=f.fiscal_year_end.astype(str).str[:10], value=pd.to_numeric(f.value, errors="coerce"))
+        return f.drop_duplicates(key, keep=False).set_index(key).value     # a key held twice is never taken as the same
+
+    now, before = values(fin), values(old_fin)
+    out = []
+    for r in issues.itertuples():
+        k = (r.company_id, str(r.fiscal_year_end)[:10], r.metric)
+        out.append(bool(k in now.index and k in before.index and pd.notna(now[k]) and pd.notna(before[k])
+                        and abs(now[k] - before[k]) <= 1e-9 * max(abs(now[k]), abs(before[k]), 1.0)))
+    return pd.Series(out, index=issues.index, dtype=bool)
+
+
+def still_blocking(issues: pd.DataFrame, fin: pd.DataFrame, old_fin: pd.DataFrame) -> pd.DataFrame:
+    """What stops a publish: every error, and every open warning on a figure that was not published before the update.
+    An open warning on a figure already published stays open in the checks, its figure as it was."""
+    bad = issues[(issues.severity == "error") | ((issues.severity == "warning") & issues.explanation.isna())]
+    if bad.empty:
+        return bad
+    return bad[(bad.severity == "error") | ~on_published_figures(bad, fin, old_fin)]
+
+
 def open_counts() -> tuple[int, int]:
     i = pd.read_csv(ISSUES, dtype=str)
     return int((i.severity == "error").sum()), int(((i.severity == "warning") & i.explanation.isna()).sum())
@@ -447,12 +478,15 @@ def main(argv: list[str] | None = None) -> int:
 
         run("pipeline.check_financials")
         held, elsewhere = to_hold(pd.read_csv(ISSUES, dtype=str), rebuilt)
-        if len(elsewhere):
-            raise UpdateStopped(f"{elsewhere.company_id.nunique()} companies the update did not rebuild have errors or open "
-                                f"warnings: the checks or reviews changed. See {ISSUES}")
+        # the figures published before the update (the snapshot); none on a first build
+        old_fin = pd.read_parquet(BACKUP / FIN.name) if (BACKUP / FIN.name).exists() else pd.DataFrame(
+            columns=["company_id", "fiscal_year_end", "metric", "value"])
+        stuck = still_blocking(elsewhere, pd.read_parquet(FIN), old_fin)
+        if len(stuck):
+            raise UpdateStopped(f"{stuck.company_id.nunique()} companies the update did not rebuild have errors or open "
+                                f"warnings on figures not published before: the checks or reviews changed. See {ISSUES}")
         if held:
             fin_new = pd.read_parquet(FIN)
-            old_fin = pd.read_parquet(BACKUP / FIN.name)
             old_dropped = pd.read_csv(BACKUP / DROPPED.name, dtype=str) if (BACKUP / DROPPED.name).exists() else None
             report = held_report(pd.read_csv(ISSUES, dtype=str), held, fin_new)
             write_csv(report, HELD, index=False)
@@ -471,13 +505,19 @@ def main(argv: list[str] | None = None) -> int:
                                               for r in report[report.company_id == c].head(3).itertuples())
                       for c in sorted(held)]
             run("pipeline.check_financials", "--put-back", str(HELD))
-            e, o = open_counts()
-            if e or o:
-                raise UpdateStopped(f"after holding back, the checks still show {e} errors and {o} open warnings: the figures from before the update fail too, so the checks or the reviews changed. See {ISSUES}")
+            stuck = still_blocking(pd.read_csv(ISSUES, dtype=str), fin, old_fin)
+            if len(stuck):
+                e = int((stuck.severity == "error").sum())
+                raise UpdateStopped(f"after holding back, the checks still show {e} errors and {len(stuck) - e} open warnings on figures not published before: the checks or the reviews changed. See {ISSUES}")
         else:
             for f in (HELD, HELD_FIGURES, HELD_FP, HELD_DROPPED):
                 f.unlink(missing_ok=True)
             lines.append("companies held back: 0")
+        left = pd.read_csv(ISSUES, dtype=str)
+        left = left[(left.severity == "warning") & left.explanation.isna()]
+        if len(left):                          # published before, unchanged: a moved reference, for review
+            lines.append(f"open warnings on figures published before the update, kept as they were (to review): {len(left)}")
+            lines += [f"  {r.company_id}: {r.check} {r.metric} {str(r.fiscal_year_end)[:10]}" for r in left.head(30).itertuples()]
 
         run("pipeline.build_db")
         BUILDING.unlink(missing_ok=True)       # the build is published: nothing to put back any more

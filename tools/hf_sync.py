@@ -6,6 +6,8 @@ database; GitHub's runner and the app start empty and pull it; the update pushes
   python tools/hf_sync.py pull            download and unpack everything an update needs
   python tools/hf_sync.py pull --only serving.duckdb      the app: its database alone
   python tools/hf_sync.py failed --message "<run>"         a failed update: its check reports to failed-runs/
+  python tools/hf_sync.py review reviews.csv              reviewed warnings into reference/reviewed_warnings.csv
+                                                          (refused while an update runs; nothing else changes)
 
 The dataset and the token come from the environment (HF_DATASET, e.g. 'owner/mimir-data'; HF_TOKEN), never from the
 repo; the token is never printed. HF_STORE=<folder> uses a local folder instead of Hugging Face (tests, a dry run).
@@ -20,6 +22,7 @@ dataset is never half old, half new; a pull checks every pack against the state'
 from __future__ import annotations
 
 import argparse
+import csv
 import hashlib
 import io
 import json
@@ -248,6 +251,83 @@ def push_failed(root: Path, store, label: str) -> str | None:
     return name
 
 
+REVIEWED = "reference/reviewed_warnings.csv"
+REVIEW_KEY = ["check", "company_id", "fiscal_year_end", "metric"]
+REVIEW_PACK = "records.tar"
+GITHUB_REPO = "BillyGeros94/foliolab"
+
+
+def update_running(repo: str = GITHUB_REPO) -> bool:
+    """An update queued or running on GitHub (public API, no token). It pulled the dataset before a review was added
+    and pushes its own records.tar at the end, so a review sent now would be lost: refused until it is done."""
+    import urllib.request
+    for status in ("in_progress", "queued"):
+        url = f"https://api.github.com/repos/{repo}/actions/workflows/update.yml/runs?status={status}&per_page=1"
+        req = urllib.request.Request(url, headers={"Accept": "application/vnd.github+json", "User-Agent": "hf-sync"})
+        with urllib.request.urlopen(req, timeout=30) as r:
+            if json.load(r).get("total_count", 0):
+                return True
+    return False
+
+
+def read_reviews(path: Path) -> list[dict]:
+    """Reviewed warnings to add: REVIEW_KEY, an explanation and the figure it was checked against (D52), all filled."""
+    with open(path, encoding="utf-8-sig", newline="") as fh:
+        rows = list(csv.DictReader(fh))
+    for i, r in enumerate(rows, 2):
+        missing = [c for c in REVIEW_KEY + ["explanation", "checked_value"] if not (r.get(c) or "").strip()]
+        if missing:
+            raise SystemExit(f"{path.name} line {i}: {', '.join(missing)} empty")
+        try:
+            float(r["checked_value"])
+        except ValueError:
+            raise SystemExit(f"{path.name} line {i}: checked_value {r['checked_value']!r} is not a number") from None
+    return rows
+
+
+def add_reviews(store, rows: list[dict], message: str) -> tuple[int, int]:
+    """Add reviewed warnings to reference/reviewed_warnings.csv in the dataset, touching nothing else: records.tar is
+    downloaded and checked, the rows added (a row for the same warning is replaced: the new review is the one that
+    holds), the pack sent back with the state in one commit; every other pack's entry stays as it was.
+    Returns (added, replaced)."""
+    with tempfile.TemporaryDirectory() as tmp:
+        work = Path(tmp)
+        root = work / "root"
+        root.mkdir()
+        state = remote_state(store, work)
+        info = state.get(REVIEW_PACK)
+        if not info:
+            raise SystemExit(f"the dataset has no {REVIEW_PACK}")
+        pack = work / REVIEW_PACK
+        if not store.get(REVIEW_PACK, pack) or (info.get("sha256") and sha256(pack) != info["sha256"]):
+            raise SystemExit(f"{REVIEW_PACK}: missing or its checksum differs from the state: nothing changed")
+        unpack(pack, root)
+        pack.unlink()
+        target = root / REVIEWED
+        if not target.exists():
+            raise SystemExit(f"{REVIEWED} is not in {REVIEW_PACK}: nothing changed")
+        with open(target, encoding="utf-8-sig", newline="") as fh:
+            reader = csv.DictReader(fh)
+            fields, old = list(reader.fieldnames or []), list(reader)
+        for c in REVIEW_KEY + ["explanation", "checked_value"]:
+            if c not in fields:
+                fields.append(c)
+        key = lambda r: tuple((r.get(c) or "").strip() for c in REVIEW_KEY)
+        new_keys = {key(r) for r in rows}
+        kept = [r for r in old if key(r) not in new_keys]
+        with open(target, "w", encoding="utf-8", newline="") as fh:
+            w = csv.DictWriter(fh, fieldnames=fields, extrasaction="ignore", lineterminator="\n")
+            w.writeheader()
+            w.writerows(kept)
+            w.writerows({c: (r.get(c) or "").strip() for c in fields} for r in rows)
+        files = pack_files(root, REVIEW_PACK)
+        make_pack(root, files, pack)
+        state[REVIEW_PACK] = {**info, "listing": listing_digest(root, files), "files": len(files), "sha256": sha256(pack)}
+        (work / STATE).write_text(json.dumps(state, indent=1), encoding="utf-8")
+        store.put({REVIEW_PACK: pack, STATE: work / STATE}, message)       # one commit: the pack and the state
+        return len(new_keys), len(old) - len(kept)
+
+
 def pull(root: Path, store, only: list[str] | None = None) -> dict:
     """Download, check and unpack; returns name -> files restored. A pack whose checksum differs stops the pull."""
     got = {}
@@ -279,10 +359,21 @@ def pull(root: Path, store, only: list[str] | None = None) -> dict:
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("action", choices=["status", "push", "pull", "failed"])
+    ap.add_argument("action", choices=["status", "push", "pull", "failed", "review"])
+    ap.add_argument("file", nargs="?", help="review: the CSV of reviewed warnings (check, company_id, fiscal_year_end, "
+                                            "metric, explanation, checked_value)")
     ap.add_argument("--only", nargs="*", help="pull: these packs or files only (e.g. serving.duckdb)")
     ap.add_argument("--message", default="update", help="push: the commit message; failed: the run's label")
     args = ap.parse_args(argv)
+    if args.action == "review":                    # checked before the token is read: a bad file changes nothing
+        if not args.file:
+            raise SystemExit("review needs the CSV of reviewed warnings")
+        rows = read_reviews(Path(args.file))
+        if update_running():
+            raise SystemExit("an update is queued or running on GitHub: try again when it has finished")
+        added, replaced = add_reviews(store_from_env(), rows, f"reviewed warnings: {len(rows)} from {Path(args.file).name}")
+        print(f"reviewed warnings saved: {added} ({replaced} earlier reviews of the same warnings replaced)")
+        return 0
     root, store = Path.cwd(), store_from_env()
     if args.action == "status":
         with tempfile.TemporaryDirectory() as tmp:

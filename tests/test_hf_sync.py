@@ -117,3 +117,56 @@ def test_failed_run_without_checks_sends_nothing(tmp_path):
     store_dir = tmp_path / "store"
     assert hs.push_failed(tmp_path / "empty", hs.DirStore(store_dir), "x") is None
     assert not store_dir.exists()
+
+
+# ---- review: reviewed warnings into the dataset's reference/reviewed_warnings.csv, nothing else touched
+
+def _reviewed_store(tmp_path):
+    root, store_dir = tmp_path / "repo", tmp_path / "store"
+    _tree(root)
+    (root / hs.REVIEWED).write_text("check,company_id,fiscal_year_end,metric,explanation,checked_value\n"
+                                    "jump,A,2024-12-31,revenue,old review,10.0\n"
+                                    "vs_yahoo,B,2024-12-31,revenue,kept,5.0\n", encoding="utf-8")
+    store = hs.DirStore(store_dir)
+    hs.push(root, store)
+    return store, store_dir
+
+
+def _review_file(tmp_path, rows):
+    f = tmp_path / "reviews.csv"
+    f.write_text("check,company_id,fiscal_year_end,metric,explanation,checked_value\n" + "".join(r + "\n" for r in rows),
+                 encoding="utf-8")
+    return f
+
+
+def test_review_adds_rows_and_changes_only_the_records_pack(tmp_path):
+    store, store_dir = _reviewed_store(tmp_path)
+    before = json.loads((store_dir / hs.STATE).read_text())
+    rows = hs.read_reviews(_review_file(tmp_path, ["vs_yahoo,C,2025-12-31,revenue,Yahoo's figure is wrong,309064000000.0",
+                                                   "jump,A,2024-12-31,revenue,new review,11.0"]))
+    assert hs.add_reviews(store, rows, "test") == (2, 1)            # one new, one replacing the earlier review of A
+    after = json.loads((store_dir / hs.STATE).read_text())
+    assert {n for n in after if after[n] != before[n]} == {hs.REVIEW_PACK}
+    back = tmp_path / "back"
+    hs.pull(back, store)
+    text = (back / hs.REVIEWED).read_text(encoding="utf-8")
+    assert "old review" not in text and "kept" in text and "new review,11.0" in text and "309064000000.0" in text
+    assert (back / "reference/value_fixes.csv").read_bytes() == b"v"     # the rest of the pack as it was
+    assert hs.local_state(back)[hs.REVIEW_PACK]["listing"] == after[hs.REVIEW_PACK]["listing"]   # next update: no change
+
+
+def test_review_refuses_a_row_without_its_figure_or_explanation(tmp_path):
+    for bad in ["vs_yahoo,C,2025-12-31,revenue,why,", "vs_yahoo,C,2025-12-31,revenue,,1.0", "vs_yahoo,C,2025-12-31,revenue,why,n/a"]:
+        with pytest.raises(SystemExit):
+            hs.read_reviews(_review_file(tmp_path, [bad]))
+
+
+def test_review_is_refused_while_an_update_runs(tmp_path, monkeypatch):
+    store, store_dir = _reviewed_store(tmp_path)
+    before = (store_dir / hs.REVIEW_PACK).read_bytes()
+    monkeypatch.setenv("HF_STORE", str(store_dir))
+    monkeypatch.setattr(hs, "update_running", lambda repo=hs.GITHUB_REPO: True)
+    f = _review_file(tmp_path, ["vs_yahoo,C,2025-12-31,revenue,why,1.0"])
+    with pytest.raises(SystemExit, match="update is queued or running"):
+        hs.main(["review", str(f)])
+    assert (store_dir / hs.REVIEW_PACK).read_bytes() == before
