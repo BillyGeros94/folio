@@ -254,7 +254,7 @@ def push_failed(root: Path, store, label: str) -> str | None:
 REVIEWED = "reference/reviewed_warnings.csv"
 REVIEW_KEY = ["check", "company_id", "fiscal_year_end", "metric"]
 REVIEW_PACK = "records.tar"
-GITHUB_REPO = "BillyGeros94/foliolab"
+GITHUB_REPO = "BillyGeros94/folio"
 
 
 def update_running(repo: str = GITHUB_REPO) -> bool:

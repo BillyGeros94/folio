@@ -1,10 +1,10 @@
-# FolioLab
+# Folio
 
 Ask **Folio** about listed companies and economies in plain English, and get an answer the way an analyst would give it: a few sentences, a table, an interactive chart and the reports every figure came from.
 
 *"Top 10 European banks by return on equity in 2024"* · *"How did Eurobank's net income change since 2021?"* · *"Compare Microsoft and ASML revenue in dollars"* · *"Which Greek banks are the largest?"*
 
-**Live app:** [foliolab-billygeros.streamlit.app](https://foliolab-billygeros.streamlit.app)
+**Live app:** [folio-billygeros.streamlit.app](https://folio-billygeros.streamlit.app)
 
 **Every number comes from a database built from official filings.** The language model chooses how to answer and writes the prose; it never states a figure from memory and never does arithmetic. When the data cannot answer, Folio says so or asks back, and it never gives investment advice.
 

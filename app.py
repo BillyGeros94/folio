@@ -1,4 +1,4 @@
-"""FolioLab: ask Folio about listed companies' financials and get the answer with its chart, table and sources (agent
+"""Folio: ask about listed companies' financials and get the answer with its chart, table and sources (agent
 step 7).
 
     streamlit run app.py
@@ -18,7 +18,7 @@ import time
 import pandas as pd
 import streamlit as st
 
-BRAND = "FolioLab"          # the app's name, written only here (page title, top bar, method)
+BRAND = "Folio"             # the app's name, written only here (page title, top bar, method)
 ASSISTANT = "Folio"         # the one you ask (the input), written only here
 TAGLINE = "Companies and economies, analysed at the source."
 MAX_QUESTIONS = 40          # a visitor's questions per session: the free model quota is shared
