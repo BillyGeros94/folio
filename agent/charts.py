@@ -40,7 +40,19 @@ def chart_css() -> str:
         for prop in ("fill", "stroke"):
             rules.append(f'[data-testid="stPlotlyChart"] [style*="{prop}: {rgb}"] {{ {prop}: light-dark({lo}, {hi}) !important; }}')
     return "\n".join(rules)
-MAX_SERIES = 8             # more series: the template splits or folds them; never a generated colour
+
+
+def phone_pull(fig: go.Figure) -> int:
+    """How far the app may slide a chart up under its title on a phone, where plotly's own title is hidden: the top
+    margin, less what still shows in it - half of the top figure on the axis, a legend over the plot, a label above it
+    (the peers' median) (2026-12-15 stress test)."""
+    top = fig.layout.margin.t or 0
+    up = (fig.layout.showlegend and (fig.layout.legend.y or 0) >= 1) or any(
+        str(a.yref or "").endswith("domain") or a.yref == "paper" for a in fig.layout.annotations or [])
+    return max(0, top - (66 if up else 22))       # a legend over the plot may take two rows on a phone
+
+
+MAX_SERIES = 8            # more series: the template splits or folds them; never a generated colour
 MAX_LABELLED = 20          # bars labelled with their value at the tip (a long ranking: the axis and tooltip carry it)
 
 
@@ -53,7 +65,8 @@ def scale(values) -> tuple[float, str]:
     return 1.0, ""
 
 
-TITLE_LINE = 64             # characters on one title line before it breaks (a plotly title never wraps by itself)
+LEGEND_NAME = 34            # characters of a series' name in a legend (one line; a phone is about 300px wide)
+TITLE_LINE = 64            # characters on one title line before it breaks (a plotly title never wraps by itself)
 PANEL_TITLE = 22            # a side title of one of two stacked panels: the panel is short
 
 
@@ -101,6 +114,13 @@ def _layout(fig: go.Figure, title: str, mode: str, legend: bool, height: int = 4
     lines = title.count("<br>")                # a long title takes more room above the plot
     # a legend of long names wraps to several rows and grew up over the title (2026-11-30): then it goes below the
     # plot, with room made for its rows
+    if legend:
+        # a legend entry never wraps, so a long name ran off a phone's screen (2026-12-15 stress test: "Taiwan
+        # Semiconductor Manufacturing Company Limited"): the legend shows it shortened; each tooltip already carries
+        # the whole name in its own text
+        for tr in fig.data:
+            if tr.name and len(tr.name) > LEGEND_NAME:
+                tr.name = tr.name[:LEGEND_NAME - 1].rstrip(" ,-") + "…"
     names = [tr.name for tr in fig.data if tr.name and tr.showlegend is not False]
     rows = math.ceil(sum(len(n) + 5 for n in names) / 70) if legend and names else 0
     below = legend and rows > 1
@@ -114,7 +134,8 @@ def _layout(fig: go.Figure, title: str, mode: str, legend: bool, height: int = 4
         margin={"l": 12, "r": 24, "t": (72 if legend and not below else 52) + 22 * lines,
                 "b": 8 + (22 * rows + 36 if below else 0)},
         showlegend=legend,
-        legend={**leg, "font": {"color": t["ink2"], "size": 12}, "title": None, "itemsizing": "constant"},
+        # maxheight: room for all eight series; plotly's own cap gave a six-part legend a scroll bar (2026-12-15)
+        legend={**leg, "font": {"color": t["ink2"], "size": 12}, "title": None, "itemsizing": "constant", "maxheight": 240},
         hoverlabel={"bgcolor": t["surface"], "bordercolor": t["ink2"], "align": "left",
                     "font": {"family": FONT, "color": t["ink"], "size": 13}},
         hoverdistance=40, spikedistance=-1,
@@ -126,6 +147,8 @@ def _layout(fig: go.Figure, title: str, mode: str, legend: bool, height: int = 4
             "title": {"font": {"color": t["muted"], "family": MONO, "size": 11}, "standoff": 12}, "automargin": True}
     fig.update_xaxes(**axis)
     fig.update_yaxes(**axis)
+    fig.update_xaxes(ticklabelstandoff=6)          # the first year clear of the lowest figure on the y-axis
+    _flat_years(fig)
     return fig
 
 
@@ -148,6 +171,14 @@ def _spikes(fig: go.Figure, t: dict) -> None:
     """A thin dotted line across the plot at the hovered year: the reader's place on a line chart."""
     fig.update_xaxes(showspikes=True, spikemode="across", spikesnap="data", spikethickness=1, spikedash="dot",
                      spikecolor=t["muted"])
+
+
+def _flat_years(fig: go.Figure) -> None:
+    """Years along the bottom stay level: plotly turned 17 of them on end on a phone, where they read badly. The app's
+    phone CSS shows every other year instead, from the latest back (2026-12-15 stress test)."""
+    xs = [x for tr in fig.data if getattr(tr, "orientation", None) != "h" and tr.x is not None for x in tr.x]
+    if xs and all(YEARS.match(str(x)) for x in xs):
+        fig.update_xaxes(tickangle=0)
 
 
 def _colours(names: list[str], mode: str) -> dict:
@@ -205,13 +236,16 @@ def line(series: dict, title: str, y_title: str, percent: bool = False, mode: st
         ys = [None if y is None else y / div for _, y in pts]
         # the latest point a little larger: where the story ends (one series; several keep equal marks)
         last = max((i for i, y in enumerate(ys) if y is not None), default=-1)
-        size = [11 if one and i == last else 8 for i in range(len(ys))] if len(pts) <= 40 else 8
+        # a dot on every point up to 24 of them: 40 monthly dots on five lines were beads on a phone (2026-12-15)
+        dots = len(pts) <= 24
+        size = [11 if one and i == last else 8 for i in range(len(ys))] if dots else 8
         fig.add_trace(go.Scatter(
-            x=xs, y=ys, name=name, mode="lines+markers" if len(pts) <= 40 else "lines",
+            x=xs, y=ys, name=name, mode="lines+markers" if dots else "lines",
             line={"width": 2, "color": colours[name], "shape": "linear"},
             marker={"size": size, "color": colours[name], "line": {"width": 2, "color": t["surface"]}},
-            # one series: a faint wash of its colour under the line (several would muddy each other)
-            **({"fill": "tozeroy", "fillcolor": _wash(colours[name])} if one else {}),
+            # one series: a faint wash of its colour under the line (several would muddy each other); never across a
+            # missing year, where the wash ran on under a broken line as if the figure were there
+            **({"fill": "tozeroy", "fillcolor": _wash(colours[name])} if one and None not in ys else {}),
             hovertemplate=f"<b>{name}</b><br>%{{x}}: %{{y:{'.1%' if percent else ',.2f'}}}{' ' + suffix if suffix else ''}<extra></extra>"))
     _layout(fig, title, mode, legend=len(series) > 1)
     ticks = _ticks(percent, div, vals, pad=True)
@@ -237,9 +271,12 @@ def line(series: dict, title: str, y_title: str, percent: bool = False, mode: st
         y = dict(series.get(name, [])).get(x)
         if y is None or x not in cats:
             continue
+        # a point below zero is labelled below it: above, the label sat on the line falling into the loss
+        # (2026-12-15); never so near the bottom that the label would reach the years
+        below = y < 0 and shown and y / div > min(shown) + 0.2 * ((max(shown) - min(shown)) or 1)
         fig.add_annotation(x=x if dates else cats.index(x), y=y / div, text=text, showarrow=True, arrowhead=0,
-                           arrowwidth=1, arrowcolor=t["muted"], ax=0, ay=-34, font={"size": 11, "color": t["ink2"]},
-                           bgcolor=t["surface"], borderpad=2)
+                           arrowwidth=1, arrowcolor=t["muted"], ax=0, ay=34 if below else -34,
+                           font={"size": 11, "color": t["ink2"]}, bgcolor=t["surface"], borderpad=2)
     return fig
 
 
@@ -261,9 +298,12 @@ def slope(series: dict, title: str, y_title: str, percent: bool = False, mode: s
             marker={"size": 9, "color": colours[name], "line": {"width": 2, "color": THEMES[mode]["surface"]}},
             hovertemplate=f"<b>{name}</b><br>%{{x}}: %{{y:{'.1%' if percent else ',.2f'}}}{' ' + suffix if suffix else ''}<extra></extra>"))
     _layout(fig, title, mode, legend=len(series) > 1)
-    fig.update_yaxes(title_text=axis_title(y_title, suffix), **_ticks(percent, div, vals, pad=True))
-    fig.update_xaxes(type="category", showgrid=False)
-    fig.update_layout(margin={"l": 64, "r": 64})
+    # the values are written at both ends, so the axis keeps only its title: its own figures sat on the left-hand
+    # values; and room inside the plot for those values, which the app's narrow margins cut ("3%", "22") on a phone
+    # (2026-12-15 stress test)
+    fig.update_yaxes(title_text=axis_title(y_title, suffix), showticklabels=False, showgrid=False,
+                     **_ticks(percent, div, vals, pad=True))
+    fig.update_xaxes(type="category", showgrid=True, range=[-0.55, 1.55])      # a hairline at each year
     return fig
 
 
@@ -364,8 +404,15 @@ def bars(items: list[tuple[str, float]], title: str, x_title: str, percent: bool
     whole = not percent and not multiple and div == 1 and all(v is None or float(v).is_integer() for _, v in items)
     if len(items) <= MAX_LABELLED:
         lab = ".1%" if percent else ",.0f" if whole else ",.1f"
-        fig.update_traces(texttemplate=f"%{{{'x' if horizontal else 'y'}:{lab}}}" + ("x" if multiple else ""),
-                          textposition="outside", textfont={"color": t["ink"], "size": 12, "family": FONT})
+        tpl = f"%{{{'x' if horizontal else 'y'}:{lab}}}" + ("x" if multiple else "")
+        # constraintext none: plotly shrank a label to its bar's width, to 6px on ten narrow columns (2026-12-15)
+        fig.update_traces(texttemplate=tpl, textposition="outside", constraintext="none", cliponaxis=False,
+                          textfont={"color": t["ink"], "size": 12, "family": FONT})
+        if not horizontal and not colour_by and len(items) > 8:
+            # many columns: their labels would touch on a phone, so only the latest year (or the last column) is
+            # written, as on board A; the axis and the tooltip carry the rest
+            last = max((i for i, v in enumerate(vals) if v is not None), default=-1)
+            fig.update_traces(texttemplate=[tpl if i == last else "" for i in range(len(vals))])
         fig.update_layout(margin={"r": 64})
     vax = {"title_text": axis_title(x_title, suffix), **_ticks(percent, div, [v for _, v in items])}
     if len(items) <= MAX_LABELLED:
@@ -376,10 +423,23 @@ def bars(items: list[tuple[str, float]], title: str, x_title: str, percent: bool
             lo, hi = min(min(vs), 0.0), max(max(vs), 0.0)
             pad = 0.2 * ((hi - lo) or abs(hi) or 1.0)
             vax["range"] = [lo - (pad if lo < 0 else 0), hi + (pad if hi > 0 else 0)]
+            if horizontal and lo < 0:
+                # the label of the longest negative bar needs its own width beside the names; on a phone the plot
+                # is about 150px, so the negative side gets that share of the axis (at most 0.36), else "-40.0%" sat
+                # on the company's name (2026-12-15 stress test)
+                chars = len(f"{lo:.1%}" if percent else f"{lo:,.1f}") + (1 if multiple else 0)
+                share = min(0.36, (chars * 7 + 10) / 150)
+                inner = (hi + (pad if hi > 0 else 0)) - lo
+                total = max(inner + pad, inner / (1 - share))
+                vax["range"][0] = vax["range"][1] - total
     if multiple:
         vax["ticksuffix"] = "x"
     if whole:
         vax["tickformat"] = ",d"
+    if len(items) <= MAX_LABELLED and not (not horizontal and not colour_by and len(items) > 8):
+        # every bar carries its figure, so the value axis keeps only its title (and the zero line): its own figures
+        # repeated them, and on a phone "200.0" ran into "400.0" (2026-12-15 stress test)
+        vax.update(showticklabels=False, showgrid=False)
     if horizontal:
         fig.update_xaxes(**vax)
         # a long name on two lines (2026-12-15: "LVMH Moët Hennessy Louis Vuitton SE" took a third of the width and
@@ -431,9 +491,12 @@ def bars_and_line(x: list, bar_values: list, bar_name: str, line_values: list, l
     fig.add_trace(go.Bar(x=x, y=[None if v is None else v / div for v in bar_values], name=bar_name,
                          marker={"color": _latest(bar_values, t), "line": {"width": 0}},
                          hovertemplate=f"<b>{bar_name}</b><br>%{{x}}: %{{y:,.2f}} {suffix}<extra></extra>"), row=1, col=1)
+    # the ratio in the app's blue, its latest year a little larger: one company's story, as on the bars above
+    last = max((i for i, v in enumerate(line_values) if v is not None), default=-1)
     fig.add_trace(go.Scatter(x=x, y=line_values, name=line_name, mode="lines+markers",
-                             line={"width": 2, "color": t["ink"]},
-                             marker={"size": 8, "color": t["ink"], "line": {"width": 2, "color": t["surface"]}},
+                             line={"width": 2, "color": t["single"]},
+                             marker={"size": [11 if i == last else 8 for i in range(len(line_values))],
+                                     "color": t["single"], "line": {"width": 2, "color": t["surface"]}},
                              hovertemplate=f"<b>{line_name}</b><br>%{{x}}: %{{y:.1%}}<extra></extra>"), row=2, col=1)
     _layout(fig, title, mode, legend=False, height=520)       # each panel's axis title names it
     _spikes(fig, t)
@@ -494,15 +557,40 @@ def segmented(parts: list[tuple[str, float]], title: str, mode: str = "light") -
         share = v / total if total else 0
         fig.add_trace(go.Bar(
             y=[""], x=[share], name=name, orientation="h", marker={"color": cols[name], "line": {"width": 2, "color": t["surface"]}},
-            text=[f"{share:.0%}" if share >= 0.06 else ""], textposition="inside", insidetextanchor="start",
+            # a share is written level, from 8% up: "7%" stood on end in its thin slice on a phone (2026-12-15)
+            text=[f"{share:.0%}" if share >= 0.08 else ""], textposition="inside", insidetextanchor="start",
+            textangle=0, constraintext="none",
             # dark text on the yellow bar in both themes: #0a0a0a, one step from the ink, so chart_css leaves it
             textfont={"color": "#0a0a0a" if cols[name] in ("#eda100", "#c98500") else "#ffffff", "size": 13},
             hovertemplate=f"<b>{name}</b><br>{share:.1%} of the total<extra></extra>"))
-    _layout(fig, title, mode, legend=True, height=190)
+    _layout(fig, title, mode, legend=True, height=230)
     fig.update_layout(barmode="stack", bargap=0.1, barcornerradius=4, legend={"traceorder": "normal"})
     fig.update_xaxes(tickformat=".0%", range=[0, 1], showgrid=False)
     fig.update_yaxes(showticklabels=False, showgrid=False)
     return fig
+
+
+def _swarm(values: list[float], mine: list[float], step: float = 0.2, levels: int = 4) -> list[float]:
+    """Heights for a strip's dots, so that peers with close values sit side by side instead of on one another (2026-12-15
+    stress test: 40 banks were one grey bar). Dots closer than a thirtieth of the spread (a dot's width on a phone)
+    stack up and down from the line; the ones beside the highlighted company only go down, under its name."""
+    vals = [v for v in values + mine if v is not None]
+    if not vals:
+        return [0.0] * len(values)
+    near = (max(vals) - min(vals)) / 30 or 1.0
+    placed: list[tuple[float, int]] = []
+    out = [0.0] * len(values)
+    for i in sorted(range(len(values)), key=lambda k: (values[k] is None, values[k])):
+        v = values[i]
+        if v is None:
+            continue
+        beside = any(abs(v - m) < 1.5 * near for m in mine if m is not None)
+        order = [0] + [s * k for k in range(1, levels + 1) for s in (1, -1)]
+        order = [lv for lv in order if not (beside and lv >= 0)] or [-1]
+        free = next((lv for lv in order if all(lv != l or abs(v - p) >= near for p, l in placed)), order[-1])
+        placed.append((v, free))
+        out[i] = free * step
+    return out
 
 
 def strip(points: list[tuple[str, float]], highlight: str, median: float, title: str, x_title: str,
@@ -515,7 +603,8 @@ def strip(points: list[tuple[str, float]], highlight: str, median: float, title:
     others = [(n, v) for n, v in points if n != highlight]
     me = [(n, v) for n, v in points if n == highlight]
     fig = go.Figure()
-    fig.add_trace(go.Scatter(x=[v / div for _, v in others], y=[0] * len(others), text=[n for n, _ in others],
+    fig.add_trace(go.Scatter(x=[v / div for _, v in others], y=_swarm([v for _, v in others], [v for _, v in me]),
+                             text=[n for n, _ in others],
                              mode="markers", name="Peers",
                              marker={"size": 10, "color": t["muted"], "opacity": 0.55, "line": {"width": 2, "color": t["surface"]}},
                              hovertemplate=f"<b>%{{text}}</b><br>%{{x:{fmt}}}{' ' + suffix if suffix else ''}<extra></extra>"))

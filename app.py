@@ -304,7 +304,8 @@ header[data-testid="stHeader"] button, header[data-testid="stHeader"] a { pointe
 [data-testid="stPlotlyChart"] .modebar-btn:hover path { fill: var(--blue) !important; }
 /* the hover line: plotly draws it twice, a wide outline under a thin line; one thin dotted line in both themes */
 [data-testid="stPlotlyChart"] .spikeline { stroke: var(--muted) !important; stroke-width: 1px !important;
-  stroke-dasharray: 2px 3px !important; }.stTabs [role="tablist"] { gap: 6px !important; border-bottom: 0 !important; box-shadow: none !important; margin-top: .4rem; }
+  stroke-dasharray: 2px 3px !important; }
+.stTabs [role="tablist"] { gap: 6px !important; border-bottom: 0 !important; box-shadow: none !important; margin-top: .4rem; }
 .stTabs [role="tablist"]::after, .stTabs [role="tablist"]::before { display: none !important; }
 .stTabs [data-testid="stTab"] { padding: 0 .9rem !important; height: 2.1rem; border: 1px solid var(--line);
   background: transparent; border-radius: 0 !important; }
@@ -390,7 +391,11 @@ header[data-testid="stHeader"] button, header[data-testid="stHeader"] a { pointe
   .ctitle { font-family: "Inter Tight", system-ui, sans-serif; font-size: 1rem; font-weight: 500; line-height: 1.35;
     letter-spacing: -.01em; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-bottom: 0;
     padding: .9rem .8rem 1.1rem; position: relative; z-index: 1; }
+  .ctitle { margin-bottom: calc(0px - var(--pull, 0px)); }
   [data-testid="stPlotlyChart"] .gtitle { display: none; }
+  /* nine or more years along the bottom: every other one, counted back from the latest, so they stay level and
+     apart (2026-12-15 stress test: 17 years stood on end) */
+  [data-testid="stPlotlyChart"] .xaxislayer-above:has(> :nth-child(9)) > :nth-last-child(even) { display: none; }
   [data-testid="stPlotlyChart"] { border-top: 0 !important; }
   /* chips wrap their words instead of ending in "..." */
   [data-testid="stButtonGroup"] button[data-variant="pills"] p, [data-testid="stButtonGroup"] button[data-variant="pills"] div,
@@ -727,11 +732,15 @@ def show_answer(a, key: str, reply):
         with tabs["Chart"]:
             # drawn light; chart_css() in the page's styles gives the dark colours when the theme is dark
             from agent.level2 import TEMPLATE as CUSTOM
+            from agent import charts
             # a custom query (level 2) carries its own chart: it is never run again for a theme
             fig = a.chart if a.template == CUSTOM else pio.from_json(chart_json(a.template, json.dumps(a.params, default=str), "light"))
             fig = i18n.figure(fig, lang)                # Greek titles, axes and marks; decimal comma
+            # each chart keeps the room its builder made above and to the right: for a two-line title, a legend over
+            # the plot, the values beyond the bars (2026-12-15 stress test: a fixed 56/24 cut them)
+            lay = fig.layout.margin
             fig.update_layout(paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)",
-                              margin={"t": 56, "b": 16, "l": 16, "r": 24})
+                              margin={"t": max(56, lay.t or 0), "b": max(16, lay.b or 0), "l": 16, "r": max(24, lay.r or 0)})
             # the margin grows to fit tick labels and axis titles (2026-11-30: a y-axis title was cut at the left)
             fig.update_xaxes(automargin=True)
             fig.update_yaxes(automargin=True)
@@ -739,7 +748,10 @@ def show_answer(a, key: str, reply):
             # wider screens and the PNG keep the title inside the chart
             title = re.sub(r"<br\s*/?>", " ", str(fig.layout.title.text or ""))
             if title:
-                st.markdown(f'<div class="ctitle">{html.escape(title)}</div>', unsafe_allow_html=True)
+                # the chart's room for its own title, hidden on a phone, slides up under this one: was an empty band
+                # of 60-100px between the title and the plot
+                st.markdown(f'<div class="ctitle" style="--pull: {charts.phone_pull(fig)}px">{html.escape(title)}</div>',
+                            unsafe_allow_html=True)
             st.plotly_chart(fig, width="stretch", theme=None, key=f"chart{key}", config=CHART_CONFIG)
     if "Table" in tabs:
         with tabs["Table"]:
