@@ -6,14 +6,16 @@ step 7).
 The data come from the serving database (data/serving.duckdb); the model only routes the question and writes the
 commentary under a number check (agent/agent.py). Every number is computed by our code.
 
-The look: monochrome and type-led (ink on off-white, the inverse in dark), hairlines instead of boxes, small mono
-labels; colour only inside charts, where it tells series apart.
+The look (2026-12-15): black and white on a faint working grid, square edges and hairlines, numbered sections and
+small mono labels. Blue is for what you do (buttons, the question box, the active view); gold only marks where a figure
+comes from (the reports read, the latest filing). The dot ribbon (ribbon.py) is the reading state of each answer.
 """
 
 import html
 import json
 import re
 import time
+import zlib
 
 import pandas as pd
 import streamlit as st
@@ -56,6 +58,21 @@ TEXT = {
     "nav_Ask": ("Ask", "Ερώτηση"), "nav_Browse": ("Browse", "Περιήγηση"), "nav_Method": ("Method", "Μεθοδολογία"),
     "stat_companies": ("Companies", "Εταιρείες"), "stat_countries": ("Countries", "Χώρες"),
     "stat_years": ("Financial years", "Οικονομικές χρήσεις"), "stat_filed": ("Latest filing", "Πιο πρόσφατη κατάθεση"),
+    "stat_companies_d": ("Every annual report is checked before it is used: balance sheets must add up, signs and scales "
+                         "are tested.",
+                         "Κάθε ετήσια έκθεση ελέγχεται πριν χρησιμοποιηθεί: ο ισολογισμός πρέπει να ισοσκελίζεται, ενώ "
+                         "ελέγχονται πρόσημα και κλίμακες."),
+    "stat_countries_d": ("Europe, the US, Japan and Korea, and companies from around the world listed in New York.",
+                         "Ευρώπη, ΗΠΑ, Ιαπωνία και Κορέα, αλλά και εταιρείες απ' όλο τον κόσμο εισηγμένες στη Νέα Υόρκη."),
+    "stat_years_d": ("Results, balance sheets and cash flows as the companies filed them.",
+                     "Αποτελέσματα, ισολογισμοί και ταμειακές ροές, όπως τα κατέθεσαν οι ίδιες οι εταιρείες."),
+    "stat_filed_d": ("New filings and prices are read every weeknight.",
+                     "Κάθε βράδυ, Δευτέρα με Παρασκευή, διαβάζονται οι νέες καταθέσεις και οι τιμές."),
+    "four_sources": ("Four sources · SEC · ESEF · EDINET · OpenDART", "Τέσσερις πηγές · SEC · ESEF · EDINET · OpenDART"),
+    "question": ("Question", "Ερώτηση"),
+    "reports_read": ("{n} reports read", "{n} εκθέσεις"),
+    "report_read": ("1 report read", "1 έκθεση"),
+    "prices_src": ("Month-end share prices · Yahoo Finance", "Τιμές μετοχών στο τέλος του μήνα · Yahoo Finance"),
     "sources_line": ("SEC · ESEF · EDINET · OpenDART · World Bank · IMF · ECB",
                      "SEC · ESEF · EDINET · OpenDART · Παγκόσμια Τράπεζα · ΔΝΤ · ΕΚΤ"),
     "browse_title": ("Browse the data", "Περιήγηση στα δεδομένα"),
@@ -111,6 +128,11 @@ def t(key: str, **kw) -> str:
     return (el if lang_ui() == "el" else en).format(**kw)
 
 
+def tag(n: str, name: str) -> str:
+    """A section's tag: its number on blue, its name on grey (01 ASK, Q01 QUESTION)."""
+    return f'<div class="tag"><b>{n}</b><span>{html.escape(caps(name))}</span></div>'
+
+
 def thousands(n: int) -> str:
     """A whole number in the interface language's form: 4,301 in English, 4.301 in Greek."""
     s = f"{n:,}"
@@ -124,180 +146,257 @@ def caps(s: str) -> str:
         return s
     import unicodedata
     return unicodedata.normalize("NFC", unicodedata.normalize("NFD", s.upper()).replace("́", ""))
-MARK = """<svg class="mark" width="26" height="26" viewBox="0 0 26 26" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-<rect width="26" height="26" rx="7"/><polyline points="6,17.5 10.5,12.5 14,15 20,8" fill="none" stroke-width="2.2"
-stroke-linecap="round" stroke-linejoin="round"/><circle cx="20" cy="8" r="1.7"/></svg>"""
-PALETTE = {   # the same tokens as .streamlit/config.toml
-    "light": {"bg": "#fbfbfa", "ink": "#0b0b0b", "ink2": "#4f4e4a", "muted": "#74736e", "line": "rgba(11,11,11,.10)",
-              "soft": "#f1f1ef"},
-    "dark": {"bg": "#0d0d0d", "ink": "#ededea", "ink2": "#bdbcb6", "muted": "#8f8e88", "line": "rgba(237,237,234,.12)",
-             "soft": "#1a1a19"},
+MARK = """<svg class="mark" width="20" height="20" viewBox="0 0 18 18" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<rect class="frame" x="1" y="1" width="16" height="16" stroke-width="1.5"/><rect class="hi" x="5" y="9" width="2.4" height="5"/>
+<rect class="bar" x="9" y="6" width="2.4" height="8"/><rect class="bar" x="13" y="4" width="2" height="10"/></svg>"""
+PALETTE = {   # the same tokens as .streamlit/config.toml; blue for actions, gold only for provenance
+    "light": {"bg": "#f4f5f7", "surface": "#ffffff", "chip": "#e3e6eb", "ink": "#0a0a0b", "ink2": "#3e424a",
+              "muted": "#61656e", "line": "#d5d9e0", "blue": "#0b5cb8", "on_blue": "#ffffff", "gold": "#8c6a22",
+              "grid": "rgba(11,12,14,.045)"},
+    "dark": {"bg": "#0a0a0b", "surface": "#111214", "chip": "#1c1e22", "ink": "#f2f3f5", "ink2": "#b5b8bf",
+             "muted": "#8b8f98", "line": "#23262c", "blue": "#2f86e6", "on_blue": "#0a0a0b", "gold": "#c9a55c",
+             "grid": "rgba(255,255,255,.035)"},
 }
 
-st.set_page_config(page_title=f"{BRAND} · {TAGLINE}", page_icon=":material/show_chart:", layout="centered",
+from pathlib import Path as _Path
+st.set_page_config(page_title=f"{BRAND} · {TAGLINE}", page_icon=str(_Path(__file__).parent / "assets" / "favicon.png"),
+                   layout="centered",
                    initial_sidebar_state="collapsed")
 
 CSS = """
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
-:root { --bg: %(bg)s; --ink: %(ink)s; --ink2: %(ink2)s; --muted: %(muted)s; --line: %(line)s; --soft: %(soft)s;
-  --mono: 'JetBrains Mono', ui-monospace, monospace; --radius: 12px; }
-.stApp, .stApp p, .stApp li, .stApp h1, .stApp h2, .stApp h3, .stApp h4, .stApp textarea, .stApp button p,
-.hero, .hero .title, .brand, .note, .part, .q, .page h2 { font-family: 'Inter', system-ui, sans-serif; }
-.block-container { max-width: 960px; padding-top: .4rem; padding-bottom: 3rem; }
+@import url('https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap');
+:root { --bg: %(bg)s; --surface: %(surface)s; --chip: %(chip)s; --ink: %(ink)s; --ink2: %(ink2)s; --muted: %(muted)s;
+  --line: %(line)s; --blue: %(blue)s; --on-blue: %(on_blue)s; --gold: %(gold)s; --grid: %(grid)s;
+  --mono: 'IBM Plex Mono', ui-monospace, monospace; }
+.stApp, .stApp p, .stApp li, .stApp h1, .stApp h2, .stApp h3, .stApp h4, .stApp textarea, .stApp button p, .stApp input,
+.hero, .hero .title, .brand, .note, .part, .q, .page h2 { font-family: 'Inter Tight', system-ui, sans-serif; }
+/* the working grid, faintly: a hairline every 100px down the page */
+.stApp { background-image: linear-gradient(to right, var(--grid) 1px, transparent 1px); background-size: 100px 100%%;
+  background-position: center top; }
+.block-container { max-width: 1120px; padding-top: .4rem; padding-bottom: 3rem; }
 /* Streamlit's header is invisible but lies over the page: let clicks through, except on its own buttons */
 header[data-testid="stHeader"] { background: transparent; pointer-events: none; }
 header[data-testid="stHeader"] * { pointer-events: none; }
 header[data-testid="stHeader"] button, header[data-testid="stHeader"] a { pointer-events: auto; }
-.mono { font-family: var(--mono); font-size: .7rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+/* Streamlit Cloud's Fork, GitHub and other buttons: gone, as in the other apps; only the menu (theme, rerun) stays */
+[data-testid="stToolbarActions"], [data-testid="stToolbar"] div:has(> [data-testid="stMainMenu"]) > :not([data-testid="stMainMenu"]),
+[data-testid="stAppDeployButton"] { display: none !important; }
+.stApp h1 a, .stApp h2 a, [data-testid="stHeaderActionElements"] { display: none !important; }
+.mono { font-family: var(--mono); font-size: .7rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.gold { color: var(--gold); }
+/* a section's tag: its number on blue, its name on grey */
+.tag { display: flex; gap: 6px; font-family: var(--mono); font-size: .68rem; letter-spacing: .04em; text-transform: uppercase;
+  margin: 0 0 1.2rem; }
+.tag b { background: var(--blue); color: var(--on-blue); padding: 3px 7px; font-weight: 500; }
+.tag span { background: var(--chip); color: var(--ink2); padding: 3px 8px; }
+.stApp p { margin-bottom: 0; }
 
 /* ---- the top bar: brand, the three views, currency, new ---- */
-.mark rect { fill: var(--ink); } .mark polyline { stroke: var(--bg); } .mark circle { fill: var(--bg); }
-.brand { display: flex; align-items: center; gap: .55rem; height: 2.4rem; }
+.mark rect.frame { fill: none; stroke: var(--ink); } .mark rect.bar { fill: var(--ink); } .mark rect.hi { fill: var(--blue); }
+.brand { display: flex; align-items: center; gap: .6rem; height: 2.4rem; }
 .st-key-topbar .brand { transform: translateY(-8px); }   /* measured: its container sits 8px below the bar's centre */
-.brand b { font-size: 1.05rem; font-weight: 600; letter-spacing: -.02em; color: var(--ink); }
+.brand b { font-size: .95rem; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--ink); }
 [data-testid="stLayoutWrapper"]:has(> .st-key-topbar) { position: sticky; top: 0; z-index: 1000; background: var(--bg); }
 .st-key-topbar { border-bottom: 1px solid var(--line); padding: .5rem 0; }
 .st-key-nav [data-testid="stButtonGroup"], .st-key-nav [data-testid="stButtonGroup"] > div { flex-wrap: nowrap !important;
-  gap: 1.4rem !important; }
+  gap: 4px !important; }
 .st-key-nav [data-testid="stButtonGroup"] button { border: 0 !important; border-radius: 0 !important;
-  background: transparent !important; padding: .45rem 0 !important; min-height: 0;
-  border-bottom: 2px solid transparent !important; box-shadow: none !important; }
-.st-key-nav [data-testid="stButtonGroup"] button p { font-size: .9rem; color: var(--muted); font-weight: 500; }
+  background: transparent !important; padding: .4rem .75rem !important; min-height: 0; box-shadow: none !important; }
+.st-key-nav [data-testid="stButtonGroup"] button p { font-family: var(--mono) !important; font-size: .74rem !important;
+  letter-spacing: .04em; text-transform: uppercase; color: var(--ink2); font-weight: 400; }
 .st-key-nav [data-testid="stButtonGroup"] button:hover p { color: var(--ink); }
-.st-key-nav button[aria-checked="true"] { border-bottom-color: var(--ink) !important; }
-.st-key-nav button[aria-checked="true"] p { color: var(--ink) !important; }
-.st-key-currency [role="group"] { background: transparent !important; border: 1px solid var(--line) !important;
-  border-radius: 999px !important; min-height: 2.1rem; }
-.st-key-currency input { font-size: .84rem !important; background: transparent !important; }
-.st-key-newchat button { border-radius: 999px; min-height: 2.1rem; font-size: .84rem; padding: 0 .9rem; }
-.st-key-newchat button p, .st-key-newchat button span, .st-key-newchat button svg { color: var(--bg) !important;
+.st-key-nav button[aria-checked="true"] { background: var(--ink) !important; }
+.st-key-nav button[aria-checked="true"] p { color: var(--bg) !important; }
+.st-key-currency [data-baseweb="select"] > div { background: var(--surface) !important; border: 1px solid var(--line) !important;
+  border-radius: 0 !important; min-height: 2.2rem; }
+.st-key-currency [data-baseweb="select"] div { font-family: var(--mono) !important; font-size: .76rem !important; }
+.st-key-newchat button { border-radius: 0; min-height: 2.2rem; padding: 0 .9rem; border: 0; background: var(--blue) !important; }
+.st-key-newchat button p, .st-key-newchat button span, .st-key-newchat button svg { color: var(--on-blue) !important;
   fill: currentColor; }
+.st-key-newchat button p { font-family: var(--mono) !important; font-size: .76rem !important; text-transform: uppercase;
+  letter-spacing: .04em; }
 .st-key-totop, .st-key-tonew { display: none; }
-/* EN | ΕΛ (when Greek is on): one small pill pair side by side */
+/* EN | ΕΛ (when Greek is on): one small pair side by side */
 .st-key-uilang [data-testid="stButtonGroup"], .st-key-uilang [data-testid="stButtonGroup"] > div { flex-wrap: nowrap !important; }
-.st-key-uilang [data-testid="stButtonGroup"] button { padding: .1rem .55rem !important; min-height: 2.1rem; }
+.st-key-uilang [data-testid="stButtonGroup"] button { padding: .1rem .55rem !important; min-height: 2.1rem; border-radius: 0 !important; }
 
-/* ---- the home page: headline, the question box, coverage, where to start ---- */
-.hero { margin: 7vh 0 1.4rem; }
-.hero .title { font-size: 2.6rem; font-weight: 600; letter-spacing: -.04em; line-height: 1.06; margin: 0 0 .9rem;
-  color: var(--ink); }
+/* ---- the home page: headline and question box beside the ribbon, coverage, where to start ---- */
+.st-key-hero { border-bottom: 1px solid var(--line); }
+.st-key-hero [data-testid="stHorizontalBlock"] { align-items: stretch; }
+.hero { margin: 4.2rem 0 0; }
+.hero .title { font-size: 4rem; font-weight: 500; letter-spacing: -.035em; line-height: .98; margin: 0; color: var(--ink); }
 .hero .title span { color: var(--muted); }
-.hero p { color: var(--ink2); font-size: 1rem; line-height: 1.6; margin: 0; max-width: 620px; }
-.st-key-askbox [data-testid="stChatInput"] { border-radius: 16px !important; border: 1px solid var(--ink) !important;
-  box-shadow: 0 1px 0 var(--line), 0 10px 30px -18px rgba(0,0,0,.35); }
-.st-key-askbox [data-testid="stChatInput"] textarea { font-size: 1.02rem; padding-top: .9rem; padding-bottom: .9rem; }
-/* a phone: the hint wraps to two lines and the box kept one (the second line was cut, 2026-12-01) */
-@media (max-width: 640px) {
-  .st-key-askbox [data-testid="stChatInput"] textarea { min-height: 4.6rem !important; font-size: .98rem; }
-}
-.stats { display: grid; grid-template-columns: repeat(4, 1fr); margin: 1.6rem 0 2.6rem;
-  border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
-.stat { padding: .8rem 1rem .85rem 0; border-right: 1px solid var(--line); }
-.stat + .stat { padding-left: 1rem; }
-.stat:last-child { border-right: 0; }
-.stat .v { font-size: 1.3rem; font-weight: 600; letter-spacing: -.02em; color: var(--ink); margin-top: .25rem;
+.hero p { font-family: 'Inter Tight', system-ui, sans-serif !important; font-size: 1.02rem; line-height: 1.6;
+  color: var(--ink2); margin: 1.6rem 0 0; max-width: 540px; }
+[data-testid="stChatInput"] textarea { font-family: 'Inter Tight', system-ui, sans-serif !important; }
+.st-key-askbox { margin: 2rem 0 3.4rem; }
+.st-key-ribbon { height: 100%%; }
+.st-key-ribbon iframe { display: block; }
+/* the question box: square, ink-framed, a blue send button */
+[data-testid="stChatInput"] { border-radius: 0 !important; border: 1px solid var(--ink) !important; background: var(--surface) !important;
+  box-shadow: none !important; }
+[data-testid="stChatInput"] > div { border-radius: 0 !important; background: transparent !important; }
+[data-testid="stChatInput"] textarea { font-size: 1.05rem; }
+.st-key-askbox [data-testid="stChatInput"] textarea { font-size: 1.1rem; padding-top: 1.05rem; padding-bottom: 1.05rem; }
+[data-testid="stChatInputSubmitButton"] { border-radius: 0 !important; background: var(--blue) !important;
+  color: var(--on-blue) !important; }
+[data-testid="stChatInputSubmitButton"] svg { fill: var(--on-blue) !important; color: var(--on-blue) !important; }
+[data-testid="stChatInputSubmitButton"]:disabled { opacity: .55; }
+.stats { margin: 0 0 3.6rem; }
+.stat { display: grid; grid-template-columns: minmax(0, 2.4fr) minmax(0, 1.6fr) minmax(0, 4fr); gap: 1.5rem; align-items: center;
+  padding: 1.35rem 0; border-bottom: 1px solid var(--line); }
+.stat .v { font-family: 'Inter Tight', system-ui, sans-serif; font-size: 2.7rem; font-weight: 400; letter-spacing: -.03em; line-height: 1; color: var(--ink);
   font-variant-numeric: tabular-nums; }
-.section-label { display: flex; justify-content: space-between; align-items: baseline; margin: 0 0 .8rem; }
-[class*="st-key-card_"] button { width: 100%%; height: 100%%; min-height: 9.2rem; display: flex; align-items: flex-start;
-  justify-content: flex-start; text-align: left; padding: 1rem 1.1rem 2.2rem; border: 1px solid var(--line);
-  border-radius: var(--radius); background: transparent; position: relative; transition: border-color .15s, background .15s; }
-[class*="st-key-card_"] button:hover { border-color: var(--ink); background: var(--soft); }
+.stat .k { font-family: var(--mono); font-size: .72rem; letter-spacing: .04em; text-transform: uppercase; color: var(--ink); }
+.stat .d { font-size: .88rem; line-height: 1.5; color: var(--muted); }
+[class*="st-key-card_"] button { width: 100%%; height: 100%%; min-height: 9.4rem; display: flex; align-items: flex-start;
+  justify-content: flex-start; text-align: left; padding: 1.2rem 1.25rem 2.4rem; border: 1px solid var(--line);
+  border-radius: 0; background: var(--surface); position: relative; transition: background .2s; }
+[class*="st-key-card_"] button:hover { background: var(--chip); border-color: var(--line); color: var(--ink); }
+[class*="st-key-card_"] button:focus-visible { outline: 2px solid var(--blue); outline-offset: -2px; }
 [class*="st-key-card_"] button > div, [class*="st-key-card_"] button [data-testid="stMarkdownContainer"] { width: 100%%;
   text-align: left; justify-content: flex-start; }
-[class*="st-key-card_"] button p { font-size: .95rem; line-height: 1.45; color: var(--ink); text-align: left; }
+[class*="st-key-card_"] button p { font-size: 1.15rem; line-height: 1.32; letter-spacing: -.01em; color: var(--ink);
+  text-align: left; }
 /* Streamlit cuts a button's label to one line ("Apple's revenue and net margin si..."): a card shows all of it */
 [class*="st-key-card_"] button p, [class*="st-key-card_"] button div, [class*="st-key-card_"] button span {
   white-space: normal !important; overflow: visible !important; text-overflow: clip !important; max-width: 100%% !important; }
-[class*="st-key-card_"] button code { display: block; font-family: var(--mono); font-size: .66rem; letter-spacing: .08em;
-  text-transform: uppercase; color: var(--muted); background: none; padding: 0; margin-bottom: .55rem; }
-[class*="st-key-card_"] button::after { content: "\\2197"; position: absolute; right: 1rem; bottom: .8rem;
-  color: var(--muted); font-size: 1rem; }
-[class*="st-key-card_"] button:hover::after { color: var(--ink); }
-.st-key-cards [data-testid="stHorizontalBlock"] { gap: .8rem; margin-bottom: .8rem; }
-.foot { margin-top: 2.4rem; padding-top: 1rem; border-top: 1px solid var(--line); display: flex; justify-content: space-between;
-  flex-wrap: wrap; gap: .4rem; }
+[class*="st-key-card_"] button code { display: block; font-family: var(--mono); font-size: .66rem; letter-spacing: .04em;
+  text-transform: uppercase; color: var(--muted); background: none; padding: 0; margin-bottom: 1.1rem; }
+[class*="st-key-card_"] button::after { content: "\\2197"; position: absolute; right: 1.1rem; bottom: .9rem; color: var(--blue);
+  font-size: 1.05rem; transition: transform .2s; }
+[class*="st-key-card_"] button:hover::after { transform: translate(3px, -3px); }
+/* gold dots: a small lit point before the labels that open a set of choices (C's detail) */
+[class*="st-key-card_"] button code::before, .dotted::before, .group b::before { content: ""; display: inline-block;
+  width: 6px; height: 6px; border-radius: 50%%; background: var(--gold); margin-right: .6rem; vertical-align: middle;
+  position: relative; top: -1px; box-shadow: 0 0 0 3px color-mix(in srgb, var(--gold) 16%%, transparent); }
+.group b::before { top: -3px; }
+[class*="st-key-next"] [data-testid="stButtonGroup"] button p::before { content: ""; display: inline-block; width: 5px;
+  height: 5px; border-radius: 50%%; border: 1px solid var(--muted); margin-right: .55rem; vertical-align: middle;
+  position: relative; top: -1px; transition: background .2s, border-color .2s; }
+[class*="st-key-next"] [data-testid="stButtonGroup"] button:hover p::before { background: var(--gold); border-color: var(--gold); }
+/* the six cards share their hairlines, as one grid */
+.st-key-cards { gap: 0 !important; }
+.st-key-cards [data-testid="stHorizontalBlock"] { gap: 0 !important; }
+.st-key-cards [data-testid="stHorizontalBlock"] + [data-testid="stHorizontalBlock"] { margin-top: -1px; }
+.st-key-cards [data-testid="stColumn"] + [data-testid="stColumn"] [class*="st-key-card_"] button { margin-left: -1px;
+  width: calc(100%% + 1px); }
+.foot { margin-top: 2.6rem; display: flex; justify-content: space-between; flex-wrap: wrap; gap: .4rem; }
 
 /* ---- an answered question: a report section, not a chat bubble ---- */
-[class*="st-key-sec_"] { padding-top: 2rem; }
+[class*="st-key-sec_"] { padding-top: 2.6rem; }
 [class*="st-key-sec_"] + [class*="st-key-sec_"], [data-testid="stLayoutWrapper"]:has(> [class*="st-key-sec_"]) +
-  [data-testid="stLayoutWrapper"]:has(> [class*="st-key-sec_"]) { border-top: 1px solid var(--line); margin-top: 1.4rem; }
-.q { font-size: 1.45rem; font-weight: 600; letter-spacing: -.025em; line-height: 1.25; color: var(--ink);
-  margin: .35rem 0 1rem; }
-[class*="st-key-sec_"] [data-testid="stMarkdownContainer"] > p { font-size: 1rem; line-height: 1.68; color: var(--ink); }
-.part { font-weight: 600; font-size: .95rem; letter-spacing: -.01em; margin: 1.2rem 0 .2rem; }
-[data-testid="stPlotlyChart"], [data-testid="stDataFrame"] { border: 1px solid var(--line); border-radius: 10px;
-  overflow: hidden; }
-[data-testid="stDataFrame"] { padding: .2rem; }
-.stTabs [data-baseweb="tab-list"] { gap: 1.2rem; border-bottom: 1px solid var(--line); }
-.stTabs [data-baseweb="tab"] { padding: .35rem 0; }
-.stTabs [data-baseweb="tab"] p { font-size: .84rem; }
-.stTabs [data-baseweb="tab-border"] { display: none; }
-.note { color: var(--muted); font-size: .8rem; line-height: 1.5; margin: .2rem 0; }
+  [data-testid="stLayoutWrapper"]:has(> [class*="st-key-sec_"]) { border-top: 1px solid var(--line); margin-top: 2rem; }
+.q { font-size: 2.6rem; font-weight: 500; letter-spacing: -.03em; line-height: 1.06; color: var(--ink); margin: 0 0 1.4rem;
+  max-width: 900px; }
+.lanes { display: flex; justify-content: space-between; gap: 1rem; margin: .5rem 0 1.4rem; }
+[class*="st-key-band_"] iframe { display: block; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+[class*="st-key-sec_"] [data-testid="stMarkdownContainer"] > p { font-size: 1.1rem; line-height: 1.65; color: var(--ink2);
+  max-width: 780px; }
+.part { font-weight: 600; font-size: 1rem; letter-spacing: -.01em; margin: 1.4rem 0 .2rem; color: var(--ink); }
+[data-testid="stPlotlyChart"], [data-testid="stDataFrame"] { border: 1px solid var(--line); border-radius: 0;
+  overflow: hidden; background: var(--surface); }
+[data-testid="stDataFrame"] { box-sizing: border-box; max-width: 100%%; }
+[data-testid="stElementContainer"]:has(.ctitle) { display: none; }
+[data-testid="stPlotlyChart"] .modebar, [data-testid="stPlotlyChart"] .modebar-group { background: transparent !important; }
+[data-testid="stPlotlyChart"] .modebar-btn path { fill: var(--muted) !important; }
+[data-testid="stPlotlyChart"] .modebar-btn:hover path { fill: var(--blue) !important; }
+/* the hover line: plotly draws it twice, a wide outline under a thin line; one thin dotted line in both themes */
+[data-testid="stPlotlyChart"] .spikeline { stroke: var(--muted) !important; stroke-width: 1px !important;
+  stroke-dasharray: 2px 3px !important; }.stTabs [role="tablist"] { gap: 6px !important; border-bottom: 0 !important; box-shadow: none !important; margin-top: .4rem; }
+.stTabs [role="tablist"]::after, .stTabs [role="tablist"]::before { display: none !important; }
+.stTabs [data-testid="stTab"] { padding: 0 .9rem !important; height: 2.1rem; border: 1px solid var(--line);
+  background: transparent; border-radius: 0 !important; }
+.stTabs [data-testid="stTab"]:hover { border-color: var(--ink2); }
+.stTabs [data-testid="stTab"] p { font-family: var(--mono) !important; font-size: .74rem !important; letter-spacing: .04em;
+  text-transform: uppercase; color: var(--ink2); }
+.stTabs [data-testid="stTab"][aria-selected="true"] { background: var(--ink); border-color: var(--ink); }
+.stTabs [data-testid="stTab"][aria-selected="true"] p { color: var(--bg); }
+.stTabs .react-aria-SelectionIndicator { display: none !important; }
+.note { color: var(--muted); font-size: .82rem; line-height: 1.55; margin: .2rem 0; }
 [data-testid="stExpander"] details { border: 0; border-top: 1px solid var(--line); border-radius: 0; }
 [data-testid="stExpander"] summary { padding-left: 0; }
 [data-testid="stExpander"] summary p,
 [data-testid="stExpander"] summary span:not([data-testid="stIconMaterial"]) { font-family: var(--mono) !important;
-  font-size: .7rem !important; letter-spacing: .08em; text-transform: uppercase; color: var(--muted) !important; }
-.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0; margin: 1rem 0 .8rem;
-  border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
-.tile { padding: .75rem .9rem .8rem 0; border-right: 1px solid var(--line); }
-.tile:last-child { border-right: 0; }
-.tile + .tile { padding-left: .9rem; }
-.tile .v { font-size: 1.35rem; font-weight: 600; letter-spacing: -.02em; color: var(--ink); line-height: 1.25;
-  margin-top: .2rem; font-variant-numeric: tabular-nums; }
-.tile .c { font-size: .78rem; color: var(--ink2); margin-top: .15rem; font-variant-numeric: tabular-nums; }
-.meta { margin: .7rem 0 .2rem; }
-.next { margin: 1.1rem 0 .4rem; }
-[data-testid="stButtonGroup"] button { border-radius: 999px !important; border-color: var(--line) !important;
-  background: transparent !important; }
-[data-testid="stButtonGroup"] button[data-variant="pills"] p { font-size: .84rem !important; color: var(--ink2); }
-[data-testid="stButtonGroup"] button[data-variant="pills"] { padding: .3rem .85rem !important; min-height: 0 !important; }
+  font-size: .7rem !important; letter-spacing: .06em; text-transform: uppercase; color: var(--muted) !important; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); margin: 1.6rem 0 1rem;
+  border-top: 1px solid var(--line); border-left: 1px solid var(--line); }
+.tile { padding: 1.1rem 1.2rem 1.15rem; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line);
+  background: var(--surface); }
+.tile .top { display: flex; justify-content: space-between; gap: .6rem; }
+.tile .v { font-size: 2.2rem; font-weight: 400; letter-spacing: -.03em; color: var(--ink); line-height: 1.1; margin-top: .7rem;
+  font-variant-numeric: tabular-nums; }
+.tile .c { font-family: var(--mono); font-size: .74rem; color: var(--ink2); margin-top: .45rem; font-variant-numeric: tabular-nums; }
+.tile .c i { font-style: normal; color: var(--blue); }
+.meta { margin: .8rem 0 .2rem; }
+.next { margin: 1.8rem 0 .5rem; }
+[data-testid="stButtonGroup"] button { border-radius: 0 !important; border-color: var(--line) !important;
+  background: var(--surface) !important; }
+[data-testid="stButtonGroup"] button[data-variant="pills"] p { font-size: .95rem !important; color: var(--ink); }
+[data-testid="stButtonGroup"] button[data-variant="pills"] { padding: .5rem .9rem !important; min-height: 0 !important; }
 [data-testid="stButtonGroup"] button[data-variant="pills"][aria-checked="true"] { border-color: var(--ink) !important; }
 [data-testid="stButtonGroup"] button:hover { border-color: var(--ink) !important; }
 [data-testid="stBottom"] > div { background: var(--bg); }
-[data-testid="stBottom"] [data-testid="stChatInput"] { border-radius: 16px !important; border: 1px solid var(--line) !important; }
-[data-testid="stChatInput"] textarea { font-size: .97rem; }
 
 /* ---- Browse and Method: reading pages ---- */
-.page { margin: 3.5rem 0 1.6rem; }
-.page h2 { font-size: 2rem; font-weight: 600; letter-spacing: -.035em; line-height: 1.1; margin: 0 0 .6rem; color: var(--ink); }
-.page p { color: var(--ink2); line-height: 1.6; max-width: 640px; margin: 0; }
-.group { margin: 1.8rem 0 .6rem; padding-top: .9rem; border-top: 1px solid var(--line); display: flex;
+.page { margin: 3.8rem 0 2rem; }
+.page h2 { font-size: 3rem; font-weight: 500; letter-spacing: -.035em; line-height: 1.02; margin: 0 0 1rem; color: var(--ink); }
+.page p { color: var(--ink2); line-height: 1.6; max-width: 640px; margin: 0; font-size: 1.05rem; }
+.group { margin: 2.2rem 0 .8rem; padding-top: 1rem; border-top: 1px solid var(--line); display: flex;
   justify-content: space-between; align-items: baseline; }
-.group b { font-size: 1rem; font-weight: 600; letter-spacing: -.01em; color: var(--ink); }
-.method h3 { font-size: 1rem; font-weight: 600; margin: 1.6rem 0 .35rem; color: var(--ink); letter-spacing: -.01em; }
-.method p { color: var(--ink2); line-height: 1.65; margin: 0 0 .4rem; max-width: 680px; font-size: .95rem; }
-.cover { width: 100%%; border-collapse: collapse; margin: .6rem 0 0; font-size: .88rem; }
-.cover th { font-family: var(--mono); font-size: .66rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted);
-  text-align: left; font-weight: 500; padding: .5rem .6rem .5rem 0; border-bottom: 1px solid var(--line); }
-.cover td { padding: .55rem .6rem .55rem 0; border-bottom: 1px solid var(--line); color: var(--ink2); vertical-align: top; }
+.group b { font-size: 1.15rem; font-weight: 500; letter-spacing: -.01em; color: var(--ink); }
+.method h3 { font-size: 1.25rem; font-weight: 500; margin: 2.2rem 0 .5rem; color: var(--ink); letter-spacing: -.015em; }
+.method p { color: var(--ink2); line-height: 1.7; margin: 0 0 .4rem; max-width: 700px; font-size: 1rem; }
+.cover { width: 100%%; border-collapse: collapse; margin: .8rem 0 0; font-size: .92rem; background: var(--surface); }
+.cover th { font-family: var(--mono); font-size: .66rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted);
+  text-align: left; font-weight: 400; padding: .6rem .7rem; border-bottom: 1px solid var(--line); }
+.cover td { padding: .6rem .7rem; border-bottom: 1px solid var(--line); color: var(--ink2); vertical-align: top; }
 .cover td.n { text-align: right; font-variant-numeric: tabular-nums; color: var(--ink); }
 
-/* ---- phones ---- */
+/* ---- tablets and phones ---- */
+@media (max-width: 900px) {
+  .hero .title { font-size: 3rem; }
+  .stat { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .stat .d { display: none; }
+}
 @media (max-width: 640px) {
   .block-container { padding-left: 1rem; padding-right: 1rem; }
-  .hero { margin-top: 3.5vh; } .hero .title { font-size: 2rem; }
-  .stats { grid-template-columns: repeat(2, 1fr); }
-  .stat:nth-child(2) { border-right: 0; }
-  .stat:nth-child(n+3) { border-top: 1px solid var(--line); }
-  .stat:nth-child(3) { padding-left: 0; }
+  .stApp { background-size: 65px 100%%; }
+  /* the ribbon first, as a band under the bar; then the headline and the question box */
+  .st-key-hero [data-testid="stHorizontalBlock"] { flex-direction: column; gap: 0; }
+  .st-key-hero [data-testid="stColumn"]:nth-child(2) { order: -1; }
+  .st-key-ribbon iframe { height: 190px !important; border-bottom: 1px solid var(--line); }
+  .st-key-ribbon [data-testid="stElementContainer"] { height: 190px !important; flex: 0 0 190px !important; }
+  .hero { margin-top: 1.6rem; } .hero .title { font-size: 2.25rem; }
+  .hero p { font-size: .95rem; margin-top: 1.1rem; }
+  .st-key-askbox { margin: 1.4rem 0 2rem; }
+  .st-key-askbox [data-testid="stChatInput"] textarea { min-height: 4.6rem !important; font-size: 1rem; }
+  .stat { padding: .7rem 0; }
+  .stat .v { font-size: 1.6rem; }
   [class*="st-key-card_"] button { min-height: 0; }
-  .st-key-cards [data-testid="stHorizontalBlock"] { flex-direction: column; gap: .6rem; margin-bottom: .6rem; }
-  .q { font-size: 1.2rem; }
-  .tile { border-right: 0; border-bottom: 1px solid var(--line); padding-left: 0 !important; }
-  .tile:last-child { border-bottom: 0; }
-  .page { margin-top: 2rem; } .page h2 { font-size: 1.6rem; }
-  .hero { margin-top: 2vh; }
+  .st-key-cards [data-testid="stHorizontalBlock"] { flex-direction: column; }
+  .st-key-cards [data-testid="stColumn"] + [data-testid="stColumn"] [class*="st-key-card_"] button { margin-left: 0;
+    margin-top: -1px; width: 100%%; }
+  .q { font-size: 1.7rem; }
+  [class*="st-key-band_"] iframe, [class*="st-key-band_"] [data-testid="stElementContainer"] { height: 120px !important; }
+  [class*="st-key-band_"] [data-testid="stElementContainer"] { flex: 0 0 120px !important; }
+  .tile .v { font-size: 1.7rem; }
+  .page { margin-top: 2rem; } .page h2 { font-size: 2rem; }
   /* the chart's toolbar covered its title on a phone; pinch and tap still work */
   .modebar-container { display: none !important; }
+  /* the chart title as text that wraps, joined to the chart below it */
+  [data-testid="stElementContainer"]:has(.ctitle) { display: block; margin-bottom: -1rem; }
+  .ctitle { font-family: "Inter Tight", system-ui, sans-serif; font-size: 1rem; font-weight: 500; line-height: 1.35;
+    letter-spacing: -.01em; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-bottom: 0;
+    padding: .9rem .8rem 1.1rem; position: relative; z-index: 1; }
+  [data-testid="stPlotlyChart"] .gtitle { display: none; }
+  [data-testid="stPlotlyChart"] { border-top: 0 !important; }
   /* chips wrap their words instead of ending in "..." */
   [data-testid="stButtonGroup"] button[data-variant="pills"] p, [data-testid="stButtonGroup"] button[data-variant="pills"] div,
   [data-testid="stButtonGroup"] button[data-variant="pills"] span { white-space: normal !important; overflow: visible !important;
     text-overflow: clip !important; text-align: left; }
-  /* one even gap between all six cards (the rows of three met with a wider one) */
-  .st-key-cards { gap: .6rem !important; }
-  .st-key-cards [data-testid="stHorizontalBlock"] { margin-bottom: 0; }
+  [data-testid="stButtonGroup"] button[data-variant="pills"] { height: auto !important; }
   /* the top bar in two rows: brand, currency and New; then the three views */
   .st-key-topbar [data-testid="stHorizontalBlock"] { flex-wrap: wrap; row-gap: 0; column-gap: .5rem; }
   .st-key-topbar [data-testid="stColumn"] { min-width: 0 !important; width: auto !important; flex: 0 0 auto !important; }
@@ -307,6 +406,7 @@ header[data-testid="stHeader"] button, header[data-testid="stHeader"] a { pointe
   .st-key-topbar [data-testid="stColumn"]:nth-child(2) { order: 3; flex: 1 0 100%% !important; }
   .st-key-currency, .st-key-newchat { padding-bottom: .2rem; }
 }
+@media (prefers-reduced-motion: reduce) { [class*="st-key-card_"] button::after { transition: none; } }
 </style>
 """
 
@@ -354,6 +454,12 @@ def chart_json(template: str, params_json: str, mode: str) -> str | None:
     ag = agent()
     a = run(ag.con, ag.vals, template, json.loads(params_json), mode=mode)
     return a.chart.to_json() if a.chart is not None else None
+
+
+# the chart's toolbar: zoom, reset and a sharp PNG only (the select, lasso and pan tools were clutter)
+CHART_CONFIG = {"displaylogo": False, "responsive": True,
+                "modeBarButtonsToRemove": ["select2d", "lasso2d", "pan2d", "zoomIn2d", "zoomOut2d", "autoScale2d"],
+                "toImageButtonOptions": {"format": "png", "scale": 2, "filename": "folio-chart"}}
 
 
 def chips(options: list[str], key: str, questions: list[str] | None = None):
@@ -413,24 +519,31 @@ def top_bar():
 def stats_strip():
     c = coverage()
     first = c.get("first_year") or 2009
-    cells = [(t("stat_companies"), thousands(c["companies"])), (t("stat_countries"), str(c["countries"])),
-             (t("stat_years"), f"{first}–{c['year']}"), (t("stat_filed"), f"{c['filed']:%d %b %Y}")]
-    st.markdown('<div class="stats">' + "".join(f'<div class="stat"><div class="mono">{caps(k)}</div>'
-                                                f'<div class="v">{v}</div></div>' for k, v in cells) + "</div>",
-                unsafe_allow_html=True)
+    rows = [("stat_companies", thousands(c["companies"])), ("stat_countries", str(c["countries"])),
+            ("stat_years", f"{first}–{c['year']}"), ("stat_filed", f"{c['filed']:%d %b %Y}")]
+    cells = "".join(f'<div class="stat"><div class="v">{v}</div><div class="k">{html.escape(caps(t(k)))}'
+                    + (' <span class="gold">◆</span>' if k == "stat_filed" else "")      # the filings: gold
+                    + f'</div><div class="d">{html.escape(t(k + "_d"))}</div></div>' for k, v in rows)
+    st.markdown(f'<div class="stats">{cells}</div>', unsafe_allow_html=True)
 
 
 def home():
     """The home page (D112): the headline, the question box at once, what the data covers, where to start."""
     head, tail = t("tagline").split(", ", 1)
-    st.markdown(f'<div class="hero"><div class="title">{head},<br><span>{tail}</span></div><p>{t("intro")}</p></div>',
-                unsafe_allow_html=True)
-    with st.container(key="askbox"):                    # inside a container the question box sits here, not pinned
-        typed_q = st.chat_input(t("ask", b=ASSISTANT), key="ask_home")
+    import ribbon
+    with st.container(key="hero"):
+        left, right = st.columns([1.32, 1], gap="large")
+        with left:
+            st.markdown(f'<div class="hero">{tag("01", t("nav_Ask"))}<div class="title">{head}, <span>{tail}</span>'
+                        f'</div><p>{t("intro")}</p></div>', unsafe_allow_html=True)
+            with st.container(key="askbox"):            # inside a container the question box sits here, not pinned
+                typed_q = st.chat_input(t("ask", b=ASSISTANT), key="ask_home")
+        with right, st.container(key="ribbon"):
+            c = coverage()
+            ribbon.show_home(star=caps(f"{t('stat_filed')} · {c['filed']:%d %b %Y}"), caption=caps(t("four_sources")))
     stats_strip()
     with st.container(key="cards"):
-        st.markdown(f'<div class="section-label"><span class="mono">{caps(t("examples"))}</span></div>',
-                    unsafe_allow_html=True)
+        st.markdown(tag("02", t("examples")), unsafe_allow_html=True)
         cards = CARDS_EL if lang_ui() == "el" else CARDS
         for row in range(0, len(cards), 3):
             cols = st.columns(3)
@@ -466,9 +579,10 @@ RANK_BY = {"Market value": "market value", "Revenue": "revenue", "Net income": "
 
 def browse_page():
     """Browse (D112): a country, a sector or an indicator opens a ready question on the Ask view."""
-    st.markdown(f'<div class="page"><h2>{t("browse_title")}</h2><p>{t("browse_intro")}</p></div>', unsafe_allow_html=True)
+    st.markdown(f'<div class="page">{tag("02", t("nav_Browse"))}<h2>{t("browse_title")}</h2><p>{t("browse_intro")}</p>'
+                '</div>', unsafe_allow_html=True)
     lists = browse_lists()
-    st.markdown(f'<div class="mono" style="margin-bottom:.4rem">{caps(t("rank_by"))}</div>', unsafe_allow_html=True)
+    st.markdown(f'<div class="mono dotted" style="margin-bottom:.4rem">{caps(t("rank_by"))}</div>', unsafe_allow_html=True)
     by = st.segmented_control(t("rank_by"), list(RANK_BY), key="rank_by", default="Market value",
                               label_visibility="collapsed") or "Market value"
     what = RANK_BY[by]
@@ -507,6 +621,24 @@ def show_reply(reply, i: int, last: bool, animate: bool):
     if reply.kind == "busy":
         st.info(reply.text, icon=":material/hourglass_top:")
         return
+    import ribbon
+    answer = reply.kind == "answer"
+    counts = ribbon.lane_counts(reply.answers) if answer else [0, 0, 0, 0]
+    others = ribbon.other_sources(reply.answers) if answer else []
+    if sum(counts) or others:       # what this answer was read from: reports on their lanes (a gold spark each), or
+        with st.container(key=f"band_{i}"):     # an economy's series or share prices (the lanes settle without one)
+            ribbon.show_band(counts, reading=False, intro=f"{i}-{zlib.crc32(reply.text.encode())}")
+        n = sum(counts)
+        parts = []
+        if n:
+            read = t("report_read") if n == 1 else t("reports_read", n=n)
+            parts.append(f'<span class="gold">◆ {html.escape(caps(read))}</span> · '
+                         + " · ".join(name for name, k in zip(ribbon.LANES, counts) if k))
+        rest = [t("prices_src") if o == "prices" else o for o in others]
+        if rest:
+            first = "" if n else '<span class="gold">◆</span> '
+            parts.append(first + " · ".join(html.escape(caps(r)) for r in rest))
+        st.markdown(f'<div class="lanes mono"><span>{" · ".join(parts)}</span></div>', unsafe_allow_html=True)
     from agent import i18n
     from agent.agent import language as _lang_of
     # a Greek answer's numbers in Greek form (10,3%), whoever wrote the sentence (2026-11-29)
@@ -534,12 +666,13 @@ def show_reply(reply, i: int, last: bool, animate: bool):
     n_src = sum(len(a.sources) for a in reply.answers)
     from agent.agent import language as _lang
     if _lang(getattr(reply, "question", "") or reply.text) == "el":
-        src = f" · {n_src} {'πηγή' if n_src == 1 else 'πηγές'}" if n_src else ""
-        meta = f"Απάντηση σε {reply.seconds:.1f} δευτ.".replace(".", ",", 1) + src
+        src = f"{n_src} {'πηγή' if n_src == 1 else 'πηγές'}" if n_src else ""
+        meta = f"Απάντηση σε {reply.seconds:.1f} δευτ.".replace(".", ",", 1)
     else:
-        src = f" · {n_src} source{'s' if n_src != 1 else ''}" if n_src else ""
-        meta = f"Answered in {reply.seconds:.1f} s{src}"
-    st.markdown(f'<div class="mono meta">{caps(meta)}</div>', unsafe_allow_html=True)
+        src = f"{n_src} source{'s' if n_src != 1 else ''}" if n_src else ""
+        meta = f"Answered in {reply.seconds:.1f} s"
+    gold = f' · <span class="gold">◆ {caps(src)}</span>' if src else ""     # the sources: gold, as everywhere
+    st.markdown(f'<div class="mono meta">{caps(meta)}{gold}</div>', unsafe_allow_html=True)
     if last:
         from agent.suggest import follow_ups
         ag = agent()
@@ -550,19 +683,21 @@ def show_reply(reply, i: int, last: bool, animate: bool):
         if reply.answers:                               # an answer can be interpreted on request (no new query)
             nxt = [ui("What does this mean?", lang)] + nxt
         if nxt:
-            st.markdown(f'<div class="mono next">{caps(t("next"))}</div>', unsafe_allow_html=True)
+            st.markdown(f'<div class="mono next dotted">{caps(t("next"))}</div>', unsafe_allow_html=True)
             chips(nxt, f"next{i}")
 
 
-def show_tiles(tiles):
+def show_tiles(tiles, sourced: bool = False):
     """The answer's key numbers (agent/compose.py): label in small capitals, the number, its change; only the arrow
     says up or down, the number keeps the ink colour."""
     if not tiles:
         return
     arrow = {1: "▲ ", -1: "▼ ", 0: ""}
-    cells = "".join(f'<div class="tile"><div class="mono">{html.escape(caps(t.label))}</div><div class="v">{html.escape(t.value)}</div>'
-                    + (f'<div class="c">{arrow[t.direction]}{html.escape(t.change)}</div>' if t.change else "") + "</div>"
-                    for t in tiles)
+    mark = '<span class="mono gold">◆</span>' if sourced else ""
+    cells = "".join(f'<div class="tile"><div class="top"><div class="mono">{html.escape(caps(t.label))}</div>{mark}</div>'
+                    f'<div class="v">{html.escape(t.value)}</div>'
+                    + (f'<div class="c"><i>{arrow[t.direction]}</i>{html.escape(t.change)}</div>' if t.change else "")
+                    + "</div>" for t in tiles)
     st.markdown(f'<div class="tiles">{cells}</div>', unsafe_allow_html=True)
 
 
@@ -577,7 +712,7 @@ def show_answer(a, key: str, reply):
     lay = layout(a, ag.vals, ag.names, lang)
     if getattr(reply, "lead", "") == "table" and not a.table.empty:
         lay.lead = "table"                              # the reader asked for the table first
-    show_tiles(lay.tiles)
+    show_tiles(lay.tiles, sourced=not a.sources.empty)
     order = {"chart": ["Chart", "Table"], "table": ["Table", "Chart"], "tiles": ["Table", "Chart"]}[lay.lead]
     have = {"Chart": a.chart is not None and lay.show_chart, "Table": not a.table.empty}
     names = [n for n in order if have[n]] + (["Sources"] if not a.sources.empty else [])
@@ -600,7 +735,12 @@ def show_answer(a, key: str, reply):
             # the margin grows to fit tick labels and axis titles (2026-11-30: a y-axis title was cut at the left)
             fig.update_xaxes(automargin=True)
             fig.update_yaxes(automargin=True)
-            st.plotly_chart(fig, width="stretch", theme=None, key=f"chart{key}", config={"displaylogo": False})
+            # a phone: the chart's title as page text that wraps (plotly's own runs off the right edge, 2026-12-15);
+            # wider screens and the PNG keep the title inside the chart
+            title = re.sub(r"<br\s*/?>", " ", str(fig.layout.title.text or ""))
+            if title:
+                st.markdown(f'<div class="ctitle">{html.escape(title)}</div>', unsafe_allow_html=True)
+            st.plotly_chart(fig, width="stretch", theme=None, key=f"chart{key}", config=CHART_CONFIG)
     if "Table" in tabs:
         with tabs["Table"]:
             from agent.templates import TREND
@@ -646,8 +786,8 @@ SOURCE_NAMES = {   # a company ID's prefix: where its figures come from
 def method_page():
     """Method (D112): how the numbers are made, as a page to read (it was a small pop-up)."""
     c = coverage()
-    st.markdown(f'<div class="page"><h2>{t("method_title")}</h2><p>{t("method_intro")}</p></div>',
-                unsafe_allow_html=True)
+    st.markdown(f'<div class="page">{tag("03", t("nav_Method"))}<h2>{t("method_title")}</h2>'
+                f'<p>{t("method_intro")}</p></div>', unsafe_allow_html=True)
     if lang_ui() == "el":
         st.markdown(
             '<div class="method">'
@@ -701,8 +841,7 @@ def method_page():
 
 def question_head(n: int, text: str):
     """A question as the heading of its report section (D112: not a chat bubble)."""
-    st.markdown(f'<div class="mono">{caps("Question")} {n:02d}</div><div class="q">{html.escape(text)}</div>',
-                unsafe_allow_html=True)
+    st.markdown(f'{tag(f"Q{n:02d}", t("question"))}<div class="q">{html.escape(text)}</div>', unsafe_allow_html=True)
 
 
 def thread(msgs: list, animate):
@@ -770,8 +909,11 @@ def main():
     st.session_state.messages.append({"role": "user", "text": question})
     with st.container(key=f"sec_{len(st.session_state.messages) - 1}"):
         question_head(sum(m["role"] == "user" for m in st.session_state.messages), question)
-        with st.spinner(t("thinking")):
-            reply = agent().follow(question, last, currency=st.session_state.get("currency", "EUR"))
+        import ribbon
+        with st.container(key=f"band_{len(st.session_state.messages) - 1}"):
+            ribbon.show_band(None, reading=True)
+        st.markdown(f'<div class="lanes mono"><span>{caps(t("thinking"))}</span></div>', unsafe_allow_html=True)
+        reply = agent().follow(question, last, currency=st.session_state.get("currency", "EUR"))
     st.session_state.asked += 1
     st.session_state.messages.append({"role": "assistant", "reply": reply, "text": reply.text})
     st.session_state.animate = len(st.session_state.messages) - 1

@@ -5,7 +5,7 @@ Design (the data-viz method): a fixed colour order, colour-blind safe for adjace
 company keeps its colour within a chart: colours follow the series, not the rank); thin bars with rounded
 ends; 2px lines; a legend for two or more series, none for one; a tooltip on every mark; recessive grid;
 one y-axis per panel - amounts and a ratio go in two panels sharing the years, never on two scales.
-Colour only where it tells series apart: one series is drawn in ink ("single"), several in the fixed order.
+Colour only where it tells series apart: one series is drawn in the app's blue ("single"), several in the fixed order.
 """
 
 import math
@@ -14,15 +14,16 @@ import re
 import plotly.graph_objects as go
 from plotly.subplots import make_subplots
 
-THEMES = {
-    "light": {"surface": "#fbfbfa", "ink": "#0b0b0b", "single": "#3a3a37", "ink2": "#52514e", "muted": "#898781", "grid": "#e1e0d9",
-              "axis": "#c3c2b7",
-              "series": ["#2a78d6", "#eb6834", "#1baf7a", "#eda100", "#e87ba4", "#008300", "#6250d6", "#e34948"]},
-    "dark": {"surface": "#0d0d0d", "ink": "#f0efec", "single": "#d6d5cf", "ink2": "#c3c2b7", "muted": "#898781", "grid": "#2c2c2a",
-             "axis": "#383835",
-             "series": ["#3987e5", "#d95926", "#199e70", "#c98500", "#d55181", "#0ca30c", "#9085e9", "#e66767"]},
+THEMES = {   # the app's cool neutrals (2026-12-15); the first series is the app's blue
+    "light": {"surface": "#ffffff", "ink": "#0a0a0b", "single": "#0b5cb8", "ink2": "#3e424a", "muted": "#61656e", "grid": "#e3e6eb",
+              "axis": "#c3c8d1", "bar": "#b8bec9",
+              "series": ["#0b5cb8", "#eb6834", "#1baf7a", "#eda100", "#e87ba4", "#008300", "#6250d6", "#e34948"]},
+    "dark": {"surface": "#111214", "ink": "#f2f3f5", "single": "#2f86e6", "ink2": "#b5b8bf", "muted": "#8b8f98", "grid": "#23262c",
+             "axis": "#363a42", "bar": "#454a54",
+             "series": ["#2f86e6", "#d95926", "#199e70", "#c98500", "#d55181", "#0ca30c", "#9085e9", "#e66767"]},
 }
-FONT = 'system-ui, -apple-system, "Segoe UI", sans-serif'
+FONT = '"Inter Tight", system-ui, -apple-system, "Segoe UI", sans-serif'
+MONO = '"IBM Plex Mono", ui-monospace, "SFMono-Regular", Consolas, monospace'      # ticks and axis titles
 
 
 def chart_css() -> str:
@@ -107,20 +108,46 @@ def _layout(fig: go.Figure, title: str, mode: str, legend: bool, height: int = 4
            if below else {"orientation": "h", "x": 0, "y": 1.0, "yanchor": "bottom"})
     fig.update_layout(
         title={"text": title, "x": 0, "xref": "container", "xanchor": "left", "pad": {"l": 12},
-               "font": {"size": 16, "color": t["ink"]}},
+               "font": {"size": 17, "color": t["ink"], "family": FONT, "weight": 500}},
         font={"family": FONT, "color": t["ink2"], "size": 13},
         paper_bgcolor=t["surface"], plot_bgcolor=t["surface"], height=height + 22 * lines + (22 * rows if below else 0),
         margin={"l": 12, "r": 24, "t": (72 if legend and not below else 52) + 22 * lines,
                 "b": 8 + (22 * rows + 36 if below else 0)},
         showlegend=legend,
-        legend={**leg, "font": {"color": t["ink2"]}, "title": None},
-        hoverlabel={"bgcolor": t["surface"], "bordercolor": t["axis"], "font": {"family": FONT, "color": t["ink"]}},
-        barcornerradius=4, bargap=0.4, bargroupgap=0.12)
-    axis = {"gridcolor": t["grid"], "gridwidth": 1, "linecolor": t["axis"], "zerolinecolor": t["axis"],
-            "tickfont": {"color": t["muted"]}, "title": {"font": {"color": t["ink2"]}}, "automargin": True}
+        legend={**leg, "font": {"color": t["ink2"], "size": 12}, "title": None, "itemsizing": "constant"},
+        hoverlabel={"bgcolor": t["surface"], "bordercolor": t["ink2"], "align": "left",
+                    "font": {"family": FONT, "color": t["ink"], "size": 13}},
+        hoverdistance=40, spikedistance=-1,
+        barcornerradius=3, bargap=0.42, bargroupgap=0.12)
+    # the board's look (2026-12-15): dotted hairlines, figures on the axes in mono, no axis lines but the zero
+    axis = {"gridcolor": t["grid"], "gridwidth": 1, "griddash": "dot", "linecolor": t["axis"], "showline": False,
+            "zerolinecolor": t["axis"], "zerolinewidth": 1, "ticks": "", "ticklen": 0,
+            "tickfont": {"color": t["muted"], "family": MONO, "size": 11},
+            "title": {"font": {"color": t["muted"], "family": MONO, "size": 11}, "standoff": 12}, "automargin": True}
     fig.update_xaxes(**axis)
     fig.update_yaxes(**axis)
     return fig
+
+
+def _latest(values: list, t: dict) -> list:
+    """A time series as bars (board A): the years in a quiet grey, the latest year with a figure in the app's blue."""
+    last = max((i for i, v in enumerate(values) if v is not None), default=-1)
+    return [t["single"] if i == last else t["bar"] for i in range(len(values))]
+
+
+def _wash(colour: str, alpha: float = 0.08) -> str:
+    """A colour as a faint fill. Plotly writes it as "fill: rgb(...); fill-opacity: ...", so chart_css still swaps
+    the light blue for the dark one."""
+    return f"rgba({int(colour[1:3], 16)}, {int(colour[3:5], 16)}, {int(colour[5:7], 16)}, {alpha})"
+
+
+YEARS = re.compile(r"^(FY\s?)?\d{4}([-/]\d{2,4})?$")
+
+
+def _spikes(fig: go.Figure, t: dict) -> None:
+    """A thin dotted line across the plot at the hovered year: the reader's place on a line chart."""
+    fig.update_xaxes(showspikes=True, spikemode="across", spikesnap="data", spikethickness=1, spikedash="dot",
+                     spikecolor=t["muted"])
 
 
 def _colours(names: list[str], mode: str) -> dict:
@@ -171,19 +198,38 @@ def line(series: dict, title: str, y_title: str, percent: bool = False, mode: st
     div, suffix = (1.0, "") if percent or index else scale(vals)
     colours = _colours(list(series), mode)
     fig = go.Figure()
+    t = THEMES[mode]
+    one = len(series) == 1
     for name, pts in series.items():
         xs = [x for x, _ in pts]
         ys = [None if y is None else y / div for _, y in pts]
+        # the latest point a little larger: where the story ends (one series; several keep equal marks)
+        last = max((i for i, y in enumerate(ys) if y is not None), default=-1)
+        size = [11 if one and i == last else 8 for i in range(len(ys))] if len(pts) <= 40 else 8
         fig.add_trace(go.Scatter(
             x=xs, y=ys, name=name, mode="lines+markers" if len(pts) <= 40 else "lines",
             line={"width": 2, "color": colours[name], "shape": "linear"},
-            marker={"size": 8, "color": colours[name], "line": {"width": 2, "color": THEMES[mode]["surface"]}},
+            marker={"size": size, "color": colours[name], "line": {"width": 2, "color": t["surface"]}},
+            # one series: a faint wash of its colour under the line (several would muddy each other)
+            **({"fill": "tozeroy", "fillcolor": _wash(colours[name])} if one else {}),
             hovertemplate=f"<b>{name}</b><br>%{{x}}: %{{y:{'.1%' if percent else ',.2f'}}}{' ' + suffix if suffix else ''}<extra></extra>"))
     _layout(fig, title, mode, legend=len(series) > 1)
-    fig.update_yaxes(title_text=axis_title(y_title, suffix), **_ticks(percent, div, vals, pad=True))
-    fig.update_xaxes(title_text=x_title, type="date" if dates else "category")
-    fig.update_layout(hovermode="x unified" if len(series) > 1 else "closest")
-    t = THEMES[mode]
+    ticks = _ticks(percent, div, vals, pad=True)
+    shown = [y / div for y in vals if y is not None and math.isfinite(y)]
+    if one and shown and "range" not in ticks:
+        # the wash runs down to zero, and plotly would then stretch the axis to zero: keep the axis on the data, as
+        # before the wash (a line's axis need not start at zero; the wash then runs off the bottom of the plot)
+        lo, hi = min(shown), max(shown)
+        if lo > 0 and lo > 0.35 * hi:
+            span = hi - lo
+            ticks["range"] = [lo - 0.12 * span, hi + 0.12 * span]
+    fig.update_yaxes(title_text=axis_title(y_title, suffix), **ticks)
+    fig.update_xaxes(title_text=x_title, type="date" if dates else "category", showgrid=False)
+    cats_n = len(dict.fromkeys(x for pts in series.values() for x, _ in pts))
+    if one and not dates and cats_n > 1:
+        fig.update_xaxes(range=[-0.3, cats_n - 0.7])    # the first and last points clear of the plot's edges
+    fig.update_layout(hovermode="x unified")             # the year's figures wherever the pointer is on it
+    _spikes(fig, t)
     # on a category axis the browser reads an annotation's x "2021" as position 2021, not as the category: the axis
     # then stretches to 2,000 slots and the data collapses into the first. So a mark takes the category's position.
     cats = list(dict.fromkeys(x for pts in series.values() for x, _ in pts))
@@ -272,6 +318,28 @@ def trend_marks(points: list[tuple[str, float]], fmt=None, words: tuple = PROFIT
     return out[:2]
 
 
+NAME_LINE = 22              # characters of a bar's name on one line before it breaks
+
+
+def name_lines(name: str, width: int = NAME_LINE) -> str:
+    """A bar's name on at most two lines, broken between words; a name longer still ends in "…" on the second."""
+    if len(name) <= width:
+        return name
+    lines, cur = [], ""
+    for w in name.split():
+        if cur and len(cur) + 1 + len(w) > width:
+            lines.append(cur)
+            cur = w
+        else:
+            cur = f"{cur} {w}".strip()
+    lines.append(cur)
+    if len(lines) > 2:
+        lines = [lines[0], " ".join(lines[1:])]
+    if len(lines[-1]) > width:
+        lines[-1] = lines[-1][:width - 1].rstrip() + "…"
+    return "<br>".join(lines)
+
+
 def bars(items: list[tuple[str, float]], title: str, x_title: str, percent: bool = False, mode: str = "light",
          horizontal: bool = True, colour_by: list[str] | None = None, multiple: bool = False) -> go.Figure:
     """items: [(label, value)] in display order (a ranking: first = top). One colour unless colour_by names
@@ -289,14 +357,15 @@ def bars(items: list[tuple[str, float]], title: str, x_title: str, percent: bool
             idx = [i for i, c in enumerate(colour_by) if c == s]
             fig.add_trace(_bar([labels[i] for i in idx], [vals[i] for i in idx], cols[s], s, horizontal, fmt, suffix))
     else:
-        fig.add_trace(_bar(labels, vals, t["single"], "", horizontal, fmt, suffix))
+        timeline = not horizontal and len(labels) > 1 and all(YEARS.match(str(k)) for k in labels)
+        fig.add_trace(_bar(labels, vals, _latest(vals, t) if timeline else t["single"], "", horizontal, fmt, suffix))
     height = max(200, 30 * len(items) + 110) if horizontal else 420
     _layout(fig, title, mode, legend=bool(colour_by) and len(set(colour_by)) > 1, height=height)
     whole = not percent and not multiple and div == 1 and all(v is None or float(v).is_integer() for _, v in items)
     if len(items) <= MAX_LABELLED:
         lab = ".1%" if percent else ",.0f" if whole else ",.1f"
         fig.update_traces(texttemplate=f"%{{{'x' if horizontal else 'y'}:{lab}}}" + ("x" if multiple else ""),
-                          textposition="outside", textfont={"color": t["ink2"], "size": 12})
+                          textposition="outside", textfont={"color": t["ink"], "size": 12, "family": FONT})
         fig.update_layout(margin={"r": 64})
     vax = {"title_text": axis_title(x_title, suffix), **_ticks(percent, div, [v for _, v in items])}
     if len(items) <= MAX_LABELLED:
@@ -313,7 +382,14 @@ def bars(items: list[tuple[str, float]], title: str, x_title: str, percent: bool
         vax["tickformat"] = ",d"
     if horizontal:
         fig.update_xaxes(**vax)
-        fig.update_yaxes(autorange="reversed", type="category", showgrid=False)
+        # a long name on two lines (2026-12-15: "LVMH Moët Hennessy Louis Vuitton SE" took a third of the width and
+        # pushed the bars right); the tooltip and the data keep the whole name
+        shown = [name_lines(str(k)) for k in labels]
+        fig.update_yaxes(autorange="reversed", type="category", showgrid=False, ticklabelstandoff=8,
+                         tickfont={"family": FONT, "size": 13, "color": t["ink2"]},      # names, not figures
+                         tickmode="array", tickvals=labels, ticktext=shown)
+        if any("<br>" in s for s in shown):
+            fig.update_layout(height=fig.layout.height + 10 * len(items))
     else:
         fig.update_yaxes(**vax)
         fig.update_xaxes(type="category", showgrid=False)
@@ -353,13 +429,14 @@ def bars_and_line(x: list, bar_values: list, bar_name: str, line_values: list, l
     div, suffix = scale(bar_values)
     fig = make_subplots(rows=2, cols=1, shared_xaxes=True, row_heights=[0.62, 0.38], vertical_spacing=0.08)
     fig.add_trace(go.Bar(x=x, y=[None if v is None else v / div for v in bar_values], name=bar_name,
-                         marker={"color": t["single"], "line": {"width": 0}},
+                         marker={"color": _latest(bar_values, t), "line": {"width": 0}},
                          hovertemplate=f"<b>{bar_name}</b><br>%{{x}}: %{{y:,.2f}} {suffix}<extra></extra>"), row=1, col=1)
     fig.add_trace(go.Scatter(x=x, y=line_values, name=line_name, mode="lines+markers",
                              line={"width": 2, "color": t["ink"]},
                              marker={"size": 8, "color": t["ink"], "line": {"width": 2, "color": t["surface"]}},
                              hovertemplate=f"<b>{line_name}</b><br>%{{x}}: %{{y:.1%}}<extra></extra>"), row=2, col=1)
     _layout(fig, title, mode, legend=False, height=520)       # each panel's axis title names it
+    _spikes(fig, t)
     fig.update_xaxes(type="category", showgrid=False)
     fig.update_yaxes(title_text=axis_title(bar_name, suffix), **_ticks(False, div, bar_values), row=1, col=1)
     fig.update_yaxes(title_text=line_name, **_ticks(True, 1.0, line_values, pad=True), row=2, col=1)
@@ -377,7 +454,7 @@ def two_panels(x: list, top: list, top_name: str, bottom: list, bottom_name: str
     fmt = ".1%" if top_percent else ",.2f"
     fig = make_subplots(rows=2, cols=1, shared_xaxes=True, row_heights=[0.55, 0.45], vertical_spacing=0.1)
     if top_bars:
-        fig.add_trace(go.Bar(x=x, y=ys, name=top_name, marker={"color": t["single"], "line": {"width": 0}},
+        fig.add_trace(go.Bar(x=x, y=ys, name=top_name, marker={"color": _latest(ys, t), "line": {"width": 0}},
                              hovertemplate=f"<b>{top_name}</b><br>%{{x}}: %{{y:{fmt}}} {suffix}<extra></extra>"), row=1, col=1)
     else:
         fig.add_trace(go.Scatter(x=x, y=ys, name=top_name, mode="lines+markers", line={"width": 2, "color": t["single"]},
@@ -392,6 +469,7 @@ def two_panels(x: list, top: list, top_name: str, bottom: list, bottom_name: str
                                            f"{bottom_suffix}<extra></extra>"),
                   row=2, col=1)
     _layout(fig, title, mode, legend=False, height=540)         # each panel's axis title names it
+    _spikes(fig, t)
     fig.update_xaxes(type="category", showgrid=False)
     # each panel's side title on two lines when long: a panel is short, a long title ran into the chart's (2026-11-30)
     fig.update_yaxes(title_text=wrap_title(axis_title(top_name, suffix), PANEL_TITLE),
@@ -443,9 +521,9 @@ def strip(points: list[tuple[str, float]], highlight: str, median: float, title:
                              hovertemplate=f"<b>%{{text}}</b><br>%{{x:{fmt}}}{' ' + suffix if suffix else ''}<extra></extra>"))
     fig.add_trace(go.Scatter(x=[v / div for _, v in me], y=[0] * len(me), text=[n for n, _ in me], mode="markers+text",
                              name=highlight, textposition="top center", textfont={"color": t["ink"], "size": 13},
-                             marker={"size": 16, "color": t["ink"], "line": {"width": 2, "color": t["surface"]}},
+                             marker={"size": 16, "color": t["single"], "line": {"width": 3, "color": t["surface"]}},
                              hovertemplate=f"<b>%{{text}}</b><br>%{{x:{fmt}}}{' ' + suffix if suffix else ''}<extra></extra>"))
-    fig.add_vline(x=median / div, line={"color": t["ink2"], "width": 1, "dash": "solid"}, annotation_text="peers' median",
+    fig.add_vline(x=median / div, line={"color": t["ink2"], "width": 1, "dash": "dot"}, annotation_text="peers' median",
                   annotation_position="top", annotation_font={"color": t["ink2"], "size": 12})
     _layout(fig, title, mode, legend=False, height=240)
     fig.update_yaxes(visible=False, range=[-1, 1.2])
