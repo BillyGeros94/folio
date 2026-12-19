@@ -863,6 +863,18 @@ PERIOD_ONLY = re.compile(r"(?:and\s+|what\s+about\s+|how\s+about\s+|και\s+|κ
 NUM = re.compile(r"[-+]?\d[\d,]*(?:\.\d+)?")
 
 
+# the writer describing its own note or repeating its instructions (2026-12-19, a screen answer ended: "The statement
+# leads with the total count, follows with a concise enumeration of the top five by price-to-earnings, and concludes
+# after the list, as no further interpretation is warranted."): refused, so it is written again or our sentence shown
+SELF_TALK = re.compile(r"\b(the|this|my)\s+(statement|note|answer|response|reply|summary|sentence|paragraph|text)\s+"
+                       r"(leads|begins|starts|opens|follows|continues|concludes|ends|closes|lists|names|focuses|"
+                       r"highlights|presents|provides|gives)\b|"
+                       r"\bno\s+further\s+(interpretation|commentary|analysis|explanation|detail)\s+(is|was)\s+"
+                       r"(warranted|needed|required|necessary)\b|"
+                       r"\b(as|per)\s+(instructed|the\s+instructions?|requested)\b|"
+                       r"\b(a|the)\s+concise\s+(enumeration|list)\b", re.I)
+
+
 DASHES = str.maketrans({"\u2010": "-", "\u2011": "-", "\u2012": "-", "\u2013": "-", "\u2014": "-", "\u2212": "-"})
 
 
@@ -882,6 +894,9 @@ def note_problems(text: str, sources: list[str], obs: list[str], question: str, 
     s = STOCK.search(text)
     if s:
         out.append(f"a stock phrase ('{s.group()}')")
+    m = SELF_TALK.search(text)
+    if m:
+        out.append(f"it described the note itself or its instructions ('{m.group()}'): state only the figures")
     if not direction_ok(text, obs, question):
         out.append("a direction (rose, fell, every year) the observations do not state")
     m = unstated_multiple(text, sources + obs + [question])

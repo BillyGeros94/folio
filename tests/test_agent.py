@@ -678,6 +678,21 @@ def test_a_note_finding_nothing_over_rows_is_refused():
     assert not any("nothing was found" in p for p in note_problems(ok, [ok], [], "q", rows=10))
 
 
+def test_a_note_describing_itself_is_refused():
+    """2026-12-19: a screen note ended by repeating the writer's own instructions back to the reader."""
+    from agent.agent import note_problems
+    leaked = ("208 European companies pass, including Alpha and Beta.\n\nThe statement leads with the total count, "
+              "follows with a concise enumeration of the top five by price-to-earnings, and concludes after the list, "
+              "as no further interpretation is warranted.")
+    assert any("described the note" in p for p in note_problems(leaked, ["208"], [], "q", rows=208))
+    for bad in ["This note focuses on revenue: 320.", "As instructed, revenue was 320.",
+                "Revenue was 320; no further commentary is needed."]:
+        assert any("described the note" in p for p in note_problems(bad, ["320"], [], "q")), bad
+    for fine in ["208 European companies pass, led by Alpha and Beta.", "Alpha's revenue was 320; the answer lies in "
+                 "its margin of 12.", "The statement of income shows revenue of 320."]:
+        assert not any("described the note" in p for p in note_problems(fine, ["208", "320", "12"], [], "q")), fine
+
+
 def test_the_currency_button_changed_in_a_conversation(con):
     """2026-12-01 (the owner: "what if I alter it during a chat"): the router copies the previous turn's currency, so
     a changed button was ignored by a follow-up. Now: a currency the question names; else one an earlier question
