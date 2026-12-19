@@ -1,0 +1,24 @@
+{
+ "conversation": "e8lTTO5KP_4Dl2iA",
+ "kind": "ask_back",
+ "text": "Which \"alpha\" do you mean: ALPHA COMPUTE CORP or ALPHA TAU MEDICAL LTD. or ALPHA PRO TECH LTD or Alpha Real Estate Services S.A., or another?",
+ "question": "Alpha revenue",
+ "seconds": 0.0,
+ "options": [
+  "ALPHA COMPUTE CORP",
+  "ALPHA TAU MEDICAL LTD.",
+  "ALPHA PRO TECH LTD",
+  "Alpha Real Estate Services S.A.",
+  "Alpha Bank S.A."
+ ],
+ "yes_no": false,
+ "answers": [],
+ "lanes": [
+  0,
+  0,
+  0,
+  0
+ ],
+ "other_sources": [],
+ "follow_ups": []
+}

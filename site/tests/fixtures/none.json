@@ -1,0 +1,20 @@
+{
+ "conversation": "wBO7c-KAQh0gG24H",
+ "kind": "decline",
+ "text": "None of the 187 companies in Japan with figures for every year 2020-2026 had total liabilities that fell every year. The closest: Fujikura Ltd., NTN Corporation, Fujitsu Limited and 1 more, in 5 of the 6 years. From 2020 to 2024, 2 did.",
+ "question": "What will Apple's revenue be in 2030?",
+ "seconds": 0.8,
+ "options": [],
+ "yes_no": false,
+ "answers": [],
+ "lanes": [
+  0,
+  0,
+  0,
+  0
+ ],
+ "other_sources": [],
+ "follow_ups": [
+  "Which companies in Japan reduced total liabilities every year from 2020 to 2024?"
+ ]
+}

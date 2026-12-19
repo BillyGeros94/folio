@@ -1,0 +1,1324 @@
+{
+ "conversation": "pzK9sLdQLx7-3tNK",
+ "kind": "answer",
+ "text": "GDP growth (%) in 2025: Greece 2.1%, United States 2.2%, Euro area 1.2%. Greece: -0.2% in 2015, 2.1% in 2025 (+2.3 percentage points); the average over these years was 1.5%. Greece's lowest year was 2020 (-9.2%), its highest 2021 (8.7%). United States: 2.9% in 2015, 2.2% in 2025 (-0.8 percentage points); the average over these years was 2.5%. United States's lowest year was 2020 (-2.1%), its highest 2021 (6.2%). Euro area: 2.2% in 2015, 1.2% in 2025 (-1.0 percentage points); the average over these years was 1.6%. Euro area's lowest year was 2020 (-6.0%), its highest 2021 (6.5%).",
+ "question": "GDP growth in Greece, the euro area and the United States since 2015",
+ "seconds": 2.4,
+ "options": [],
+ "yes_no": false,
+ "answers": [
+  {
+   "title": "GDP growth (%), 2015-2025",
+   "template": "macro_trend",
+   "params": {
+    "indicator": "gdp_growth",
+    "areas": [
+     "GR",
+     "US",
+     "XC"
+    ],
+    "from_year": 2015,
+    "to_year": 2025
+   },
+   "tiles": [
+    {
+     "label": "Greece, 2025",
+     "value": "2.1%",
+     "change": "+2.3 pp since 2015",
+     "direction": 1
+    },
+    {
+     "label": "United States, 2025",
+     "value": "2.2%",
+     "change": "-0.8 pp since 2015",
+     "direction": -1
+    },
+    {
+     "label": "Euro area, 2025",
+     "value": "1.2%",
+     "change": "-1.0 pp since 2015",
+     "direction": -1
+    }
+   ],
+   "lead": "chart",
+   "chart": {
+    "data": [
+     {
+      "hovertemplate": "<b>Greece</b><br>%{x}: %{y:,.2f}<extra></extra>",
+      "line": {
+       "color": "#0b5cb8",
+       "shape": "linear",
+       "width": 2
+      },
+      "marker": {
+       "color": "#0b5cb8",
+       "line": {
+        "color": "#ffffff",
+        "width": 2
+       },
+       "size": [
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8
+       ]
+      },
+      "mode": "lines+markers",
+      "name": "Greece",
+      "x": [
+       "2015",
+       "2016",
+       "2017",
+       "2018",
+       "2019",
+       "2020",
+       "2021",
+       "2022",
+       "2023",
+       "2024",
+       "2025"
+      ],
+      "y": [
+       -0.228301892172851,
+       -0.0317947678412054,
+       1.47312472702352,
+       2.06467207892409,
+       2.27718065334808,
+       -9.19623149726978,
+       8.65449786002131,
+       5.52198580589408,
+       2.13591131996631,
+       2.0865743380603,
+       2.07306882481713
+      ],
+      "type": "scatter"
+     },
+     {
+      "hovertemplate": "<b>United States</b><br>%{x}: %{y:,.2f}<extra></extra>",
+      "line": {
+       "color": "#eb6834",
+       "shape": "linear",
+       "width": 2
+      },
+      "marker": {
+       "color": "#eb6834",
+       "line": {
+        "color": "#ffffff",
+        "width": 2
+       },
+       "size": [
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8
+       ]
+      },
+      "mode": "lines+markers",
+      "name": "United States",
+      "x": [
+       "2015",
+       "2016",
+       "2017",
+       "2018",
+       "2019",
+       "2020",
+       "2021",
+       "2022",
+       "2023",
+       "2024",
+       "2025"
+      ],
+      "y": [
+       2.94555045227337,
+       1.81945147909089,
+       2.45762230126449,
+       2.96650506701943,
+       2.58382533052225,
+       -2.081375977796,
+       6.15202247867526,
+       2.52421385073222,
+       2.93436322440155,
+       2.79318715363841,
+       2.16138195623856
+      ],
+      "type": "scatter"
+     },
+     {
+      "hovertemplate": "<b>Euro area</b><br>%{x}: %{y:,.2f}<extra></extra>",
+      "line": {
+       "color": "#1baf7a",
+       "shape": "linear",
+       "width": 2
+      },
+      "marker": {
+       "color": "#1baf7a",
+       "line": {
+        "color": "#ffffff",
+        "width": 2
+       },
+       "size": [
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8
+       ]
+      },
+      "mode": "lines+markers",
+      "name": "Euro area",
+      "x": [
+       "2015",
+       "2016",
+       "2017",
+       "2018",
+       "2019",
+       "2020",
+       "2021",
+       "2022",
+       "2023",
+       "2024",
+       "2025"
+      ],
+      "y": [
+       2.20675633117897,
+       1.86218349123844,
+       2.66778091820234,
+       1.83955131767021,
+       1.6820557444628,
+       -5.99344192186656,
+       6.49692969099065,
+       3.71275283116064,
+       0.444668499223908,
+       1.27795155840282,
+       1.2284785040422
+      ],
+      "type": "scatter"
+     }
+    ],
+    "layout": {
+     "barcornerradius": 3,
+     "bargap": 0.42,
+     "bargroupgap": 0.12,
+     "font": {
+      "color": "#3e424a",
+      "family": "\"Inter Tight\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "size": 13
+     },
+     "height": 420,
+     "hoverdistance": 40,
+     "hoverlabel": {
+      "align": "left",
+      "bgcolor": "#ffffff",
+      "bordercolor": "#3e424a",
+      "font": {
+       "color": "#0a0a0b",
+       "family": "\"Inter Tight\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+       "size": 13
+      }
+     },
+     "hovermode": "x unified",
+     "legend": {
+      "font": {
+       "color": "#3e424a",
+       "size": 12
+      },
+      "itemsizing": "constant",
+      "maxheight": 240,
+      "orientation": "h",
+      "x": 0,
+      "y": 1.0,
+      "yanchor": "bottom"
+     },
+     "margin": {
+      "b": 16,
+      "l": 16,
+      "r": 24,
+      "t": 72
+     },
+     "paper_bgcolor": "rgba(0,0,0,0)",
+     "plot_bgcolor": "rgba(0,0,0,0)",
+     "showlegend": true,
+     "spikedistance": -1,
+     "template": {
+      "data": {
+       "barpolar": [
+        {
+         "marker": {
+          "line": {
+           "color": "#E5ECF6",
+           "width": 0.5
+          },
+          "pattern": {
+           "fillmode": "overlay",
+           "size": 10,
+           "solidity": 0.2
+          }
+         },
+         "type": "barpolar"
+        }
+       ],
+       "bar": [
+        {
+         "error_x": {
+          "color": "#2a3f5f"
+         },
+         "error_y": {
+          "color": "#2a3f5f"
+         },
+         "marker": {
+          "line": {
+           "color": "#E5ECF6",
+           "width": 0.5
+          },
+          "pattern": {
+           "fillmode": "overlay",
+           "size": 10,
+           "solidity": 0.2
+          }
+         },
+         "type": "bar"
+        }
+       ],
+       "carpet": [
+        {
+         "aaxis": {
+          "endlinecolor": "#2a3f5f",
+          "gridcolor": "white",
+          "linecolor": "white",
+          "minorgridcolor": "white",
+          "startlinecolor": "#2a3f5f"
+         },
+         "baxis": {
+          "endlinecolor": "#2a3f5f",
+          "gridcolor": "white",
+          "linecolor": "white",
+          "minorgridcolor": "white",
+          "startlinecolor": "#2a3f5f"
+         },
+         "type": "carpet"
+        }
+       ],
+       "choropleth": [
+        {
+         "colorbar": {
+          "outlinewidth": 0,
+          "ticks": ""
+         },
+         "type": "choropleth"
+        }
+       ],
+       "contourcarpet": [
+        {
+         "colorbar": {
+          "outlinewidth": 0,
+          "ticks": ""
+         },
+         "type": "contourcarpet"
+        }
+       ],
+       "contour": [
+        {
+         "colorbar": {
+          "outlinewidth": 0,
+          "ticks": ""
+         },
+         "colorscale": [
+          [
+           0.0,
+           "#0d0887"
+          ],
+          [
+           0.1111111111111111,
+           "#46039f"
+          ],
+          [
+           0.2222222222222222,
+           "#7201a8"
+          ],
+          [
+           0.3333333333333333,
+           "#9c179e"
+          ],
+          [
+           0.4444444444444444,
+           "#bd3786"
+          ],
+          [
+           0.5555555555555556,
+           "#d8576b"
+          ],
+          [
+           0.6666666666666666,
+           "#ed7953"
+          ],
+          [
+           0.7777777777777778,
+           "#fb9f3a"
+          ],
+          [
+           0.8888888888888888,
+           "#fdca26"
+          ],
+          [
+           1.0,
+           "#f0f921"
+          ]
+         ],
+         "type": "contour"
+        }
+       ],
+       "heatmap": [
+        {
+         "colorbar": {
+          "outlinewidth": 0,
+          "ticks": ""
+         },
+         "colorscale": [
+          [
+           0.0,
+           "#0d0887"
+          ],
+          [
+           0.1111111111111111,
+           "#46039f"
+          ],
+          [
+           0.2222222222222222,
+           "#7201a8"
+          ],
+          [
+           0.3333333333333333,
+           "#9c179e"
+          ],
+          [
+           0.4444444444444444,
+           "#bd3786"
+          ],
+          [
+           0.5555555555555556,
+           "#d8576b"
+          ],
+          [
+           0.6666666666666666,
+           "#ed7953"
+          ],
+          [
+           0.7777777777777778,
+           "#fb9f3a"
+          ],
+          [
+           0.8888888888888888,
+           "#fdca26"
+          ],
+          [
+           1.0,
+           "#f0f921"
+          ]
+         ],
+         "type": "heatmap"
+        }
+       ],
+       "histogram2dcontour": [
+        {
+         "colorbar": {
+          "outlinewidth": 0,
+          "ticks": ""
+         },
+         "colorscale": [
+          [
+           0.0,
+           "#0d0887"
+          ],
+          [
+           0.1111111111111111,
+           "#46039f"
+          ],
+          [
+           0.2222222222222222,
+           "#7201a8"
+          ],
+          [
+           0.3333333333333333,
+           "#9c179e"
+          ],
+          [
+           0.4444444444444444,
+           "#bd3786"
+          ],
+          [
+           0.5555555555555556,
+           "#d8576b"
+          ],
+          [
+           0.6666666666666666,
+           "#ed7953"
+          ],
+          [
+           0.7777777777777778,
+           "#fb9f3a"
+          ],
+          [
+           0.8888888888888888,
+           "#fdca26"
+          ],
+          [
+           1.0,
+           "#f0f921"
+          ]
+         ],
+         "type": "histogram2dcontour"
+        }
+       ],
+       "histogram2d": [
+        {
+         "colorbar": {
+          "outlinewidth": 0,
+          "ticks": ""
+         },
+         "colorscale": [
+          [
+           0.0,
+           "#0d0887"
+          ],
+          [
+           0.1111111111111111,
+           "#46039f"
+          ],
+          [
+           0.2222222222222222,
+           "#7201a8"
+          ],
+          [
+           0.3333333333333333,
+           "#9c179e"
+          ],
+          [
+           0.4444444444444444,
+           "#bd3786"
+          ],
+          [
+           0.5555555555555556,
+           "#d8576b"
+          ],
+          [
+           0.6666666666666666,
+           "#ed7953"
+          ],
+          [
+           0.7777777777777778,
+           "#fb9f3a"
+          ],
+          [
+           0.8888888888888888,
+           "#fdca26"
+          ],
+          [
+           1.0,
+           "#f0f921"
+          ]
+         ],
+         "type": "histogram2d"
+        }
+       ],
+       "histogram": [
+        {
+         "marker": {
+          "pattern": {
+           "fillmode": "overlay",
+           "size": 10,
+           "solidity": 0.2
+          }
+         },
+         "type": "histogram"
+        }
+       ],
+       "mesh3d": [
+        {
+         "colorbar": {
+          "outlinewidth": 0,
+          "ticks": ""
+         },
+         "type": "mesh3d"
+        }
+       ],
+       "parcoords": [
+        {
+         "line": {
+          "colorbar": {
+           "outlinewidth": 0,
+           "ticks": ""
+          }
+         },
+         "type": "parcoords"
+        }
+       ],
+       "pie": [
+        {
+         "automargin": true,
+         "type": "pie"
+        }
+       ],
+       "scatter3d": [
+        {
+         "line": {
+          "colorbar": {
+           "outlinewidth": 0,
+           "ticks": ""
+          }
+         },
+         "marker": {
+          "colorbar": {
+           "outlinewidth": 0,
+           "ticks": ""
+          }
+         },
+         "type": "scatter3d"
+        }
+       ],
+       "scattercarpet": [
+        {
+         "marker": {
+          "colorbar": {
+           "outlinewidth": 0,
+           "ticks": ""
+          }
+         },
+         "type": "scattercarpet"
+        }
+       ],
+       "scattergeo": [
+        {
+         "marker": {
+          "colorbar": {
+           "outlinewidth": 0,
+           "ticks": ""
+          }
+         },
+         "type": "scattergeo"
+        }
+       ],
+       "scattergl": [
+        {
+         "marker": {
+          "colorbar": {
+           "outlinewidth": 0,
+           "ticks": ""
+          }
+         },
+         "type": "scattergl"
+        }
+       ],
+       "scattermapbox": [
+        {
+         "marker": {
+          "colorbar": {
+           "outlinewidth": 0,
+           "ticks": ""
+          }
+         },
+         "type": "scattermapbox"
+        }
+       ],
+       "scattermap": [
+        {
+         "marker": {
+          "colorbar": {
+           "outlinewidth": 0,
+           "ticks": ""
+          }
+         },
+         "type": "scattermap"
+        }
+       ],
+       "scatterpolargl": [
+        {
+         "marker": {
+          "colorbar": {
+           "outlinewidth": 0,
+           "ticks": ""
+          }
+         },
+         "type": "scatterpolargl"
+        }
+       ],
+       "scatterpolar": [
+        {
+         "marker": {
+          "colorbar": {
+           "outlinewidth": 0,
+           "ticks": ""
+          }
+         },
+         "type": "scatterpolar"
+        }
+       ],
+       "scatter": [
+        {
+         "fillpattern": {
+          "fillmode": "overlay",
+          "size": 10,
+          "solidity": 0.2
+         },
+         "type": "scatter"
+        }
+       ],
+       "scatterternary": [
+        {
+         "marker": {
+          "colorbar": {
+           "outlinewidth": 0,
+           "ticks": ""
+          }
+         },
+         "type": "scatterternary"
+        }
+       ],
+       "surface": [
+        {
+         "colorbar": {
+          "outlinewidth": 0,
+          "ticks": ""
+         },
+         "colorscale": [
+          [
+           0.0,
+           "#0d0887"
+          ],
+          [
+           0.1111111111111111,
+           "#46039f"
+          ],
+          [
+           0.2222222222222222,
+           "#7201a8"
+          ],
+          [
+           0.3333333333333333,
+           "#9c179e"
+          ],
+          [
+           0.4444444444444444,
+           "#bd3786"
+          ],
+          [
+           0.5555555555555556,
+           "#d8576b"
+          ],
+          [
+           0.6666666666666666,
+           "#ed7953"
+          ],
+          [
+           0.7777777777777778,
+           "#fb9f3a"
+          ],
+          [
+           0.8888888888888888,
+           "#fdca26"
+          ],
+          [
+           1.0,
+           "#f0f921"
+          ]
+         ],
+         "type": "surface"
+        }
+       ],
+       "table": [
+        {
+         "cells": {
+          "fill": {
+           "color": "#EBF0F8"
+          },
+          "line": {
+           "color": "white"
+          }
+         },
+         "header": {
+          "fill": {
+           "color": "#C8D4E3"
+          },
+          "line": {
+           "color": "white"
+          }
+         },
+         "type": "table"
+        }
+       ]
+      },
+      "layout": {
+       "annotationdefaults": {
+        "arrowcolor": "#2a3f5f",
+        "arrowhead": 0,
+        "arrowwidth": 1
+       },
+       "autotypenumbers": "strict",
+       "coloraxis": {
+        "colorbar": {
+         "outlinewidth": 0,
+         "ticks": ""
+        }
+       },
+       "colorscale": {
+        "diverging": [
+         [
+          0,
+          "#8e0152"
+         ],
+         [
+          0.1,
+          "#c51b7d"
+         ],
+         [
+          0.2,
+          "#de77ae"
+         ],
+         [
+          0.3,
+          "#f1b6da"
+         ],
+         [
+          0.4,
+          "#fde0ef"
+         ],
+         [
+          0.5,
+          "#f7f7f7"
+         ],
+         [
+          0.6,
+          "#e6f5d0"
+         ],
+         [
+          0.7,
+          "#b8e186"
+         ],
+         [
+          0.8,
+          "#7fbc41"
+         ],
+         [
+          0.9,
+          "#4d9221"
+         ],
+         [
+          1,
+          "#276419"
+         ]
+        ],
+        "sequential": [
+         [
+          0.0,
+          "#0d0887"
+         ],
+         [
+          0.1111111111111111,
+          "#46039f"
+         ],
+         [
+          0.2222222222222222,
+          "#7201a8"
+         ],
+         [
+          0.3333333333333333,
+          "#9c179e"
+         ],
+         [
+          0.4444444444444444,
+          "#bd3786"
+         ],
+         [
+          0.5555555555555556,
+          "#d8576b"
+         ],
+         [
+          0.6666666666666666,
+          "#ed7953"
+         ],
+         [
+          0.7777777777777778,
+          "#fb9f3a"
+         ],
+         [
+          0.8888888888888888,
+          "#fdca26"
+         ],
+         [
+          1.0,
+          "#f0f921"
+         ]
+        ],
+        "sequentialminus": [
+         [
+          0.0,
+          "#0d0887"
+         ],
+         [
+          0.1111111111111111,
+          "#46039f"
+         ],
+         [
+          0.2222222222222222,
+          "#7201a8"
+         ],
+         [
+          0.3333333333333333,
+          "#9c179e"
+         ],
+         [
+          0.4444444444444444,
+          "#bd3786"
+         ],
+         [
+          0.5555555555555556,
+          "#d8576b"
+         ],
+         [
+          0.6666666666666666,
+          "#ed7953"
+         ],
+         [
+          0.7777777777777778,
+          "#fb9f3a"
+         ],
+         [
+          0.8888888888888888,
+          "#fdca26"
+         ],
+         [
+          1.0,
+          "#f0f921"
+         ]
+        ]
+       },
+       "colorway": [
+        "#636efa",
+        "#EF553B",
+        "#00cc96",
+        "#ab63fa",
+        "#FFA15A",
+        "#19d3f3",
+        "#FF6692",
+        "#B6E880",
+        "#FF97FF",
+        "#FECB52"
+       ],
+       "font": {
+        "color": "#2a3f5f"
+       },
+       "geo": {
+        "bgcolor": "white",
+        "lakecolor": "white",
+        "landcolor": "#E5ECF6",
+        "showlakes": true,
+        "showland": true,
+        "subunitcolor": "white"
+       },
+       "hoverlabel": {
+        "align": "left"
+       },
+       "hovermode": "closest",
+       "mapbox": {
+        "style": "light"
+       },
+       "paper_bgcolor": "white",
+       "plot_bgcolor": "#E5ECF6",
+       "polar": {
+        "angularaxis": {
+         "gridcolor": "white",
+         "linecolor": "white",
+         "ticks": ""
+        },
+        "bgcolor": "#E5ECF6",
+        "radialaxis": {
+         "gridcolor": "white",
+         "linecolor": "white",
+         "ticks": ""
+        }
+       },
+       "scene": {
+        "xaxis": {
+         "backgroundcolor": "#E5ECF6",
+         "gridcolor": "white",
+         "gridwidth": 2,
+         "linecolor": "white",
+         "showbackground": true,
+         "ticks": "",
+         "zerolinecolor": "white"
+        },
+        "yaxis": {
+         "backgroundcolor": "#E5ECF6",
+         "gridcolor": "white",
+         "gridwidth": 2,
+         "linecolor": "white",
+         "showbackground": true,
+         "ticks": "",
+         "zerolinecolor": "white"
+        },
+        "zaxis": {
+         "backgroundcolor": "#E5ECF6",
+         "gridcolor": "white",
+         "gridwidth": 2,
+         "linecolor": "white",
+         "showbackground": true,
+         "ticks": "",
+         "zerolinecolor": "white"
+        }
+       },
+       "shapedefaults": {
+        "line": {
+         "color": "#2a3f5f"
+        }
+       },
+       "ternary": {
+        "aaxis": {
+         "gridcolor": "white",
+         "linecolor": "white",
+         "ticks": ""
+        },
+        "baxis": {
+         "gridcolor": "white",
+         "linecolor": "white",
+         "ticks": ""
+        },
+        "bgcolor": "#E5ECF6",
+        "caxis": {
+         "gridcolor": "white",
+         "linecolor": "white",
+         "ticks": ""
+        }
+       },
+       "title": {
+        "x": 0.05
+       },
+       "xaxis": {
+        "automargin": true,
+        "gridcolor": "white",
+        "linecolor": "white",
+        "ticks": "",
+        "title": {
+         "standoff": 15
+        },
+        "zerolinecolor": "white",
+        "zerolinewidth": 2
+       },
+       "yaxis": {
+        "automargin": true,
+        "gridcolor": "white",
+        "linecolor": "white",
+        "ticks": "",
+        "title": {
+         "standoff": 15
+        },
+        "zerolinecolor": "white",
+        "zerolinewidth": 2
+       }
+      }
+     },
+     "title": {
+      "font": {
+       "color": "#0a0a0b",
+       "family": "\"Inter Tight\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+       "size": 17,
+       "weight": 500
+      },
+      "pad": {
+       "l": 12
+      },
+      "text": "GDP growth (%), 2015-2025",
+      "x": 0,
+      "xanchor": "left",
+      "xref": "container"
+     },
+     "xaxis": {
+      "automargin": true,
+      "gridcolor": "#e3e6eb",
+      "griddash": "dot",
+      "gridwidth": 1,
+      "linecolor": "#c3c8d1",
+      "showgrid": false,
+      "showline": false,
+      "showspikes": true,
+      "spikecolor": "#61656e",
+      "spikedash": "dot",
+      "spikemode": "across",
+      "spikesnap": "data",
+      "spikethickness": 1,
+      "tickangle": 0,
+      "tickfont": {
+       "color": "#61656e",
+       "family": "\"IBM Plex Mono\", ui-monospace, \"SFMono-Regular\", Consolas, monospace",
+       "size": 11
+      },
+      "ticklabelstandoff": 6,
+      "ticklen": 0,
+      "ticks": "",
+      "title": {
+       "font": {
+        "color": "#61656e",
+        "family": "\"IBM Plex Mono\", ui-monospace, \"SFMono-Regular\", Consolas, monospace",
+        "size": 11
+       },
+       "standoff": 12,
+       "text": ""
+      },
+      "type": "category",
+      "zerolinecolor": "#c3c8d1",
+      "zerolinewidth": 1
+     },
+     "yaxis": {
+      "automargin": true,
+      "gridcolor": "#e3e6eb",
+      "griddash": "dot",
+      "gridwidth": 1,
+      "linecolor": "#c3c8d1",
+      "showline": false,
+      "tickfont": {
+       "color": "#61656e",
+       "family": "\"IBM Plex Mono\", ui-monospace, \"SFMono-Regular\", Consolas, monospace",
+       "size": 11
+      },
+      "tickformat": ",.0f",
+      "ticklen": 0,
+      "ticks": "",
+      "title": {
+       "font": {
+        "color": "#61656e",
+        "family": "\"IBM Plex Mono\", ui-monospace, \"SFMono-Regular\", Consolas, monospace",
+        "size": 11
+       },
+       "standoff": 12,
+       "text": "GDP growth (%)"
+      },
+      "zerolinecolor": "#c3c8d1",
+      "zerolinewidth": 1
+     }
+    }
+   },
+   "chart_title": "GDP growth (%), 2015-2025",
+   "table": {
+    "columns": [
+     "Area",
+     "Year",
+     "GDP growth (%)"
+    ],
+    "rows": [
+     [
+      "Greece",
+      "2015",
+      "-0.2%"
+     ],
+     [
+      "Greece",
+      "2016",
+      "0.0%"
+     ],
+     [
+      "Greece",
+      "2017",
+      "1.5%"
+     ],
+     [
+      "Greece",
+      "2018",
+      "2.1%"
+     ],
+     [
+      "Greece",
+      "2019",
+      "2.3%"
+     ],
+     [
+      "Greece",
+      "2020",
+      "-9.2%"
+     ],
+     [
+      "Greece",
+      "2021",
+      "8.7%"
+     ],
+     [
+      "Greece",
+      "2022",
+      "5.5%"
+     ],
+     [
+      "Greece",
+      "2023",
+      "2.1%"
+     ],
+     [
+      "Greece",
+      "2024",
+      "2.1%"
+     ],
+     [
+      "Greece",
+      "2025",
+      "2.1%"
+     ],
+     [
+      "United States",
+      "2015",
+      "2.9%"
+     ],
+     [
+      "United States",
+      "2016",
+      "1.8%"
+     ],
+     [
+      "United States",
+      "2017",
+      "2.5%"
+     ],
+     [
+      "United States",
+      "2018",
+      "3.0%"
+     ],
+     [
+      "United States",
+      "2019",
+      "2.6%"
+     ],
+     [
+      "United States",
+      "2020",
+      "-2.1%"
+     ],
+     [
+      "United States",
+      "2021",
+      "6.2%"
+     ],
+     [
+      "United States",
+      "2022",
+      "2.5%"
+     ],
+     [
+      "United States",
+      "2023",
+      "2.9%"
+     ],
+     [
+      "United States",
+      "2024",
+      "2.8%"
+     ],
+     [
+      "United States",
+      "2025",
+      "2.2%"
+     ],
+     [
+      "Euro area",
+      "2015",
+      "2.2%"
+     ],
+     [
+      "Euro area",
+      "2016",
+      "1.9%"
+     ],
+     [
+      "Euro area",
+      "2017",
+      "2.7%"
+     ],
+     [
+      "Euro area",
+      "2018",
+      "1.8%"
+     ],
+     [
+      "Euro area",
+      "2019",
+      "1.7%"
+     ],
+     [
+      "Euro area",
+      "2020",
+      "-6.0%"
+     ],
+     [
+      "Euro area",
+      "2021",
+      "6.5%"
+     ],
+     [
+      "Euro area",
+      "2022",
+      "3.7%"
+     ],
+     [
+      "Euro area",
+      "2023",
+      "0.4%"
+     ],
+     [
+      "Euro area",
+      "2024",
+      "1.3%"
+     ],
+     [
+      "Euro area",
+      "2025",
+      "1.2%"
+     ]
+    ]
+   },
+   "sources": [
+    {
+     "company": "Euro area, Greece, United States",
+     "report": "World Bank WDI NY.GDP.MKTP.KD.ZG",
+     "period_end": null,
+     "filed": "2026-12-16",
+     "url": "https://data.worldbank.org/indicator/NY.GDP.MKTP.KD.ZG",
+     "year_end": null,
+     "years": []
+    }
+   ],
+   "notes": [
+    "Source: World Bank WDI (NY.GDP.MKTP.KD.ZG), release 2026-12-16.",
+    "Past years only, as the source publishes them; no forecasts."
+   ]
+  }
+ ],
+ "lanes": [
+  0,
+  0,
+  0,
+  0
+ ],
+ "other_sources": [
+  "World Bank"
+ ],
+ "follow_ups": [
+  "What does this mean?",
+  "Inflation in Greece and United States and Euro area",
+  "Unemployment in Greece and United States and Euro area"
+ ]
+}

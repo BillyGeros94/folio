@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Board · Folio</title>
+<meta name="description" content="Answers from Folio, side by side.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0a0a0b" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f4f5f7" media="(prefers-color-scheme: light)">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/assets/fonts/inter-tight-latin-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/ibm-plex-mono-latin-400.woff2" as="font" type="font/woff2" crossorigin>
+<script src="/assets/theme.js"></script>
+<link rel="stylesheet" href="/assets/app.css">
+<link rel="stylesheet" href="/assets/chart.css">
+<script type="module" src="/assets/board.js"></script>
+</head>
+<body class="page board-page">
+<a class="skip" href="#main">Skip to the content</a>
+
+<header class="top" id="top-bar">
+  <div class="wrap">
+    <a class="brand" href="/" aria-label="Folio, home"><span class="mark" aria-hidden="true"><i></i></span>Folio</a>
+    <nav class="nav" aria-label="Main">
+      <a class="pill" href="/#shapes">Questions</a>
+      <a class="pill" href="/#answer">The answer</a>
+      <a class="pill keep" href="/#how">How it works</a>
+      <a class="pill keep" href="/board/" aria-current="page" data-board hidden>Board <b></b></a>
+      <button class="icon-btn" id="theme" type="button" aria-label="Theme">
+        <svg class="theme-auto" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor"/></svg>
+        <svg class="theme-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+        <svg class="theme-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      </button>
+      <details class="menu">
+        <summary class="icon-btn" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path class="m1" d="M5 9h14"/><path class="m2" d="M5 15h14"/></svg></summary>
+        <div class="menu-list">
+          <a href="/#shapes">Questions</a>
+          <a href="/#answer">The answer</a>
+          <a href="/#how">How it works</a>
+          <a href="/#coverage">Coverage</a>
+          <a href="/board/" aria-current="page" data-board hidden>Board <b></b></a>
+        </div>
+      </details>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+<div class="wrap">
+
+<section class="hero" aria-labelledby="t1">
+  <div class="idx rise"><span>(01) Folio · Board</span><span>Up to six answers</span></div>
+  <div class="head"><h1 id="t1"><span class="split"><span>Answers,</span></span><br><span class="split"><span>side by side.</span></span></h1>
+    <p class="rise" style="--d:.25s">Pin an answer and it waits here, figures, chart and source together. One link shares the whole board. Answers are kept for 180 days.</p></div>
+  <div class="board-bar">
+    <button type="button" class="share" id="board-share" hidden><span>Share the board</span></button>
+    <button type="button" class="share" id="board-keep" hidden><span>Keep this board</span></button>
+    <button type="button" class="share" id="board-clear" hidden><span>Clear</span></button>
+    <span class="mono" id="board-count"></span>
+  </div>
+  <div class="board" id="board" hidden></div>
+  <div class="board-empty" id="board-empty" hidden><p>Nothing is pinned yet. Ask a question, then press Pin beside the answer.</p><a class="btn" href="/">Ask a question <span aria-hidden="true">→</span></a></div>
+</section>
+
+<footer class="foot">
+  <span>Folio · for information only · not investment advice</span>
+  <span>SEC · ESEF · EDINET · OpenDART · World Bank · IMF · ECB</span>
+  <span><a href="/how/">How it works</a> · <a href="/board/">Board</a> · <a href="https://github.com/BillyGeros94/folio">Code on GitHub</a> · <a href="https://vasilisgerontatis.pages.dev">Vasilis Gerontatis</a></span>
+</footer>
+
+</div>
+</main>
+</body>
+</html>

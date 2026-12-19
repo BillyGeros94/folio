@@ -1,0 +1,1090 @@
+{
+ "conversation": "5MRuZpZZIvZJwjjj",
+ "kind": "answer",
+ "text": "ASML Holding N.V. dominates the list with a market value of EUR 500.7 bn, 1.9 times that of second‑ranked NOVARTIS AG at EUR 262.6 bn, followed by AstraZeneca PLC at EUR 253.6 bn. The gap between the leader and the next two companies represents a substantial concentration of market value at the top of the European equity market.",
+ "question": "Top 10 European companies by market value",
+ "seconds": 1.7,
+ "options": [],
+ "yes_no": false,
+ "answers": [
+  {
+   "title": "The 10 largest companies in Europe by market value (EUR), 18 Dec 2026",
+   "template": "ranking",
+   "params": {
+    "metric": "market_value",
+    "n": 10,
+    "order": "desc",
+    "year": null,
+    "country": null,
+    "region": "Europe",
+    "group": null,
+    "sector": null,
+    "banks": null,
+    "currency": null,
+    "show_share": null
+   },
+   "tiles": [],
+   "lead": "table",
+   "chart": {
+    "data": [
+     {
+      "cliponaxis": false,
+      "constraintext": "none",
+      "hovertemplate": "<b>%{y}</b><br>%{x:,.2f} bn<extra></extra>",
+      "marker": {
+       "color": "#0b5cb8",
+       "line": {
+        "width": 0
+       }
+      },
+      "name": "",
+      "orientation": "h",
+      "textfont": {
+       "color": "#0a0a0b",
+       "family": "\"Inter Tight\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+       "size": 12
+      },
+      "textposition": "outside",
+      "texttemplate": "%{x:,.1f}",
+      "x": [
+       500.657646858,
+       262.57938510625206,
+       253.62892906554717,
+       240.00175277436554,
+       239.38894447372263,
+       238.49845930539246,
+       215.46440404697708,
+       195.17703662182362,
+       184.28394438828732,
+       178.07422764243788
+      ],
+      "y": [
+       "ASML Holding N.V.",
+       "NOVARTIS AG",
+       "AstraZeneca PLC",
+       "Shell plc",
+       "HSBC Holdings plc",
+       "L'Oréal S.A.",
+       "SAP SE",
+       "ARM HOLDINGS PLC /UK",
+       "Industria de Diseño Textil, S.A.",
+       "LVMH Moët Hennessy - Louis Vuitton, Société Européenne"
+      ],
+      "type": "bar"
+     }
+    ],
+    "layout": {
+     "barcornerradius": 3,
+     "bargap": 0.42,
+     "bargroupgap": 0.12,
+     "font": {
+      "color": "#3e424a",
+      "family": "\"Inter Tight\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "size": 13
+     },
+     "height": 532,
+     "hoverdistance": 40,
+     "hoverlabel": {
+      "align": "left",
+      "bgcolor": "#ffffff",
+      "bordercolor": "#3e424a",
+      "font": {
+       "color": "#0a0a0b",
+       "family": "\"Inter Tight\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+       "size": 13
+      }
+     },
+     "legend": {
+      "font": {
+       "color": "#3e424a",
+       "size": 12
+      },
+      "itemsizing": "constant",
+      "maxheight": 240,
+      "orientation": "h",
+      "x": 0,
+      "y": 1.0,
+      "yanchor": "bottom"
+     },
+     "margin": {
+      "b": 16,
+      "l": 16,
+      "r": 64,
+      "t": 74
+     },
+     "paper_bgcolor": "rgba(0,0,0,0)",
+     "plot_bgcolor": "rgba(0,0,0,0)",
+     "showlegend": false,
+     "spikedistance": -1,
+     "template": {
+      "data": {
+       "barpolar": [
+        {
+         "marker": {
+          "line": {
+           "color": "#E5ECF6",
+           "width": 0.5
+          },
+          "pattern": {
+           "fillmode": "overlay",
+           "size": 10,
+           "solidity": 0.2
+          }
+         },
+         "type": "barpolar"
+        }
+       ],
+       "bar": [
+        {
+         "error_x": {
+          "color": "#2a3f5f"
+         },
+         "error_y": {
+          "color": "#2a3f5f"
+         },
+         "marker": {
+          "line": {
+           "color": "#E5ECF6",
+           "width": 0.5
+          },
+          "pattern": {
+           "fillmode": "overlay",
+           "size": 10,
+           "solidity": 0.2
+          }
+         },
+         "type": "bar"
+        }
+       ],
+       "carpet": [
+        {
+         "aaxis": {
+          "endlinecolor": "#2a3f5f",
+          "gridcolor": "white",
+          "linecolor": "white",
+          "minorgridcolor": "white",
+          "startlinecolor": "#2a3f5f"
+         },
+         "baxis": {
+          "endlinecolor": "#2a3f5f",
+          "gridcolor": "white",
+          "linecolor": "white",
+          "minorgridcolor": "white",
+          "startlinecolor": "#2a3f5f"
+         },
+         "type": "carpet"
+        }
+       ],
+       "choropleth": [
+        {
+         "colorbar": {
+          "outlinewidth": 0,
+          "ticks": ""
+         },
+         "type": "choropleth"
+        }
+       ],
+       "contourcarpet": [
+        {
+         "colorbar": {
+          "outlinewidth": 0,
+          "ticks": ""
+         },
+         "type": "contourcarpet"
+        }
+       ],
+       "contour": [
+        {
+         "colorbar": {
+          "outlinewidth": 0,
+          "ticks": ""
+         },
+         "colorscale": [
+          [
+           0.0,
+           "#0d0887"
+          ],
+          [
+           0.1111111111111111,
+           "#46039f"
+          ],
+          [
+           0.2222222222222222,
+           "#7201a8"
+          ],
+          [
+           0.3333333333333333,
+           "#9c179e"
+          ],
+          [
+           0.4444444444444444,
+           "#bd3786"
+          ],
+          [
+           0.5555555555555556,
+           "#d8576b"
+          ],
+          [
+           0.6666666666666666,
+           "#ed7953"
+          ],
+          [
+           0.7777777777777778,
+           "#fb9f3a"
+          ],
+          [
+           0.8888888888888888,
+           "#fdca26"
+          ],
+          [
+           1.0,
+           "#f0f921"
+          ]
+         ],
+         "type": "contour"
+        }
+       ],
+       "heatmap": [
+        {
+         "colorbar": {
+          "outlinewidth": 0,
+          "ticks": ""
+         },
+         "colorscale": [
+          [
+           0.0,
+           "#0d0887"
+          ],
+          [
+           0.1111111111111111,
+           "#46039f"
+          ],
+          [
+           0.2222222222222222,
+           "#7201a8"
+          ],
+          [
+           0.3333333333333333,
+           "#9c179e"
+          ],
+          [
+           0.4444444444444444,
+           "#bd3786"
+          ],
+          [
+           0.5555555555555556,
+           "#d8576b"
+          ],
+          [
+           0.6666666666666666,
+           "#ed7953"
+          ],
+          [
+           0.7777777777777778,
+           "#fb9f3a"
+          ],
+          [
+           0.8888888888888888,
+           "#fdca26"
+          ],
+          [
+           1.0,
+           "#f0f921"
+          ]
+         ],
+         "type": "heatmap"
+        }
+       ],
+       "histogram2dcontour": [
+        {
+         "colorbar": {
+          "outlinewidth": 0,
+          "ticks": ""
+         },
+         "colorscale": [
+          [
+           0.0,
+           "#0d0887"
+          ],
+          [
+           0.1111111111111111,
+           "#46039f"
+          ],
+          [
+           0.2222222222222222,
+           "#7201a8"
+          ],
+          [
+           0.3333333333333333,
+           "#9c179e"
+          ],
+          [
+           0.4444444444444444,
+           "#bd3786"
+          ],
+          [
+           0.5555555555555556,
+           "#d8576b"
+          ],
+          [
+           0.6666666666666666,
+           "#ed7953"
+          ],
+          [
+           0.7777777777777778,
+           "#fb9f3a"
+          ],
+          [
+           0.8888888888888888,
+           "#fdca26"
+          ],
+          [
+           1.0,
+           "#f0f921"
+          ]
+         ],
+         "type": "histogram2dcontour"
+        }
+       ],
+       "histogram2d": [
+        {
+         "colorbar": {
+          "outlinewidth": 0,
+          "ticks": ""
+         },
+         "colorscale": [
+          [
+           0.0,
+           "#0d0887"
+          ],
+          [
+           0.1111111111111111,
+           "#46039f"
+          ],
+          [
+           0.2222222222222222,
+           "#7201a8"
+          ],
+          [
+           0.3333333333333333,
+           "#9c179e"
+          ],
+          [
+           0.4444444444444444,
+           "#bd3786"
+          ],
+          [
+           0.5555555555555556,
+           "#d8576b"
+          ],
+          [
+           0.6666666666666666,
+           "#ed7953"
+          ],
+          [
+           0.7777777777777778,
+           "#fb9f3a"
+          ],
+          [
+           0.8888888888888888,
+           "#fdca26"
+          ],
+          [
+           1.0,
+           "#f0f921"
+          ]
+         ],
+         "type": "histogram2d"
+        }
+       ],
+       "histogram": [
+        {
+         "marker": {
+          "pattern": {
+           "fillmode": "overlay",
+           "size": 10,
+           "solidity": 0.2
+          }
+         },
+         "type": "histogram"
+        }
+       ],
+       "mesh3d": [
+        {
+         "colorbar": {
+          "outlinewidth": 0,
+          "ticks": ""
+         },
+         "type": "mesh3d"
+        }
+       ],
+       "parcoords": [
+        {
+         "line": {
+          "colorbar": {
+           "outlinewidth": 0,
+           "ticks": ""
+          }
+         },
+         "type": "parcoords"
+        }
+       ],
+       "pie": [
+        {
+         "automargin": true,
+         "type": "pie"
+        }
+       ],
+       "scatter3d": [
+        {
+         "line": {
+          "colorbar": {
+           "outlinewidth": 0,
+           "ticks": ""
+          }
+         },
+         "marker": {
+          "colorbar": {
+           "outlinewidth": 0,
+           "ticks": ""
+          }
+         },
+         "type": "scatter3d"
+        }
+       ],
+       "scattercarpet": [
+        {
+         "marker": {
+          "colorbar": {
+           "outlinewidth": 0,
+           "ticks": ""
+          }
+         },
+         "type": "scattercarpet"
+        }
+       ],
+       "scattergeo": [
+        {
+         "marker": {
+          "colorbar": {
+           "outlinewidth": 0,
+           "ticks": ""
+          }
+         },
+         "type": "scattergeo"
+        }
+       ],
+       "scattergl": [
+        {
+         "marker": {
+          "colorbar": {
+           "outlinewidth": 0,
+           "ticks": ""
+          }
+         },
+         "type": "scattergl"
+        }
+       ],
+       "scattermapbox": [
+        {
+         "marker": {
+          "colorbar": {
+           "outlinewidth": 0,
+           "ticks": ""
+          }
+         },
+         "type": "scattermapbox"
+        }
+       ],
+       "scattermap": [
+        {
+         "marker": {
+          "colorbar": {
+           "outlinewidth": 0,
+           "ticks": ""
+          }
+         },
+         "type": "scattermap"
+        }
+       ],
+       "scatterpolargl": [
+        {
+         "marker": {
+          "colorbar": {
+           "outlinewidth": 0,
+           "ticks": ""
+          }
+         },
+         "type": "scatterpolargl"
+        }
+       ],
+       "scatterpolar": [
+        {
+         "marker": {
+          "colorbar": {
+           "outlinewidth": 0,
+           "ticks": ""
+          }
+         },
+         "type": "scatterpolar"
+        }
+       ],
+       "scatter": [
+        {
+         "fillpattern": {
+          "fillmode": "overlay",
+          "size": 10,
+          "solidity": 0.2
+         },
+         "type": "scatter"
+        }
+       ],
+       "scatterternary": [
+        {
+         "marker": {
+          "colorbar": {
+           "outlinewidth": 0,
+           "ticks": ""
+          }
+         },
+         "type": "scatterternary"
+        }
+       ],
+       "surface": [
+        {
+         "colorbar": {
+          "outlinewidth": 0,
+          "ticks": ""
+         },
+         "colorscale": [
+          [
+           0.0,
+           "#0d0887"
+          ],
+          [
+           0.1111111111111111,
+           "#46039f"
+          ],
+          [
+           0.2222222222222222,
+           "#7201a8"
+          ],
+          [
+           0.3333333333333333,
+           "#9c179e"
+          ],
+          [
+           0.4444444444444444,
+           "#bd3786"
+          ],
+          [
+           0.5555555555555556,
+           "#d8576b"
+          ],
+          [
+           0.6666666666666666,
+           "#ed7953"
+          ],
+          [
+           0.7777777777777778,
+           "#fb9f3a"
+          ],
+          [
+           0.8888888888888888,
+           "#fdca26"
+          ],
+          [
+           1.0,
+           "#f0f921"
+          ]
+         ],
+         "type": "surface"
+        }
+       ],
+       "table": [
+        {
+         "cells": {
+          "fill": {
+           "color": "#EBF0F8"
+          },
+          "line": {
+           "color": "white"
+          }
+         },
+         "header": {
+          "fill": {
+           "color": "#C8D4E3"
+          },
+          "line": {
+           "color": "white"
+          }
+         },
+         "type": "table"
+        }
+       ]
+      },
+      "layout": {
+       "annotationdefaults": {
+        "arrowcolor": "#2a3f5f",
+        "arrowhead": 0,
+        "arrowwidth": 1
+       },
+       "autotypenumbers": "strict",
+       "coloraxis": {
+        "colorbar": {
+         "outlinewidth": 0,
+         "ticks": ""
+        }
+       },
+       "colorscale": {
+        "diverging": [
+         [
+          0,
+          "#8e0152"
+         ],
+         [
+          0.1,
+          "#c51b7d"
+         ],
+         [
+          0.2,
+          "#de77ae"
+         ],
+         [
+          0.3,
+          "#f1b6da"
+         ],
+         [
+          0.4,
+          "#fde0ef"
+         ],
+         [
+          0.5,
+          "#f7f7f7"
+         ],
+         [
+          0.6,
+          "#e6f5d0"
+         ],
+         [
+          0.7,
+          "#b8e186"
+         ],
+         [
+          0.8,
+          "#7fbc41"
+         ],
+         [
+          0.9,
+          "#4d9221"
+         ],
+         [
+          1,
+          "#276419"
+         ]
+        ],
+        "sequential": [
+         [
+          0.0,
+          "#0d0887"
+         ],
+         [
+          0.1111111111111111,
+          "#46039f"
+         ],
+         [
+          0.2222222222222222,
+          "#7201a8"
+         ],
+         [
+          0.3333333333333333,
+          "#9c179e"
+         ],
+         [
+          0.4444444444444444,
+          "#bd3786"
+         ],
+         [
+          0.5555555555555556,
+          "#d8576b"
+         ],
+         [
+          0.6666666666666666,
+          "#ed7953"
+         ],
+         [
+          0.7777777777777778,
+          "#fb9f3a"
+         ],
+         [
+          0.8888888888888888,
+          "#fdca26"
+         ],
+         [
+          1.0,
+          "#f0f921"
+         ]
+        ],
+        "sequentialminus": [
+         [
+          0.0,
+          "#0d0887"
+         ],
+         [
+          0.1111111111111111,
+          "#46039f"
+         ],
+         [
+          0.2222222222222222,
+          "#7201a8"
+         ],
+         [
+          0.3333333333333333,
+          "#9c179e"
+         ],
+         [
+          0.4444444444444444,
+          "#bd3786"
+         ],
+         [
+          0.5555555555555556,
+          "#d8576b"
+         ],
+         [
+          0.6666666666666666,
+          "#ed7953"
+         ],
+         [
+          0.7777777777777778,
+          "#fb9f3a"
+         ],
+         [
+          0.8888888888888888,
+          "#fdca26"
+         ],
+         [
+          1.0,
+          "#f0f921"
+         ]
+        ]
+       },
+       "colorway": [
+        "#636efa",
+        "#EF553B",
+        "#00cc96",
+        "#ab63fa",
+        "#FFA15A",
+        "#19d3f3",
+        "#FF6692",
+        "#B6E880",
+        "#FF97FF",
+        "#FECB52"
+       ],
+       "font": {
+        "color": "#2a3f5f"
+       },
+       "geo": {
+        "bgcolor": "white",
+        "lakecolor": "white",
+        "landcolor": "#E5ECF6",
+        "showlakes": true,
+        "showland": true,
+        "subunitcolor": "white"
+       },
+       "hoverlabel": {
+        "align": "left"
+       },
+       "hovermode": "closest",
+       "mapbox": {
+        "style": "light"
+       },
+       "paper_bgcolor": "white",
+       "plot_bgcolor": "#E5ECF6",
+       "polar": {
+        "angularaxis": {
+         "gridcolor": "white",
+         "linecolor": "white",
+         "ticks": ""
+        },
+        "bgcolor": "#E5ECF6",
+        "radialaxis": {
+         "gridcolor": "white",
+         "linecolor": "white",
+         "ticks": ""
+        }
+       },
+       "scene": {
+        "xaxis": {
+         "backgroundcolor": "#E5ECF6",
+         "gridcolor": "white",
+         "gridwidth": 2,
+         "linecolor": "white",
+         "showbackground": true,
+         "ticks": "",
+         "zerolinecolor": "white"
+        },
+        "yaxis": {
+         "backgroundcolor": "#E5ECF6",
+         "gridcolor": "white",
+         "gridwidth": 2,
+         "linecolor": "white",
+         "showbackground": true,
+         "ticks": "",
+         "zerolinecolor": "white"
+        },
+        "zaxis": {
+         "backgroundcolor": "#E5ECF6",
+         "gridcolor": "white",
+         "gridwidth": 2,
+         "linecolor": "white",
+         "showbackground": true,
+         "ticks": "",
+         "zerolinecolor": "white"
+        }
+       },
+       "shapedefaults": {
+        "line": {
+         "color": "#2a3f5f"
+        }
+       },
+       "ternary": {
+        "aaxis": {
+         "gridcolor": "white",
+         "linecolor": "white",
+         "ticks": ""
+        },
+        "baxis": {
+         "gridcolor": "white",
+         "linecolor": "white",
+         "ticks": ""
+        },
+        "bgcolor": "#E5ECF6",
+        "caxis": {
+         "gridcolor": "white",
+         "linecolor": "white",
+         "ticks": ""
+        }
+       },
+       "title": {
+        "x": 0.05
+       },
+       "xaxis": {
+        "automargin": true,
+        "gridcolor": "white",
+        "linecolor": "white",
+        "ticks": "",
+        "title": {
+         "standoff": 15
+        },
+        "zerolinecolor": "white",
+        "zerolinewidth": 2
+       },
+       "yaxis": {
+        "automargin": true,
+        "gridcolor": "white",
+        "linecolor": "white",
+        "ticks": "",
+        "title": {
+         "standoff": 15
+        },
+        "zerolinecolor": "white",
+        "zerolinewidth": 2
+       }
+      }
+     },
+     "title": {
+      "font": {
+       "color": "#0a0a0b",
+       "family": "\"Inter Tight\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+       "size": 17,
+       "weight": 500
+      },
+      "pad": {
+       "l": 12
+      },
+      "text": "The 10 largest companies in Europe<br>by market value (EUR), 18 Dec 2026",
+      "x": 0,
+      "xanchor": "left",
+      "xref": "container"
+     },
+     "xaxis": {
+      "automargin": true,
+      "gridcolor": "#e3e6eb",
+      "griddash": "dot",
+      "gridwidth": 1,
+      "linecolor": "#c3c8d1",
+      "range": [
+       0.0,
+       600.7891762296
+      ],
+      "showgrid": false,
+      "showline": false,
+      "showticklabels": false,
+      "tickfont": {
+       "color": "#61656e",
+       "family": "\"IBM Plex Mono\", ui-monospace, \"SFMono-Regular\", Consolas, monospace",
+       "size": 11
+      },
+      "tickformat": ",.1f",
+      "ticklabelstandoff": 6,
+      "ticklen": 0,
+      "ticks": "",
+      "title": {
+       "font": {
+        "color": "#61656e",
+        "family": "\"IBM Plex Mono\", ui-monospace, \"SFMono-Regular\", Consolas, monospace",
+        "size": 11
+       },
+       "standoff": 12,
+       "text": "Market value (EUR bn)"
+      },
+      "zerolinecolor": "#c3c8d1",
+      "zerolinewidth": 1
+     },
+     "yaxis": {
+      "automargin": true,
+      "autorange": "reversed",
+      "gridcolor": "#e3e6eb",
+      "griddash": "dot",
+      "gridwidth": 1,
+      "linecolor": "#c3c8d1",
+      "showgrid": false,
+      "showline": false,
+      "tickfont": {
+       "color": "#3e424a",
+       "family": "\"Inter Tight\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+       "size": 13
+      },
+      "ticklabelstandoff": 8,
+      "ticklen": 0,
+      "tickmode": "array",
+      "ticks": "",
+      "ticktext": [
+       "ASML Holding N.V.",
+       "NOVARTIS AG",
+       "AstraZeneca PLC",
+       "Shell plc",
+       "HSBC Holdings plc",
+       "L'Oréal S.A.",
+       "SAP SE",
+       "ARM HOLDINGS PLC /UK",
+       "Industria de Diseño<br>Textil, S.A.",
+       "LVMH Moët Hennessy -<br>Louis Vuitton, Sociét…"
+      ],
+      "tickvals": [
+       "ASML Holding N.V.",
+       "NOVARTIS AG",
+       "AstraZeneca PLC",
+       "Shell plc",
+       "HSBC Holdings plc",
+       "L'Oréal S.A.",
+       "SAP SE",
+       "ARM HOLDINGS PLC /UK",
+       "Industria de Diseño Textil, S.A.",
+       "LVMH Moët Hennessy - Louis Vuitton, Société Européenne"
+      ],
+      "title": {
+       "font": {
+        "color": "#61656e",
+        "family": "\"IBM Plex Mono\", ui-monospace, \"SFMono-Regular\", Consolas, monospace",
+        "size": 11
+       },
+       "standoff": 12
+      },
+      "type": "category",
+      "zerolinecolor": "#c3c8d1",
+      "zerolinewidth": 1
+     }
+    }
+   },
+   "chart_title": "The 10 largest companies in Europe by market value (EUR), 18 Dec 2026",
+   "table": {
+    "columns": [
+     "Rank",
+     "Company",
+     "Market value (EUR)",
+     "Price date"
+    ],
+    "rows": [
+     [
+      1,
+      "ASML Holding N.V.",
+      "EUR 500.7 bn",
+      "2026-12-17"
+     ],
+     [
+      2,
+      "NOVARTIS AG",
+      "EUR 262.6 bn",
+      "2026-12-18"
+     ],
+     [
+      3,
+      "AstraZeneca PLC",
+      "EUR 253.6 bn",
+      "2026-12-17"
+     ],
+     [
+      4,
+      "Shell plc",
+      "EUR 240.0 bn",
+      "2026-12-17"
+     ],
+     [
+      5,
+      "HSBC Holdings plc",
+      "EUR 239.4 bn",
+      "2026-12-17"
+     ],
+     [
+      6,
+      "L'Oréal S.A.",
+      "EUR 238.5 bn",
+      "2026-12-17"
+     ],
+     [
+      7,
+      "SAP SE",
+      "EUR 215.5 bn",
+      "2026-12-18"
+     ],
+     [
+      8,
+      "ARM HOLDINGS PLC /UK",
+      "EUR 195.2 bn",
+      "2026-12-18"
+     ],
+     [
+      9,
+      "Industria de Diseño Textil, S.A.",
+      "EUR 184.3 bn",
+      "2026-12-18"
+     ],
+     [
+      10,
+      "LVMH Moët Hennessy - Louis Vuitton, Société Européenne",
+      "EUR 178.1 bn",
+      "2026-12-17"
+     ]
+    ]
+   },
+   "sources": [],
+   "notes": [
+    "Market value = the latest month-end share price x the shares the listing stands for (all classes)."
+   ]
+  }
+ ],
+ "lanes": [
+  0,
+  0,
+  0,
+  0
+ ],
+ "other_sources": [
+  "prices"
+ ],
+ "follow_ups": [
+  "What does this mean?",
+  "P/E and dividend yield of ASML Holding N.V., NOVARTIS AG and AstraZeneca PLC"
+ ]
+}

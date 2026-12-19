@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How Folio works</title>
+<meta name="description" content="How a question becomes an answer with its sources: the method, the results, the registers behind the figures and the limits.">
+<link rel="canonical" href="https://folio-research.pages.dev/how/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Folio">
+<meta property="og:title" content="How Folio works">
+<meta property="og:description" content="How a question becomes an answer with its sources: the method, the results, the registers behind the figures and the limits.">
+<meta property="og:url" content="https://folio-research.pages.dev/how/">
+<meta property="og:image" content="https://folio-research.pages.dev/assets/share/how.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="How Folio works: from the question to the filing">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="How Folio works">
+<meta name="twitter:description" content="How a question becomes an answer with its sources: the method, the results, the registers behind the figures and the limits.">
+<meta name="twitter:image" content="https://folio-research.pages.dev/assets/share/how.png">
+<meta name="theme-color" content="#0a0a0b" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f4f5f7" media="(prefers-color-scheme: light)">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/assets/fonts/inter-tight-latin-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/ibm-plex-mono-latin-400.woff2" as="font" type="font/woff2" crossorigin>
+<script src="/assets/theme.js"></script>
+<link rel="stylesheet" href="/assets/app.css">
+<script type="module" src="/assets/page.js"></script>
+</head>
+<body class="page how">
+<a class="skip" href="#main">Skip to the content</a>
+
+<header class="top" id="top-bar">
+  <div class="wrap">
+    <a class="brand" href="/" aria-label="Folio, home"><span class="mark" aria-hidden="true"><i></i></span>Folio</a>
+    <nav class="nav" aria-label="Main">
+      <a class="pill" href="/#shapes">Questions</a>
+      <a class="pill" href="/#answer">The answer</a>
+      <a class="pill keep" href="/how/" aria-current="page">How it works</a>
+      <a class="pill keep" href="/board/" data-board hidden>Board <b></b></a>
+      <button class="icon-btn" id="theme" type="button" aria-label="Theme">
+        <svg class="theme-auto" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor"/></svg>
+        <svg class="theme-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+        <svg class="theme-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      </button>
+      <details class="menu">
+        <summary class="icon-btn" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path class="m1" d="M5 9h14"/><path class="m2" d="M5 15h14"/></svg></summary>
+        <div class="menu-list">
+          <a href="/#shapes">Questions</a>
+          <a href="/#answer">The answer</a>
+          <a href="/how/" aria-current="page">How it works</a>
+          <a href="/#coverage">Coverage</a>
+          <a href="/board/" data-board hidden>Board <b></b></a>
+        </div>
+      </details>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+<div class="wrap">
+
+<section class="hero" aria-labelledby="t1">
+  <div class="idx rise"><span>(01) Folio · How it works</span><span><b data-cov="companies">4,304</b> companies · latest filing <b data-cov="filed">18 Dec 2026</b></span></div>
+  <div class="head"><h1 id="t1"><span class="split"><span>From the question</span></span><br><span class="split"><span>to the filing.</span></span></h1>
+    <p class="rise" style="--d:.25s">Four steps, the same for every question. The figures come from official filings, and each answer links to the reports it was read from.</p></div>
+  <ol class="steps">
+  <li class="rise" style="--d:0.00s"><span class="k"><span>Identified</span><span>01</span></span><div><h2>The question is read</h2><p>Companies, countries, sectors and years are matched to the data before anything else happens. When a name fits more than one company, Folio asks which one you mean.</p></div></li>
+  <li class="rise" style="--d:0.08s"><span class="k"><span>Selected</span><span>02</span></span><div><h2>One analysis is chosen</h2><p>A language model selects one of 17 standard analyses, such as a trend, a ranking or a peer comparison. A question none of them fits gets its own database query, checked before it runs and able only to read.</p></div></li>
+  <li class="rise" style="--d:0.16s"><span class="k"><span>Calculated</span><span>03</span></span><div><h2>The figures are computed</h2><p>Every amount, ratio and growth rate is read or calculated from the filings data. The language model is never the source of a figure and never does the arithmetic.</p></div></li>
+  <li class="rise lead" style="--d:0.24s"><span class="k"><span>Verified</span><span>04</span></span><div><h2>The summary is checked</h2><p>The written summary is compared with the data, number by number and direction by direction. If anything does not match it is written again, and after that replaced by a plain summary of the same figures.</p></div></li>
+  </ol>
+</section>
+
+<section class="reveal" aria-labelledby="t2">
+  <div class="idx"><span>(02) Folio · Results</span><span>Measured December 2026</span></div>
+  <div class="head"><h2 id="t2"><span class="split"><span>112 of 113</span></span><br><span class="split"><span>questions answered correctly</span></span></h2>
+    <p>The evaluation covers simple look-ups, rankings, custom queries, follow-ups, and questions that should be declined.</p></div>
+  <div class="strip rise">
+    <div><div class="n">112<span style="color:var(--muted)"> / 113</span></div><div class="l">Evaluation questions answered correctly, each compared with a reference answer computed separately from the same data.</div></div>
+    <div><div class="n">40<span style="color:var(--muted)"> / 40</span></div><div class="l">On a 40-question sample, with standard analyses and custom queries together.</div></div>
+    <div><div class="n">36<span style="color:var(--muted)"> / 40</span></div><div class="l">The same sample with standard analyses alone.</div></div>
+    <div><div class="n">25<span style="color:var(--muted)"> / 40</span></div><div class="l">The same sample with custom queries alone.</div></div>
+  </div>
+  <p class="small">The questions were written alongside Folio and used to improve it, so results on new questions may be lower.</p>
+</section>
+
+<section class="reveal" aria-labelledby="t3">
+  <div class="idx"><span>(03) Folio · Sources</span><span>Company counts at 18 Dec 2026</span></div>
+  <div class="head"><h2 id="t3"><span class="split"><span>Four official registers,</span></span><br><span class="split"><span>one database</span></span></h2>
+    <p>Reports are tested before they are used: balance sheets must add up, and signs, scales and currencies are checked.</p></div>
+  <dl class="rows">
+  <div><dt>SEC, United States<span class="n">1,397 companies</span></dt><dd>US companies and companies from around the world listed in New York. Annual reports from fiscal 2009. <a href="https://www.sec.gov/edgar" target="_blank" rel="noopener">Open the register ↗</a></dd></div>
+  <div><dt>ESEF, Europe<span class="n">2,477 companies</span></dt><dd>Annual reports that European listed companies publish in the EU and UK electronic format. From fiscal 2020. <a href="https://filings.xbrl.org" target="_blank" rel="noopener">Open the register ↗</a></dd></div>
+  <div><dt>EDINET, Japan<span class="n">230 companies</span></dt><dd>Companies in the Nikkei 225 and TOPIX 100. From fiscal 2016. <a href="https://disclosure2.edinet-fsa.go.jp" target="_blank" rel="noopener">Open the register ↗</a></dd></div>
+  <div><dt>OpenDART, Korea<span class="n">200 companies</span></dt><dd>Companies in the KOSPI 200. From fiscal 2015. <a href="https://opendart.fss.or.kr" target="_blank" rel="noopener">Open the register ↗</a></dd></div>
+</dl>
+</section>
+
+<section class="reveal" aria-labelledby="t4">
+  <div class="idx"><span>(04) Folio · Limits</span><span>Stated plainly</span></div>
+  <div class="head"><h2 id="t4"><span class="split"><span>What Folio</span></span><br><span class="split"><span>does not provide</span></span></h2>
+    <p>When the data cannot answer a question, Folio says so.</p></div>
+  <dl class="rows">
+  <div><dt>Investment advice</dt><dd>Folio reports what the figures show. It does not recommend, value or predict.</dd></div>
+  <div><dt>Forecasts and quarters</dt><dd>Company figures are annual, as filed. Share prices are month-end. Economic indicators cover past years only.</dd></div>
+  <div><dt>Every company</dt><dd>Companies in Germany, Switzerland, Ireland and mainland China are covered mainly where they file with the SEC.</dd></div>
+  <div><dt>News and causes</dt><dd>Folio shows that a figure rose or fell. It does not explain it with events from outside the filings.</dd></div>
+  <div><dt>Certainty</dt><dd>Filings contain errors and automated checks can miss one. For a decision that matters, open the report linked under Sources.</dd></div>
+</dl>
+</section>
+
+<section class="reveal" aria-labelledby="t5">
+  <div class="idx"><span>(05) Folio · Data and privacy</span></div>
+  <div class="head"><h2 id="t5"><span class="split"><span>What it runs on,</span></span><br><span class="split"><span>and what is kept</span></span></h2></div>
+  <dl class="rows">
+  <div><dt>Data</dt><dd>More than 410,000 figures from over 83,000 annual filings, in DuckDB. Share prices from Yahoo Finance, exchange rates from the ECB, 19 economic indicators from the World Bank and the IMF.</dd></div>
+  <div><dt>Language models</dt><dd>gpt-oss-120b selects the analysis and gpt-oss-20b writes the summary, both running on Groq.</dd></div>
+  <div><dt>Your questions</dt><dd>A question is sent to the language models to be answered. A conversation is kept for 6 hours so follow-ups are understood. Each answer is saved for 180 days at an unlisted address, so that it can be shared. The answers pinned to a board are remembered only in your browser.</dd></div>
+  <div><dt>Updates</dt><dd>New filings and prices are read every weeknight.</dd></div>
+</dl>
+  <p style="margin:40px 0 0"><a class="btn" href="/">Ask a question <span aria-hidden="true">→</span></a></p>
+</section>
+
+<footer class="foot">
+  <span>Folio · for information only · not investment advice</span>
+  <span>SEC · ESEF · EDINET · OpenDART · World Bank · IMF · ECB</span>
+  <span><a href="/how/">How it works</a> · <a href="/board/">Board</a> · <a href="https://github.com/BillyGeros94/folio">Code on GitHub</a> · <a href="https://vasilisgerontatis.pages.dev">Vasilis Gerontatis</a></span>
+</footer>
+
+</div>
+</main>
+</body>
+</html>

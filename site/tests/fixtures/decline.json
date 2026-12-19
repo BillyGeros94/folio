@@ -1,0 +1,18 @@
+{
+ "conversation": "wBO7c-KAQh0gG24H",
+ "kind": "decline",
+ "text": "I only have reported figures, not forecasts.",
+ "question": "What will Apple's revenue be in 2030?",
+ "seconds": 0.8,
+ "options": [],
+ "yes_no": false,
+ "answers": [],
+ "lanes": [
+  0,
+  0,
+  0,
+  0
+ ],
+ "other_sources": [],
+ "follow_ups": []
+}

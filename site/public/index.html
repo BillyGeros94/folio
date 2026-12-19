@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Folio · Companies and economies, analysed at the source</title>
+<meta name="description" content="Ask about 4,300 listed companies and 19 economic indicators. Every figure comes from official filings, with its source.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Folio">
+<meta property="og:title" content="Folio · Companies and economies, analysed at the source">
+<meta property="og:description" content="Ask about 4,300 listed companies and 19 economic indicators. Every figure comes from official filings, with its source.">
+<meta property="og:url" content="https://folio-research.pages.dev/">
+<meta property="og:image" content="https://folio-research.pages.dev/assets/share/home.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Folio: companies and economies, analysed at the source">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Folio · Companies and economies, analysed at the source">
+<meta name="twitter:description" content="Ask about 4,300 listed companies and 19 economic indicators. Every figure comes from official filings, with its source.">
+<meta name="twitter:image" content="https://folio-research.pages.dev/assets/share/home.png">
+<meta name="theme-color" content="#0a0a0b" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f4f5f7" media="(prefers-color-scheme: light)">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/assets/fonts/inter-tight-latin-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/ibm-plex-mono-latin-400.woff2" as="font" type="font/woff2" crossorigin>
+<script src="/assets/theme.js"></script>
+<link rel="stylesheet" href="/assets/app.css">
+<link rel="stylesheet" href="/assets/chart.css">
+<!-- the bot check: Cloudflare's always-pass test key until the site's own key is set at launch -->
+<meta name="turnstile-sitekey" content="1x00000000000000000000BB">
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
+<script type="module" src="/assets/app.js"></script>
+</head>
+<body>
+<a class="skip" href="#ask-box">Skip to the question box</a>
+
+<header class="top" id="top-bar">
+  <div class="wrap">
+    <a class="brand" href="/" aria-label="Folio, home"><span class="mark" aria-hidden="true"><i></i></span>Folio</a>
+    <nav class="nav" aria-label="Main">
+      <a class="pill" href="/#shapes">Questions</a>
+      <a class="pill" href="/#answer">The answer</a>
+      <a class="pill keep" href="/#how">How it works</a>
+      <a class="pill keep" href="/board/" data-board hidden>Board <b></b></a>
+      <div class="curs" role="group" aria-label="Currency for the answers">
+        <button type="button" data-cur="EUR" aria-pressed="true">EUR</button><button type="button" data-cur="USD" aria-pressed="false">USD</button>
+        <span class="more-cur"><span id="cur-shown" aria-hidden="true">More</span><select id="currency" aria-label="Currency">
+          <option>EUR</option><option>USD</option><option>GBP</option><option>CHF</option><option>SEK</option>
+          <option>DKK</option><option>NOK</option><option>PLN</option><option>JPY</option>
+        </select></span>
+      </div>
+      <button class="icon-btn" id="theme" type="button" aria-label="Theme">
+        <svg class="theme-auto" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor"/></svg>
+        <svg class="theme-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+        <svg class="theme-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      </button>
+      <details class="menu">
+        <summary class="icon-btn" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path class="m1" d="M5 9h14"/><path class="m2" d="M5 15h14"/></svg></summary>
+        <div class="menu-list">
+          <a href="/#shapes">Questions</a>
+          <a href="/#answer">The answer</a>
+          <a href="/#how">How it works</a>
+          <a href="/#coverage">Coverage</a>
+          <a href="/board/" data-board hidden>Board <b></b></a>
+        </div>
+      </details>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+<div class="wrap">
+
+<section class="hero" aria-labelledby="hero-title">
+  <div class="idx rise"><span class="no">Folio · Financial research</span><span>Sources <b>SEC · ESEF · EDINET · OpenDART</b></span><span><b data-cov="companies">4,304</b> companies · <b data-cov="countries">67</b> countries</span></div>
+  <div class="head">
+    <h1 id="hero-title"><span class="split"><span>Companies and economies,</span></span><br><span class="split"><span>analysed at the source.</span></span></h1>
+    <p class="rise" style="--d:.25s">Results, ratios, peer comparisons and valuations for listed companies in Europe, the US, Japan and Korea<span class="wide">, and for companies from around the world listed in New York, with the economies they work in</span>. Every figure comes with its source.</p>
+  </div>
+
+  <div class="stage rise" id="stage" data-state="idle" style="--d:.35s">
+    <div class="stage-bar">
+      <span class="dotmark" aria-hidden="true"><i></i></span>
+      <span class="eg" id="eg"></span>
+      <span class="phase" id="phase" aria-live="polite">ready</span>
+    </div>
+
+    <div class="thread" id="thread"></div>
+
+    <div class="scene" id="scene">
+      <div class="starts" role="group" aria-label="Start with">
+        <button class="start" type="button" data-q="ASML revenue, last five years"><svg viewBox="0 0 64 40" aria-hidden="true"><polyline points="2,34 16,28 30,30 44,14 62,6"/></svg><span><span class="name">Revenue trend</span><span class="q">one company, five years</span></span></button>
+        <button class="start lead" type="button" data-q="Compare SAP and ASML net margin since 2020"><span class="try" aria-hidden="true">Try</span><span><span class="name">Compare two companies</span><span class="q">“SAP and ASML, net margin”</span></span></button>
+        <button class="start" type="button" data-q="Largest banks in Europe by total assets in 2024"><span class="cols" aria-hidden="true"><i style="height:40px"></i><i style="height:30px"></i><i style="height:22px"></i><i style="height:14px"></i></span><span><span class="name">Rank a sector</span><span class="q">largest banks in Europe</span></span></button>
+      </div>
+      <div class="demo" id="demo" aria-hidden="true"></div>
+    </div>
+
+    <form class="ask" id="ask" autocomplete="off">
+      <div class="names" id="names" hidden><ul role="listbox" id="names-list" aria-label="Companies"></ul><p></p></div>
+      <span class="ghost" id="ghost" aria-hidden="true"></span>
+      <label class="sr" for="ask-box">Ask Folio about a company, a country or a sector</label>
+      <textarea id="ask-box" rows="1" maxlength="500" placeholder="Ask Folio about a company, a country or a sector" enterkeyhint="send" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="names-list"></textarea>
+      <span class="count" id="count" aria-hidden="true"></span>
+      <button class="send" id="send" type="submit" aria-label="Ask" disabled><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9M8 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    </form>
+    <div id="ts" class="ts"></div>
+    <div class="stage-foot"><span>For information only · not investment advice</span><span>Latest filing <b data-cov="filed">18 Dec 2026</b></span><button class="again" id="again" type="button">New question</button><span>Answers in <b id="cur-note">EUR</b></span></div>
+  </div>
+  <div class="latest" id="latest" hidden><span>Latest reports</span><a target="_blank" rel="noopener"></a></div>
+
+</section>
+
+<section id="shapes" class="reveal" aria-labelledby="shapes-title">
+  <div class="idx"><span class="no">Folio · Questions by their shape</span><span>Select one to run it</span></div>
+  <div class="head">
+    <h2 id="shapes-title"><span class="split"><span>What you can ask,</span></span><br><span class="split"><span>and how it is shown</span></span></h2>
+    <p>Trends, comparisons, rankings, screens, peer benchmarks, share prices and economic indicators, each presented in the form that suits it.</p>
+  </div>
+  <div class="shapes" id="shape-list"></div>
+</section>
+
+<section id="answer" class="reveal" aria-labelledby="sc-title">
+  <div class="idx"><span class="no">Folio · Reading an answer</span><span>Example · ASML Holding N.V.</span></div>
+  <div class="head">
+    <h2 id="sc-title">How to read<br>an answer</h2>
+    <p>What an answer can bring together, from the figures to the filing behind them. This example is ASML, revenue to 2025.</p>
+  </div>
+  <div id="sc-cards" class="sc-cards"></div>
+</section>
+
+<section id="how" class="reveal" aria-labelledby="how-title">
+  <div class="idx"><span class="no">Folio · How it answers</span><span>Every figure verified before it is shown</span></div>
+  <div class="head">
+    <h2 id="how-title"><span class="split"><span>From question</span></span><br><span class="split"><span>to verified answer</span></span></h2>
+    <p>Each question is matched to the companies, countries and years it names and answered with the analysis that fits it. Every figure is verified against the filings data before it is shown. When a question is ambiguous, Folio asks; when the data cannot answer it, Folio says so.</p>
+  </div>
+  <div class="flow rise" id="flow">
+    <svg class="wires" id="wires" aria-hidden="true"></svg>
+    <div class="lanes-grid" id="lanes">
+      <span class="node" data-n="question" style="grid-column:1;grid-row:2">Question<small>in your words</small></span>
+      <span class="node" data-n="names" style="grid-column:2;grid-row:2">Identified<small>companies, countries, years</small></span>
+      <span class="node" data-n="router" style="grid-column:3;grid-row:2">Analysis selected<small>one path per question</small></span>
+      <span class="node" data-n="askback" style="grid-column:3;grid-row:1">Clarification<small>“Which Alpha?”</small></span>
+      <span class="node" data-n="decline" style="grid-column:3;grid-row:3">Outside coverage<small>stated plainly</small></span>
+      <span class="node" data-n="template" style="grid-column:4;grid-row:2">Standard analysis<small>trend, ranking, screen …</small></span>
+      <span class="node" data-n="sql" style="grid-column:4;grid-row:3">Custom query<small>verified before it runs</small></span>
+      <span class="node" data-n="checked" style="grid-column:5;grid-row:2">Figures verified<small>against the filings data</small></span>
+      <span class="node" data-n="own" style="grid-column:5;grid-row:3">Plain summary<small>if a figure cannot be verified</small></span>
+      <span class="node" data-n="answer" style="grid-column:6;grid-row:2">Answer<small>note · table · chart · sources</small></span>
+    </div>
+    <div class="flow-note"><b id="flow-q">“ASML revenue, last five years”</b><span id="flow-route">standard analysis</span><span class="g">other paths</span><a href="/how/">The method in full →</a></div>
+  </div>
+</section>
+
+<section id="coverage" class="reveal" aria-labelledby="cov-title">
+  <div class="idx"><span class="no">Folio · Coverage</span><span>New filings read every weeknight</span></div>
+  <div class="head">
+    <h2 id="cov-title"><span class="split"><span>Official filings,</span></span><br><span class="split"><span>tested before use</span></span></h2>
+    <p>Every annual report is checked before it is used: balance sheets must add up, and signs, scales and currencies are tested.</p>
+  </div>
+  <div class="world" id="world" hidden>
+    <div class="sea" role="group" aria-label="Countries covered"></div>
+    <div class="place" aria-live="polite"></div>
+    <p class="sea-note">One dot per country, as large as the number of companies. <span class="gold">Gold ring: among the latest reports read.</span></p>
+  </div>
+  <div class="kit">
+    <div class="card signal rise"><span class="k">Listed companies</span><div class="giant"><span data-count="4304" data-cov="companies">4,304</span></div><div class="two"><span>Companies</span><span>Europe, the US, Japan, Korea<br>and companies from elsewhere<br>listed in New York</span></div></div>
+    <div class="card rise" style="--d:.12s"><div class="cap"><span class="k">Financial years</span><span class="tag">as filed</span></div><div class="years"><span data-count="2009" data-plain>2009</span><b>–</b><span data-count="2026" data-plain>2026</span></div><span class="k">results, balance sheets and cash flows</span></div>
+  </div>
+  <div class="swatches">
+    <div class="card rise s-ground"><span>SEC</span><span>1,397 companies</span></div>
+    <div class="card rise s-surf" style="--d:.05s"><span>ESEF</span><span>2,477 companies</span></div>
+    <div class="card rise s-chip" style="--d:.1s"><span>EDINET</span><span>230 companies</span></div>
+    <div class="card rise s-ink" style="--d:.15s"><span>OpenDART</span><span>200 companies</span></div>
+    <div class="card rise s-blue" style="--d:.2s"><span>Countries</span><span>67</span></div>
+    <div class="card rise s-gold" style="--d:.25s"><span>Latest filing</span><span data-cov="filed">18 Dec 2026</span></div>
+    <div class="card rise s-paper" style="--d:.3s"><span>Indicators</span><span>19 economic series</span></div>
+  </div>
+</section>
+
+<footer class="foot">
+  <span>Folio · for information only · not investment advice</span>
+  <span>SEC · ESEF · EDINET · OpenDART · World Bank · IMF · ECB</span>
+  <span><a href="/how/">How it works</a> · <a href="/board/">Board</a> · <a href="https://github.com/BillyGeros94/folio">Code on GitHub</a> · <a href="https://vasilisgerontatis.pages.dev">Vasilis Gerontatis</a></span>
+</footer>
+
+</div>
+<button class="todown" id="todown" type="button" aria-label="Go to the latest answer" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v9M4 8l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>New answer</span></button>
+</main>
+</body>
+</html>

@@ -1,0 +1,2092 @@
+{
+ "conversation": "FbC1i26CZtM_UgCt",
+ "kind": "answer",
+ "text": "208 European companies satisfy the criteria of a price‑to‑earnings ratio below 12.0 and a dividend yield above 5.0% in fiscal 2024, including EUROSEAS LTD., d’Amico International Shipping S.A., TSAKOS ENERGY NAVIGATION LTD, Lion Finance Group PLC, and Odfjell SE.  \n\nThe statement leads with the total count, follows with a concise enumeration of the top five by price‑to‑earnings, and concludes after the list, as no further interpretation is warranted.",
+ "question": "European companies with a P/E below 12 and a dividend yield above 5% in 2024",
+ "seconds": 2.3,
+ "options": [],
+ "yes_no": false,
+ "answers": [
+  {
+   "title": "Companies in Europe with price to earnings below 12.0 and dividend yield above 5.0%, fiscal 2024",
+   "template": "screen",
+   "params": {
+    "conditions": [
+     {
+      "measure": "pe",
+      "op": "<",
+      "value": 12,
+      "unit": "",
+      "threshold": 12.0
+     },
+     {
+      "measure": "dividend_yield",
+      "op": ">",
+      "value": 5,
+      "unit": "%",
+      "threshold": 0.05
+     }
+    ],
+    "year": 2024,
+    "country": null,
+    "region": "Europe",
+    "group": null,
+    "sector": null,
+    "banks": null,
+    "sort_by": "pe",
+    "order": "asc",
+    "n": 25,
+    "currency": null
+   },
+   "tiles": [],
+   "lead": "table",
+   "chart": {
+    "data": [
+     {
+      "hovertemplate": "<b>%{text}</b><br>Price to earnings: %{x:,.2f}<br>Dividend yield: %{y:.1%}<extra></extra>",
+      "marker": {
+       "color": "#0b5cb8",
+       "line": {
+        "color": "#ffffff",
+        "width": 2
+       },
+       "opacity": 0.8,
+       "size": 9
+      },
+      "mode": "markers",
+      "text": [
+       "EUROSEAS LTD.",
+       "d'Amico International Shipping S.A.",
+       "TSAKOS ENERGY NAVIGATION LTD",
+       "Lion Finance Group PLC",
+       "Odfjell SE",
+       "GPI S.p.A.",
+       "MPC Container Ships ASA",
+       "Magnora ASA",
+       "FNM S.p.A.",
+       "SEANERGY MARITIME HOLDINGS CORP.",
+       "Secure Trust Bank PLC",
+       "Wallenius Wilhelmsen ASA",
+       "Proximus PLC",
+       "BW Offshore Limited",
+       "Bank of Cyprus Holdings Public Limited Company",
+       "Banca Sistema S.p.A.",
+       "A.P. Møller - Mærsk A/S",
+       "CapMan Oyj",
+       "Panoro Energy ASA",
+       "CIR S.p.A. - Compagnie Industriali Riunite",
+       "Klaveness Combination Carriers ASA",
+       "Semapa - Sociedade de Investimento e Gestão, SGPS, S.A.",
+       "Investors House Oyj",
+       "Reach plc",
+       "Eniro Group AB (publ)",
+       "Etablissements Maurel & Prom S.A.",
+       "AB Ignitis grupe",
+       "Wereldhave N.V.",
+       "OSB Group Plc",
+       "STAR BULK CARRIERS CORP.",
+       "Manitou BF SA",
+       "Smiths News plc",
+       "PARKEN Sport & Entertainment A/S",
+       "Kenmare Resources plc",
+       "Raiffeisen Bank International AG",
+       "Dampskibsselskabet Norden A/S",
+       "Banco Bilbao Vizcaya Argentaria, S.A.",
+       "Aker ASA",
+       "Petros Petropoulos AEVE",
+       "Wereldhave Belgium",
+       "Autohellas S.A.",
+       "Azimut Holding S.p.A.",
+       "Banco de Sabadell, S.A.",
+       "Unicaja Banco, S.A.",
+       "Oma Säästöpankki Oyj",
+       "AB KN Energies",
+       "Vend Marketplaces ASA",
+       "Credito Emiliano S.p.A.",
+       "Vicat S.A.",
+       "Caltagirone SpA",
+       "Norcros plc",
+       "Ramada Investimentos e Industria, S.A.",
+       "Cordiant Digital Infrastructure Limited",
+       "Lancashire Holdings Limited",
+       "NOS, S.G.P.S., S.A.",
+       "MOL Magyar Olaj- és Gázipari Nyilvánosan Muködo Részvénytársaság",
+       "Bank of Ireland Group plc",
+       "Crédit Agricole S.A.",
+       "FRONTLINE PLC",
+       "CaixaBank, S.A.",
+       "High Co. SA",
+       "Grigeo Group AB",
+       "Target Healthcare REIT Ord",
+       "Eurocommercial Properties N.V.",
+       "Tritax Big Box Ord",
+       "Aker BP ASA",
+       "Stellantis N.V.",
+       "Partners Group Private Equity Limited",
+       "Odfjell Technology Ltd.",
+       "AB Artea bankas",
+       "SSAB AB (publ)",
+       "UNIQA Insurance Group AG",
+       "Jupiter Fund Management Plc",
+       "Zigup Plc",
+       "Aedas Homes, S.A.",
+       "Aegean Airlines S.A.",
+       "Swedbank AB (publ)",
+       "ITV plc",
+       "Mota-Engil, SGPS, S.A.",
+       "Bankinter, S.A.",
+       "G5 Entertainment AB (publ)",
+       "Imperial Brands PLC",
+       "Rubis",
+       "Klépierre SA",
+       "Carmila S.A.",
+       "Cairo Communication S.p.A.",
+       "Nordea Bank Abp",
+       "Danske Bank A/S",
+       "Conduit Holdings Limited",
+       "NV Bekaert SA",
+       "Eik fasteignafélag hf.",
+       "SpareBank 1 Ringerike Hadeland",
+       "Equinor ASA",
+       "Gestamp Automoción, S.A.",
+       "ANY Biztonsági Nyomda Nyrt.",
+       "NN Group N.V.",
+       "TF1 SA",
+       "Retail Estates N.V.",
+       "Patrimoine et Commerce SA",
+       "Banca Mediolanum S.p.A.",
+       "ING Groep N.V.",
+       "PORR AG",
+       "Atria Oyj",
+       "DNB Bank ASA",
+       "Compagnie des Alpes SA",
+       "mcr Spolka Akcyjna",
+       "ProfilGruppen AB (publ)",
+       "BFF Bank S.p.A.",
+       "HSBC Holdings plc",
+       "Motor Oil (Hellas) Corinth Refineries S.A.",
+       "Sonae, SGPS, S.A.",
+       "Orsero S.p.A.",
+       "Taaleri Oyj",
+       "Litgrid AB",
+       "Intesa Sanpaolo S.p.A.",
+       "Thessaloniki Port Authority Societe Anonyme",
+       "Repsol, S.A.",
+       "Métropole Télévision S.A.",
+       "Atresmedia Corporación de Medios de Comunicación, S.A.",
+       "COFACE SA",
+       "TotalEnergies SE",
+       "Svenska Handelsbanken AB (publ)",
+       "Scandinavian Tobacco Group A/S",
+       "Signify N.V.",
+       "Rio Tinto Group",
+       "Eleving Group S.A.",
+       "Addiko Bank AG",
+       "Iberpapel Gestión, S.A.",
+       "BAWAG Group AG",
+       "Econocom Group SE",
+       "Mersen S.A.",
+       "NEPI Rockcastle N.V.",
+       "Close Brothers Group plc",
+       "Castings P.L.C.",
+       "AS Commercial Industrial Company of Computers and Toys S.A.",
+       "Skandinaviska Enskilda Banken AB (publ)",
+       "Ayvens",
+       "Galliford Try Holdings plc",
+       "Paragon Banking Group PLC",
+       "OMV Aktiengesellschaft",
+       "Dantax A/S",
+       "The Navigator Company, S.A.",
+       "SpareBank 1 Helgeland",
+       "KBC Group NV",
+       "Personal Group Holdings Plc",
+       "Arion banki hf.",
+       "Iren SpA",
+       "Italgas S.p.A.",
+       "Arnoldo Mondadori Editore S.p.A.",
+       "Prosegur Cash, S.A.",
+       "Engie SA",
+       "Havas N.V.",
+       "Ninety One Group",
+       "STV Group plc",
+       "TINC NV",
+       "Telenor ASA",
+       "Sabre Insurance Group plc",
+       "Pollen Street Group Limited",
+       "Philippos Nakas S.A.",
+       "OPUS GLOBAL Nyrt.",
+       "Andritz AG",
+       "Colonial SFL, Socimi S. A.",
+       "AXA SA",
+       "Íslandsbanki hf.",
+       "PayPoint plc",
+       "REN - Redes Energéticas Nacionais, SGPS, S.A.",
+       "Investeringsselskabet Luxor A/S",
+       "Hera S.p.A.",
+       "Amundi S.A.",
+       "APB Apranga",
+       "CALEDONIA MINING CORP PLC",
+       "Apetit Oyj",
+       "Bouygues SA",
+       "IG Group Holdings plc",
+       "Enel SpA",
+       "Naturhouse Health, S.A.",
+       "Evli Oyj",
+       "SBO AG",
+       "Fortum Oyj",
+       "NOBLE CORP PLC",
+       "Stelrad Group PLC",
+       "Man Group Plc",
+       "Zumtobel Group AG",
+       "Severfield plc",
+       "Aberdeen Group Plc",
+       "United Bankers Oyj",
+       "ASR Nederland N.V.",
+       "Jumbo S.A.",
+       "Lerøy Seafood Group ASA",
+       "Consti Oyj",
+       "Acomo N.V.",
+       "Desarrollos Especiales de Sistemas de Anclaje, S.A.",
+       "Snam S.p.A.",
+       "Piaggio & C. SpA",
+       "Ultimate Products Plc",
+       "Dedicare AB (publ)",
+       "Prosegur Compañía de Seguridad, S.A.",
+       "Logista Integral, S.A.",
+       "Nurminen Logistics Oyj",
+       "Investment AB Öresund (publ)",
+       "Italmobiliare S.p.A.",
+       "TP ICAP Group PLC",
+       "Orange S.A.",
+       "Elmera Group ASA",
+       "Ebro Foods, S.A.",
+       "ABG Sundal Collier Holding ASA",
+       "MFE-Mediaforeurope N.V.",
+       "Real Estate Credit Investments Limited"
+      ],
+      "x": [
+       1.8121256597900677,
+       2.691133132432123,
+       2.903162102707229,
+       2.910727392468796,
+       2.933926323909794,
+       3.0294485626881045,
+       3.0462217047136915,
+       3.083333333333333,
+       3.107142874172755,
+       3.275670226628525,
+       3.5009671179883948,
+       3.5842413097617336,
+       3.6262482297271297,
+       3.9412637706508566,
+       4.020978937615881,
+       4.044657856922565,
+       4.30671834625323,
+       4.339240472527999,
+       4.713623674551199,
+       4.8035282847779985,
+       4.865595154903332,
+       4.866163454075422,
+       4.888889083155879,
+       4.900000179515165,
+       4.966666751437717,
+       5.043548565522218,
+       5.131701054587837,
+       5.172932416872871,
+       5.213917604426748,
+       5.244985337837752,
+       5.276729775674688,
+       5.39622648706976,
+       5.416312659303314,
+       5.464898507986984,
+       5.5989628349178915,
+       5.610565876510908,
+       5.626190276373,
+       5.667974396035515,
+       5.670710783484077,
+       5.686032138442522,
+       5.751412601794226,
+       5.851219456370284,
+       5.8656249195337296,
+       5.870967966070922,
+       5.888889100816514,
+       5.925000086426735,
+       5.951914732093166,
+       5.978022040901603,
+       5.978793071105858,
+       6.001846722068328,
+       6.11044776119403,
+       6.1238938728265,
+       6.141434396662307,
+       6.161770862996097,
+       6.166666525381583,
+       6.189353405277954,
+       6.205778545355444,
+       6.301564704529647,
+       6.3743515749807225,
+       6.4414922719700405,
+       6.610329259164995,
+       6.645569318457494,
+       6.669498725573492,
+       6.719472502380526,
+       6.746314028888774,
+       6.750844195934838,
+       6.768817286337575,
+       6.793219651216135,
+       6.799065658236589,
+       6.866666674613953,
+       6.87614697564268,
+       6.929203472306244,
+       6.935999755859375,
+       6.965579710144928,
+       6.979919341673334,
+       6.9929606193436005,
+       7.044207907446203,
+       7.076922930203952,
+       7.142156946892833,
+       7.207547043854335,
+       7.225528266680114,
+       7.226471566345195,
+       7.236363382050485,
+       7.23651227538846,
+       7.245194986644201,
+       7.2767855156035655,
+       7.291666666666667,
+       7.301075159435204,
+       7.337439548710775,
+       7.339328599357898,
+       7.421052832352488,
+       7.4772727272727275,
+       7.499974393215651,
+       7.515151572949957,
+       7.5362318840579725,
+       7.539426468606491,
+       7.541237172392226,
+       7.555789724072312,
+       7.562483219321702,
+       7.587021342306978,
+       7.641414199212585,
+       7.646551625481968,
+       7.65957460335806,
+       7.733469457957887,
+       7.759562737303354,
+       7.805642513645854,
+       7.829518306885729,
+       7.863247700226613,
+       7.871373234454425,
+       7.877862362461235,
+       7.945753062050166,
+       8.002519988365227,
+       8.029999732971191,
+       8.041236818451242,
+       8.047916491826376,
+       8.057553819615206,
+       8.174824881386924,
+       8.180494738805068,
+       8.183520384942101,
+       8.217142922537668,
+       8.226423129129834,
+       8.239538019353693,
+       8.286956787109375,
+       8.304483995030566,
+       8.314687049121728,
+       8.321156156629238,
+       8.370158454114518,
+       8.380413953418335,
+       8.382752447096172,
+       8.472727103666825,
+       8.47736641212746,
+       8.55299678333461,
+       8.559463986599665,
+       8.60858257477243,
+       8.648480972886013,
+       8.649343058152038,
+       8.726666768391926,
+       8.754578754578754,
+       8.785310734463277,
+       8.78588238884421,
+       8.787185354691074,
+       8.908188372628565,
+       8.919753086419753,
+       8.94837946164794,
+       8.990384615384615,
+       9.120699071545603,
+       9.138095378875734,
+       9.169491266800186,
+       9.177488682073948,
+       9.199999769528707,
+       9.222891819046204,
+       9.270857674734932,
+       9.282608861508578,
+       9.382978723404255,
+       9.430861371449712,
+       9.527027141582499,
+       9.53038674033149,
+       9.568527918781724,
+       9.62099163594816,
+       9.633554813650369,
+       9.756972020365804,
+       9.764151303273326,
+       9.77777769083311,
+       9.896249002394255,
+       9.898164711195756,
+       9.913043353868566,
+       9.967320261437907,
+       10.005830675797975,
+       10.071373451355566,
+       10.086206732125119,
+       10.094500974364983,
+       10.18248161260229,
+       10.192857469831194,
+       10.201511335012592,
+       10.277612173735204,
+       10.343749821186066,
+       10.355029585798816,
+       10.363492915890246,
+       10.39615411024827,
+       10.416382054459016,
+       10.447185813415574,
+       10.45241328660914,
+       10.498749463824788,
+       10.579150431864973,
+       10.69318135579427,
+       10.722891106662981,
+       10.797169523419074,
+       10.855807800357777,
+       10.948775021695347,
+       11.263736263736263,
+       11.307189043830423,
+       11.32352913127226,
+       11.46648780270492,
+       11.47368456188001,
+       11.475409836065575,
+       11.504064730512418,
+       11.547375635460435,
+       11.564102335872812,
+       11.611110634273954,
+       11.614234356431199,
+       11.670429066126289,
+       11.67420814479638,
+       11.741463730974896,
+       11.753846388596756,
+       11.754256191296017,
+       11.799999872843426,
+       11.800000190734863,
+       11.985833228323038
+      ],
+      "y": [
+       0.0823994525833527,
+       0.11844184414300074,
+       0.14036979570572294,
+       0.051794900971490344,
+       0.15802196823946063,
+       0.07778243091262128,
+       0.25155730227423817,
+       0.1638012675748525,
+       0.05424924631625368,
+       0.07549160691374981,
+       0.07539613540118349,
+       0.21161491807905713,
+       0.22209431801015495,
+       0.10477231350463327,
+       0.05086734182987423,
+       0.05125521643979988,
+       0.050665642440957046,
+       0.07394941928186834,
+       0.06405996760918609,
+       0.10563600472406054,
+       0.19839028712206644,
+       0.0839200867594625,
+       0.06270736313530692,
+       0.08833383776290998,
+       0.08586655992408636,
+       0.0549822815076603,
+       0.06667250697710042,
+       0.08755533248457842,
+       0.0786848664252178,
+       0.17335690651758587,
+       0.08051319274564993,
+       0.07848621861583303,
+       0.0784249034689291,
+       0.13568786220948345,
+       0.09339302253782031,
+       0.07942254284782274,
+       0.06917617604539608,
+       0.11825728844213322,
+       0.10568167219786573,
+       0.08913233087436138,
+       0.07667156162020446,
+       0.06213982656345031,
+       0.055185116514655595,
+       0.08501331791197707,
+       0.0945015307982493,
+       0.05491877158860839,
+       0.265187707620337,
+       0.059727769831993884,
+       0.06278580003115708,
+       0.10731549006399661,
+       0.05556912554958476,
+       0.1975839268960348,
+       0.0625498762918904,
+       0.17890904070801347,
+       0.10659047774766364,
+       0.09626084691590628,
+       0.10240976650462703,
+       0.08414841556721532,
+       0.13742077036285266,
+       0.10588322337388792,
+       0.11225969985783357,
+       0.06547283097473082,
+       0.07236463572572947,
+       0.05978517942869191,
+       0.05792746317323367,
+       0.1229402111141942,
+       0.12554750898814235,
+       0.0663546963471456,
+       0.09590342927345254,
+       0.059443176020697965,
+       0.1111130174396886,
+       0.07373960642032576,
+       0.07562570584831611,
+       0.06451139904514347,
+       0.19334046213478798,
+       0.07444150427593454,
+       0.06940676115241273,
+       0.0685741702196371,
+       0.0685837640398718,
+       0.0673134442531107,
+       0.0725783749200256,
+       0.06879287234048174,
+       0.1139640508228738,
+       0.06109236814056877,
+       0.07520940215120608,
+       0.10945219909028593,
+       0.08768641253441571,
+       0.10553736109871593,
+       0.06456286440314422,
+       0.053472265037187196,
+       0.05284383113882017,
+       0.06120498832750717,
+       0.12988158509247957,
+       0.0900156842332251,
+       0.06270808822037124,
+       0.058064943772093335,
+       0.07491655423833034,
+       0.07428699762981954,
+       0.06678887027983033,
+       0.0688547568996747,
+       0.07941623102393486,
+       0.06084306272816903,
+       0.06268668315623552,
+       0.07119165223248788,
+       0.06406022216840271,
+       0.06226613301410299,
+       0.059839765844059145,
+       0.058682541289291866,
+       0.09059715023600674,
+       0.06972651320511083,
+       0.09082142591809884,
+       0.055275444125973086,
+       0.12511875070833897,
+       0.07395387104112322,
+       0.08359232578002321,
+       0.05803447267229506,
+       0.10407528954558619,
+       0.11431890307917837,
+       0.10294309786386151,
+       0.0905830453516215,
+       0.05953006548102526,
+       0.11380137534460352,
+       0.09114895500471491,
+       0.08113453987123953,
+       0.07313802702392964,
+       0.06293408273305962,
+       0.06394649440427136,
+       0.05560055911134609,
+       0.06168681067720455,
+       0.08524082192021255,
+       0.061779659872916635,
+       0.05511834074050832,
+       0.08778584467581077,
+       0.09871192420262814,
+       0.06526043850866226,
+       0.0764291938217334,
+       0.06537537008950002,
+       0.10088568549002841,
+       0.0510994710092314,
+       0.13661408602763878,
+       0.05498106786809818,
+       0.05867940358987744,
+       0.09219128090737837,
+       0.0635497907961802,
+       0.0660427807486631,
+       0.054830856841714674,
+       0.07735619272433222,
+       0.06828681596131418,
+       0.05665907745196029,
+       0.07204682522320915,
+       0.1095085366991366,
+       0.14652166504422273,
+       0.07611312525378545,
+       0.05032753842277651,
+       0.07622504200607486,
+       0.07488798444479229,
+       0.07104587135258043,
+       0.05238949803636089,
+       0.07575869408474561,
+       0.0827844105791949,
+       0.05129701342055753,
+       0.059969655548804124,
+       0.05777643977319916,
+       0.05127436717197117,
+       0.07735625802035807,
+       0.06756586624307367,
+       0.08198060863904152,
+       0.05028412888186982,
+       0.06355762448321921,
+       0.08232290261230793,
+       0.0762446739880329,
+       0.05430318438152088,
+       0.06657985196079709,
+       0.05680143798874165,
+       0.07108808185318721,
+       0.11762352894419861,
+       0.06647405509288917,
+       0.06711211540425935,
+       0.08528133853559786,
+       0.05948996609092537,
+       0.05682443261047213,
+       0.06164081770846608,
+       0.06689087212075033,
+       0.06369075714912162,
+       0.10259308030043443,
+       0.05612976952847747,
+       0.06509051233890752,
+       0.06264786293100852,
+       0.05249090728983947,
+       0.06865790489068269,
+       0.0665787644744268,
+       0.07398206695892791,
+       0.06552921914589548,
+       0.08954796877616142,
+       0.053070471847901306,
+       0.11478260513193049,
+       0.10040767700911311,
+       0.0710836769050559,
+       0.084025881205283,
+       0.06469507246724557,
+       0.13483961895312596,
+       0.05796082254096458,
+       0.06940306896077393,
+       0.060242797634361876,
+       0.05078168224912743,
+       0.07168689729907506,
+       0.08812575907503996,
+       0.10466104097745262
+      ],
+      "type": "scatter"
+     }
+    ],
+    "layout": {
+     "barcornerradius": 3,
+     "bargap": 0.42,
+     "bargroupgap": 0.12,
+     "font": {
+      "color": "#3e424a",
+      "family": "\"Inter Tight\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "size": 13
+     },
+     "height": 502,
+     "hoverdistance": 40,
+     "hoverlabel": {
+      "align": "left",
+      "bgcolor": "#ffffff",
+      "bordercolor": "#3e424a",
+      "font": {
+       "color": "#0a0a0b",
+       "family": "\"Inter Tight\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+       "size": 13
+      }
+     },
+     "legend": {
+      "font": {
+       "color": "#3e424a",
+       "size": 12
+      },
+      "itemsizing": "constant",
+      "maxheight": 240,
+      "orientation": "h",
+      "x": 0,
+      "y": 1.0,
+      "yanchor": "bottom"
+     },
+     "margin": {
+      "b": 16,
+      "l": 16,
+      "r": 24,
+      "t": 74
+     },
+     "paper_bgcolor": "rgba(0,0,0,0)",
+     "plot_bgcolor": "rgba(0,0,0,0)",
+     "showlegend": false,
+     "spikedistance": -1,
+     "template": {
+      "data": {
+       "barpolar": [
+        {
+         "marker": {
+          "line": {
+           "color": "#E5ECF6",
+           "width": 0.5
+          },
+          "pattern": {
+           "fillmode": "overlay",
+           "size": 10,
+           "solidity": 0.2
+          }
+         },
+         "type": "barpolar"
+        }
+       ],
+       "bar": [
+        {
+         "error_x": {
+          "color": "#2a3f5f"
+         },
+         "error_y": {
+          "color": "#2a3f5f"
+         },
+         "marker": {
+          "line": {
+           "color": "#E5ECF6",
+           "width": 0.5
+          },
+          "pattern": {
+           "fillmode": "overlay",
+           "size": 10,
+           "solidity": 0.2
+          }
+         },
+         "type": "bar"
+        }
+       ],
+       "carpet": [
+        {
+         "aaxis": {
+          "endlinecolor": "#2a3f5f",
+          "gridcolor": "white",
+          "linecolor": "white",
+          "minorgridcolor": "white",
+          "startlinecolor": "#2a3f5f"
+         },
+         "baxis": {
+          "endlinecolor": "#2a3f5f",
+          "gridcolor": "white",
+          "linecolor": "white",
+          "minorgridcolor": "white",
+          "startlinecolor": "#2a3f5f"
+         },
+         "type": "carpet"
+        }
+       ],
+       "choropleth": [
+        {
+         "colorbar": {
+          "outlinewidth": 0,
+          "ticks": ""
+         },
+         "type": "choropleth"
+        }
+       ],
+       "contourcarpet": [
+        {
+         "colorbar": {
+          "outlinewidth": 0,
+          "ticks": ""
+         },
+         "type": "contourcarpet"
+        }
+       ],
+       "contour": [
+        {
+         "colorbar": {
+          "outlinewidth": 0,
+          "ticks": ""
+         },
+         "colorscale": [
+          [
+           0.0,
+           "#0d0887"
+          ],
+          [
+           0.1111111111111111,
+           "#46039f"
+          ],
+          [
+           0.2222222222222222,
+           "#7201a8"
+          ],
+          [
+           0.3333333333333333,
+           "#9c179e"
+          ],
+          [
+           0.4444444444444444,
+           "#bd3786"
+          ],
+          [
+           0.5555555555555556,
+           "#d8576b"
+          ],
+          [
+           0.6666666666666666,
+           "#ed7953"
+          ],
+          [
+           0.7777777777777778,
+           "#fb9f3a"
+          ],
+          [
+           0.8888888888888888,
+           "#fdca26"
+          ],
+          [
+           1.0,
+           "#f0f921"
+          ]
+         ],
+         "type": "contour"
+        }
+       ],
+       "heatmap": [
+        {
+         "colorbar": {
+          "outlinewidth": 0,
+          "ticks": ""
+         },
+         "colorscale": [
+          [
+           0.0,
+           "#0d0887"
+          ],
+          [
+           0.1111111111111111,
+           "#46039f"
+          ],
+          [
+           0.2222222222222222,
+           "#7201a8"
+          ],
+          [
+           0.3333333333333333,
+           "#9c179e"
+          ],
+          [
+           0.4444444444444444,
+           "#bd3786"
+          ],
+          [
+           0.5555555555555556,
+           "#d8576b"
+          ],
+          [
+           0.6666666666666666,
+           "#ed7953"
+          ],
+          [
+           0.7777777777777778,
+           "#fb9f3a"
+          ],
+          [
+           0.8888888888888888,
+           "#fdca26"
+          ],
+          [
+           1.0,
+           "#f0f921"
+          ]
+         ],
+         "type": "heatmap"
+        }
+       ],
+       "histogram2dcontour": [
+        {
+         "colorbar": {
+          "outlinewidth": 0,
+          "ticks": ""
+         },
+         "colorscale": [
+          [
+           0.0,
+           "#0d0887"
+          ],
+          [
+           0.1111111111111111,
+           "#46039f"
+          ],
+          [
+           0.2222222222222222,
+           "#7201a8"
+          ],
+          [
+           0.3333333333333333,
+           "#9c179e"
+          ],
+          [
+           0.4444444444444444,
+           "#bd3786"
+          ],
+          [
+           0.5555555555555556,
+           "#d8576b"
+          ],
+          [
+           0.6666666666666666,
+           "#ed7953"
+          ],
+          [
+           0.7777777777777778,
+           "#fb9f3a"
+          ],
+          [
+           0.8888888888888888,
+           "#fdca26"
+          ],
+          [
+           1.0,
+           "#f0f921"
+          ]
+         ],
+         "type": "histogram2dcontour"
+        }
+       ],
+       "histogram2d": [
+        {
+         "colorbar": {
+          "outlinewidth": 0,
+          "ticks": ""
+         },
+         "colorscale": [
+          [
+           0.0,
+           "#0d0887"
+          ],
+          [
+           0.1111111111111111,
+           "#46039f"
+          ],
+          [
+           0.2222222222222222,
+           "#7201a8"
+          ],
+          [
+           0.3333333333333333,
+           "#9c179e"
+          ],
+          [
+           0.4444444444444444,
+           "#bd3786"
+          ],
+          [
+           0.5555555555555556,
+           "#d8576b"
+          ],
+          [
+           0.6666666666666666,
+           "#ed7953"
+          ],
+          [
+           0.7777777777777778,
+           "#fb9f3a"
+          ],
+          [
+           0.8888888888888888,
+           "#fdca26"
+          ],
+          [
+           1.0,
+           "#f0f921"
+          ]
+         ],
+         "type": "histogram2d"
+        }
+       ],
+       "histogram": [
+        {
+         "marker": {
+          "pattern": {
+           "fillmode": "overlay",
+           "size": 10,
+           "solidity": 0.2
+          }
+         },
+         "type": "histogram"
+        }
+       ],
+       "mesh3d": [
+        {
+         "colorbar": {
+          "outlinewidth": 0,
+          "ticks": ""
+         },
+         "type": "mesh3d"
+        }
+       ],
+       "parcoords": [
+        {
+         "line": {
+          "colorbar": {
+           "outlinewidth": 0,
+           "ticks": ""
+          }
+         },
+         "type": "parcoords"
+        }
+       ],
+       "pie": [
+        {
+         "automargin": true,
+         "type": "pie"
+        }
+       ],
+       "scatter3d": [
+        {
+         "line": {
+          "colorbar": {
+           "outlinewidth": 0,
+           "ticks": ""
+          }
+         },
+         "marker": {
+          "colorbar": {
+           "outlinewidth": 0,
+           "ticks": ""
+          }
+         },
+         "type": "scatter3d"
+        }
+       ],
+       "scattercarpet": [
+        {
+         "marker": {
+          "colorbar": {
+           "outlinewidth": 0,
+           "ticks": ""
+          }
+         },
+         "type": "scattercarpet"
+        }
+       ],
+       "scattergeo": [
+        {
+         "marker": {
+          "colorbar": {
+           "outlinewidth": 0,
+           "ticks": ""
+          }
+         },
+         "type": "scattergeo"
+        }
+       ],
+       "scattergl": [
+        {
+         "marker": {
+          "colorbar": {
+           "outlinewidth": 0,
+           "ticks": ""
+          }
+         },
+         "type": "scattergl"
+        }
+       ],
+       "scattermapbox": [
+        {
+         "marker": {
+          "colorbar": {
+           "outlinewidth": 0,
+           "ticks": ""
+          }
+         },
+         "type": "scattermapbox"
+        }
+       ],
+       "scattermap": [
+        {
+         "marker": {
+          "colorbar": {
+           "outlinewidth": 0,
+           "ticks": ""
+          }
+         },
+         "type": "scattermap"
+        }
+       ],
+       "scatterpolargl": [
+        {
+         "marker": {
+          "colorbar": {
+           "outlinewidth": 0,
+           "ticks": ""
+          }
+         },
+         "type": "scatterpolargl"
+        }
+       ],
+       "scatterpolar": [
+        {
+         "marker": {
+          "colorbar": {
+           "outlinewidth": 0,
+           "ticks": ""
+          }
+         },
+         "type": "scatterpolar"
+        }
+       ],
+       "scatter": [
+        {
+         "fillpattern": {
+          "fillmode": "overlay",
+          "size": 10,
+          "solidity": 0.2
+         },
+         "type": "scatter"
+        }
+       ],
+       "scatterternary": [
+        {
+         "marker": {
+          "colorbar": {
+           "outlinewidth": 0,
+           "ticks": ""
+          }
+         },
+         "type": "scatterternary"
+        }
+       ],
+       "surface": [
+        {
+         "colorbar": {
+          "outlinewidth": 0,
+          "ticks": ""
+         },
+         "colorscale": [
+          [
+           0.0,
+           "#0d0887"
+          ],
+          [
+           0.1111111111111111,
+           "#46039f"
+          ],
+          [
+           0.2222222222222222,
+           "#7201a8"
+          ],
+          [
+           0.3333333333333333,
+           "#9c179e"
+          ],
+          [
+           0.4444444444444444,
+           "#bd3786"
+          ],
+          [
+           0.5555555555555556,
+           "#d8576b"
+          ],
+          [
+           0.6666666666666666,
+           "#ed7953"
+          ],
+          [
+           0.7777777777777778,
+           "#fb9f3a"
+          ],
+          [
+           0.8888888888888888,
+           "#fdca26"
+          ],
+          [
+           1.0,
+           "#f0f921"
+          ]
+         ],
+         "type": "surface"
+        }
+       ],
+       "table": [
+        {
+         "cells": {
+          "fill": {
+           "color": "#EBF0F8"
+          },
+          "line": {
+           "color": "white"
+          }
+         },
+         "header": {
+          "fill": {
+           "color": "#C8D4E3"
+          },
+          "line": {
+           "color": "white"
+          }
+         },
+         "type": "table"
+        }
+       ]
+      },
+      "layout": {
+       "annotationdefaults": {
+        "arrowcolor": "#2a3f5f",
+        "arrowhead": 0,
+        "arrowwidth": 1
+       },
+       "autotypenumbers": "strict",
+       "coloraxis": {
+        "colorbar": {
+         "outlinewidth": 0,
+         "ticks": ""
+        }
+       },
+       "colorscale": {
+        "diverging": [
+         [
+          0,
+          "#8e0152"
+         ],
+         [
+          0.1,
+          "#c51b7d"
+         ],
+         [
+          0.2,
+          "#de77ae"
+         ],
+         [
+          0.3,
+          "#f1b6da"
+         ],
+         [
+          0.4,
+          "#fde0ef"
+         ],
+         [
+          0.5,
+          "#f7f7f7"
+         ],
+         [
+          0.6,
+          "#e6f5d0"
+         ],
+         [
+          0.7,
+          "#b8e186"
+         ],
+         [
+          0.8,
+          "#7fbc41"
+         ],
+         [
+          0.9,
+          "#4d9221"
+         ],
+         [
+          1,
+          "#276419"
+         ]
+        ],
+        "sequential": [
+         [
+          0.0,
+          "#0d0887"
+         ],
+         [
+          0.1111111111111111,
+          "#46039f"
+         ],
+         [
+          0.2222222222222222,
+          "#7201a8"
+         ],
+         [
+          0.3333333333333333,
+          "#9c179e"
+         ],
+         [
+          0.4444444444444444,
+          "#bd3786"
+         ],
+         [
+          0.5555555555555556,
+          "#d8576b"
+         ],
+         [
+          0.6666666666666666,
+          "#ed7953"
+         ],
+         [
+          0.7777777777777778,
+          "#fb9f3a"
+         ],
+         [
+          0.8888888888888888,
+          "#fdca26"
+         ],
+         [
+          1.0,
+          "#f0f921"
+         ]
+        ],
+        "sequentialminus": [
+         [
+          0.0,
+          "#0d0887"
+         ],
+         [
+          0.1111111111111111,
+          "#46039f"
+         ],
+         [
+          0.2222222222222222,
+          "#7201a8"
+         ],
+         [
+          0.3333333333333333,
+          "#9c179e"
+         ],
+         [
+          0.4444444444444444,
+          "#bd3786"
+         ],
+         [
+          0.5555555555555556,
+          "#d8576b"
+         ],
+         [
+          0.6666666666666666,
+          "#ed7953"
+         ],
+         [
+          0.7777777777777778,
+          "#fb9f3a"
+         ],
+         [
+          0.8888888888888888,
+          "#fdca26"
+         ],
+         [
+          1.0,
+          "#f0f921"
+         ]
+        ]
+       },
+       "colorway": [
+        "#636efa",
+        "#EF553B",
+        "#00cc96",
+        "#ab63fa",
+        "#FFA15A",
+        "#19d3f3",
+        "#FF6692",
+        "#B6E880",
+        "#FF97FF",
+        "#FECB52"
+       ],
+       "font": {
+        "color": "#2a3f5f"
+       },
+       "geo": {
+        "bgcolor": "white",
+        "lakecolor": "white",
+        "landcolor": "#E5ECF6",
+        "showlakes": true,
+        "showland": true,
+        "subunitcolor": "white"
+       },
+       "hoverlabel": {
+        "align": "left"
+       },
+       "hovermode": "closest",
+       "mapbox": {
+        "style": "light"
+       },
+       "paper_bgcolor": "white",
+       "plot_bgcolor": "#E5ECF6",
+       "polar": {
+        "angularaxis": {
+         "gridcolor": "white",
+         "linecolor": "white",
+         "ticks": ""
+        },
+        "bgcolor": "#E5ECF6",
+        "radialaxis": {
+         "gridcolor": "white",
+         "linecolor": "white",
+         "ticks": ""
+        }
+       },
+       "scene": {
+        "xaxis": {
+         "backgroundcolor": "#E5ECF6",
+         "gridcolor": "white",
+         "gridwidth": 2,
+         "linecolor": "white",
+         "showbackground": true,
+         "ticks": "",
+         "zerolinecolor": "white"
+        },
+        "yaxis": {
+         "backgroundcolor": "#E5ECF6",
+         "gridcolor": "white",
+         "gridwidth": 2,
+         "linecolor": "white",
+         "showbackground": true,
+         "ticks": "",
+         "zerolinecolor": "white"
+        },
+        "zaxis": {
+         "backgroundcolor": "#E5ECF6",
+         "gridcolor": "white",
+         "gridwidth": 2,
+         "linecolor": "white",
+         "showbackground": true,
+         "ticks": "",
+         "zerolinecolor": "white"
+        }
+       },
+       "shapedefaults": {
+        "line": {
+         "color": "#2a3f5f"
+        }
+       },
+       "ternary": {
+        "aaxis": {
+         "gridcolor": "white",
+         "linecolor": "white",
+         "ticks": ""
+        },
+        "baxis": {
+         "gridcolor": "white",
+         "linecolor": "white",
+         "ticks": ""
+        },
+        "bgcolor": "#E5ECF6",
+        "caxis": {
+         "gridcolor": "white",
+         "linecolor": "white",
+         "ticks": ""
+        }
+       },
+       "title": {
+        "x": 0.05
+       },
+       "xaxis": {
+        "automargin": true,
+        "gridcolor": "white",
+        "linecolor": "white",
+        "ticks": "",
+        "title": {
+         "standoff": 15
+        },
+        "zerolinecolor": "white",
+        "zerolinewidth": 2
+       },
+       "yaxis": {
+        "automargin": true,
+        "gridcolor": "white",
+        "linecolor": "white",
+        "ticks": "",
+        "title": {
+         "standoff": 15
+        },
+        "zerolinecolor": "white",
+        "zerolinewidth": 2
+       }
+      }
+     },
+     "title": {
+      "font": {
+       "color": "#0a0a0b",
+       "family": "\"Inter Tight\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+       "size": 17,
+       "weight": 500
+      },
+      "pad": {
+       "l": 12
+      },
+      "text": "Companies in Europe with price to earnings below<br>12.0 and dividend yield above 5.0%, fiscal 2024",
+      "x": 0,
+      "xanchor": "left",
+      "xref": "container"
+     },
+     "xaxis": {
+      "automargin": true,
+      "gridcolor": "#e3e6eb",
+      "griddash": "dot",
+      "gridwidth": 1,
+      "linecolor": "#c3c8d1",
+      "showline": false,
+      "tickfont": {
+       "color": "#61656e",
+       "family": "\"IBM Plex Mono\", ui-monospace, \"SFMono-Regular\", Consolas, monospace",
+       "size": 11
+      },
+      "tickformat": ",.0f",
+      "ticklabelstandoff": 6,
+      "ticklen": 0,
+      "ticks": "",
+      "title": {
+       "font": {
+        "color": "#61656e",
+        "family": "\"IBM Plex Mono\", ui-monospace, \"SFMono-Regular\", Consolas, monospace",
+        "size": 11
+       },
+       "standoff": 12,
+       "text": "Price to earnings"
+      },
+      "type": "linear",
+      "zerolinecolor": "#c3c8d1",
+      "zerolinewidth": 1
+     },
+     "yaxis": {
+      "automargin": true,
+      "gridcolor": "#e3e6eb",
+      "griddash": "dot",
+      "gridwidth": 1,
+      "linecolor": "#c3c8d1",
+      "showline": false,
+      "tickfont": {
+       "color": "#61656e",
+       "family": "\"IBM Plex Mono\", ui-monospace, \"SFMono-Regular\", Consolas, monospace",
+       "size": 11
+      },
+      "tickformat": ".0%",
+      "ticklen": 0,
+      "ticks": "",
+      "title": {
+       "font": {
+        "color": "#61656e",
+        "family": "\"IBM Plex Mono\", ui-monospace, \"SFMono-Regular\", Consolas, monospace",
+        "size": 11
+       },
+       "standoff": 12,
+       "text": "Dividend yield"
+      },
+      "zerolinecolor": "#c3c8d1",
+      "zerolinewidth": 1
+     }
+    }
+   },
+   "chart_title": "Companies in Europe with price to earnings below 12.0 and dividend yield above 5.0%, fiscal 2024",
+   "table": {
+    "columns": [
+     "Company",
+     "Price to earnings",
+     "Dividend yield"
+    ],
+    "rows": [
+     [
+      "EUROSEAS LTD.",
+      "1.8",
+      "8.2%"
+     ],
+     [
+      "d'Amico International Shipping S.A.",
+      "2.7",
+      "11.8%"
+     ],
+     [
+      "TSAKOS ENERGY NAVIGATION LTD",
+      "2.9",
+      "14.0%"
+     ],
+     [
+      "Lion Finance Group PLC",
+      "2.9",
+      "5.2%"
+     ],
+     [
+      "Odfjell SE",
+      "2.9",
+      "15.8%"
+     ],
+     [
+      "GPI S.p.A.",
+      "3.0",
+      "7.8%"
+     ],
+     [
+      "MPC Container Ships ASA",
+      "3.0",
+      "25.2%"
+     ],
+     [
+      "Magnora ASA",
+      "3.1",
+      "16.4%"
+     ],
+     [
+      "FNM S.p.A.",
+      "3.1",
+      "5.4%"
+     ],
+     [
+      "SEANERGY MARITIME HOLDINGS CORP.",
+      "3.3",
+      "7.5%"
+     ],
+     [
+      "Secure Trust Bank PLC",
+      "3.5",
+      "7.5%"
+     ],
+     [
+      "Wallenius Wilhelmsen ASA",
+      "3.6",
+      "21.2%"
+     ],
+     [
+      "Proximus PLC",
+      "3.6",
+      "22.2%"
+     ],
+     [
+      "BW Offshore Limited",
+      "3.9",
+      "10.5%"
+     ],
+     [
+      "Bank of Cyprus Holdings Public Limited Company",
+      "4.0",
+      "5.1%"
+     ],
+     [
+      "Banca Sistema S.p.A.",
+      "4.0",
+      "5.1%"
+     ],
+     [
+      "A.P. Møller - Mærsk A/S",
+      "4.3",
+      "5.1%"
+     ],
+     [
+      "CapMan Oyj",
+      "4.3",
+      "7.4%"
+     ],
+     [
+      "Panoro Energy ASA",
+      "4.7",
+      "6.4%"
+     ],
+     [
+      "CIR S.p.A. - Compagnie Industriali Riunite",
+      "4.8",
+      "10.6%"
+     ],
+     [
+      "Klaveness Combination Carriers ASA",
+      "4.9",
+      "19.8%"
+     ],
+     [
+      "Semapa - Sociedade de Investimento e Gestão, SGPS, S.A.",
+      "4.9",
+      "8.4%"
+     ],
+     [
+      "Investors House Oyj",
+      "4.9",
+      "6.3%"
+     ],
+     [
+      "Reach plc",
+      "4.9",
+      "8.8%"
+     ],
+     [
+      "Eniro Group AB (publ)",
+      "5.0",
+      "8.6%"
+     ]
+    ]
+   },
+   "sources": [
+    {
+     "company": "A.P. Møller - Mærsk A/S",
+     "report": "annual report (ESEF)",
+     "period_end": "2024-12-31",
+     "filed": "2025-04-15",
+     "url": "https://filings.xbrl.org/549300D2K6PKKKXVNN73/2024-12-31/ESEF/DK/0/APMM-2024-12-31-en/reports/ixbrlviewer.html",
+     "year_end": "2024-12-31",
+     "years": [
+      2023,
+      2024
+     ]
+    },
+    {
+     "company": "BW Offshore Limited",
+     "report": "annual report (ESEF)",
+     "period_end": "2024-12-31",
+     "filed": "2025-05-08",
+     "url": "https://filings.xbrl.org/2138008LFKH8V2EOA915/2024-12-31/ESEF/NO/0/bwoffshoreltd-2024-12-31-en/reports/ixbrlviewer.html",
+     "year_end": "2024-12-31",
+     "years": [
+      2024
+     ]
+    },
+    {
+     "company": "BW Offshore Limited",
+     "report": "annual report (ESEF)",
+     "period_end": "2025-12-31",
+     "filed": "2026-10-21",
+     "url": "https://filings.xbrl.org/2138008LFKH8V2EOA915/2025-12-31/ESEF/NO/0/bwoffshoreltd-2025-12-31-1-en/reports/ixbrlviewer.html",
+     "year_end": "2025-12-31",
+     "years": [
+      2024,
+      2025
+     ]
+    },
+    {
+     "company": "Banca Sistema S.p.A.",
+     "report": "annual report (ESEF)",
+     "period_end": "2024-12-31",
+     "filed": "2025-09-24",
+     "url": "https://filings.xbrl.org/815600B5C61A10BBB451/2024-12-31/ESEF/IT/0/815600B5C61A10BBB451-2024-12-31-0-it/reports/ixbrlviewer.html",
+     "year_end": "2024-12-31",
+     "years": [
+      2024
+     ]
+    },
+    {
+     "company": "Bank of Cyprus Holdings Public Limited Company",
+     "report": "annual report (ESEF)",
+     "period_end": "2024-12-31",
+     "filed": "2025-05-08",
+     "url": "https://filings.xbrl.org/635400L14KNHZXPUZM19/2024-12-31/ESEF/GR/0/635400L14KNHZXPUZM19-2024-12-31-en/reports/ixbrlviewer.html",
+     "year_end": "2024-12-31",
+     "years": [
+      2023,
+      2024
+     ]
+    },
+    {
+     "company": "CIR S.p.A. - Compagnie Industriali Riunite",
+     "report": "annual report (ESEF)",
+     "period_end": "2024-12-31",
+     "filed": "2025-04-15",
+     "url": "https://filings.xbrl.org/5493003VOSQJSPCM0T38/2024-12-31/ESEF/IT/0/5493003VOSQJSPCM0T38-2024-12-31-4-it/reports/ixbrlviewer.html",
+     "year_end": "2024-12-31",
+     "years": [
+      2023,
+      2024
+     ]
+    },
+    {
+     "company": "CapMan Oyj",
+     "report": "annual report (ESEF)",
+     "period_end": "2024-12-31",
+     "filed": "2025-03-04",
+     "url": "https://filings.xbrl.org/743700498L5THNQWVL66/2024-12-31/ESEF/FI/0/CapManPlc-2024-12-31-0-en/reports/ixbrlviewer.html",
+     "year_end": "2024-12-31",
+     "years": [
+      2023,
+      2024
+     ]
+    },
+    {
+     "company": "EUROSEAS LTD.",
+     "report": "20-F",
+     "period_end": "2024-12-31",
+     "filed": "2025-05-15",
+     "url": "https://www.sec.gov/Archives/edgar/data/1341170/000117184325003243/0001171843-25-003243-index.htm",
+     "year_end": "2024-12-31",
+     "years": [
+      2024
+     ]
+    },
+    {
+     "company": "Eniro Group AB (publ)",
+     "report": "annual report (ESEF)",
+     "period_end": "2024-12-31",
+     "filed": "2025-05-08",
+     "url": "https://filings.xbrl.org/549300DYME127YXNIN46/2024-12-31/ESEF/SE/0/549300DYME127YXNIN46-2024-12-31-0-sv/reports/ixbrlviewer.html",
+     "year_end": "2024-12-31",
+     "years": [
+      2024
+     ]
+    },
+    {
+     "company": "FNM S.p.A.",
+     "report": "annual report (ESEF)",
+     "period_end": "2024-12-31",
+     "filed": "2025-04-15",
+     "url": "https://filings.xbrl.org/815600AB6FA8AADC8739/2024-12-31/ESEF/IT/0/fnm-2024-12-31-it/reports/ixbrlviewer.html",
+     "year_end": "2024-12-31",
+     "years": [
+      2024
+     ]
+    },
+    {
+     "company": "GPI S.p.A.",
+     "report": "annual report (ESEF)",
+     "period_end": "2024-12-31",
+     "filed": "2025-04-15",
+     "url": "https://filings.xbrl.org/815600320CCB55749A30/2024-12-31/ESEF/IT/0/815600320CCB55749A30-2024-12-31-0-it/reports/ixbrlviewer.html",
+     "year_end": "2024-12-31",
+     "years": [
+      2023,
+      2024
+     ]
+    },
+    {
+     "company": "Investors House Oyj",
+     "report": "annual report (ESEF)",
+     "period_end": "2024-12-31",
+     "filed": "2025-03-18",
+     "url": "https://filings.xbrl.org/74370058ZYOB0GIYUT38/2024-12-31/ESEF/FI/0/74370058ZYOB0GIYUT38-2024-12-31-0-fi/reports/ixbrlviewer.html",
+     "year_end": "2024-12-31",
+     "years": [
+      2024
+     ]
+    },
+    {
+     "company": "Klaveness Combination Carriers ASA",
+     "report": "annual report (ESEF)",
+     "period_end": "2024-12-31",
+     "filed": "2025-05-08",
+     "url": "https://filings.xbrl.org/213800ZFB2MQM3JA6K52/2024-12-31/ESEF/NO/0/kla-2024-12-31-en/reports/ixbrlviewer.html",
+     "year_end": "2024-12-31",
+     "years": [
+      2024
+     ]
+    },
+    {
+     "company": "Lion Finance Group PLC",
+     "report": "annual report (ESEF)",
+     "period_end": "2024-12-31",
+     "filed": "2025-04-29",
+     "url": "https://filings.xbrl.org/213800XKDG12NQG8VC53/2024-12-31/ESEF/GB/0/213800XKDG12NQG8VC53-2024-12-31/reports/ixbrlviewer.html",
+     "year_end": "2024-12-31",
+     "years": [
+      2024
+     ]
+    },
+    {
+     "company": "Lion Finance Group PLC",
+     "report": "annual report (ESEF)",
+     "period_end": "2025-12-31",
+     "filed": "2026-04-07",
+     "url": "https://filings.xbrl.org/213800XKDG12NQG8VC53/2025-12-31/ESEF/GB/0/213800XKDG12NQG8VC53-2025-12-31/reports/ixbrlviewer.html",
+     "year_end": "2025-12-31",
+     "years": [
+      2024,
+      2025
+     ]
+    },
+    {
+     "company": "MPC Container Ships ASA",
+     "report": "annual report (ESEF)",
+     "period_end": "2024-12-31",
+     "filed": "2025-05-08",
+     "url": "https://filings.xbrl.org/213800MXS7CXYJ2Q1805/2024-12-31/ESEF/NO/0/MPCContainerShipsASA-2024-12-31-0-en/reports/ixbrlviewer.html",
+     "year_end": "2024-12-31",
+     "years": [
+      2024
+     ]
+    },
+    {
+     "company": "Magnora ASA",
+     "report": "annual report (ESEF)",
+     "period_end": "2024-12-31",
+     "filed": "2025-05-08",
+     "url": "https://filings.xbrl.org/5967007LIEEXZXGY5K17/2024-12-31/ESEF/NO/0/Magnoraasa-2024-12-31-en/reports/ixbrlviewer.html",
+     "year_end": "2024-12-31",
+     "years": [
+      2023,
+      2024
+     ]
+    },
+    {
+     "company": "Odfjell SE",
+     "report": "annual report (ESEF)",
+     "period_end": "2024-12-31",
+     "filed": "2025-05-08",
+     "url": "https://filings.xbrl.org/529900J8VSH14TP5VD23/2024-12-31/ESEF/NO/0/odf-2024-12-31-0-en/reports/ixbrlviewer.html",
+     "year_end": "2024-12-31",
+     "years": [
+      2024
+     ]
+    },
+    {
+     "company": "Odfjell SE",
+     "report": "annual report (ESEF)",
+     "period_end": "2025-12-31",
+     "filed": "2026-10-21",
+     "url": "https://filings.xbrl.org/529900J8VSH14TP5VD23/2025-12-31/ESEF/NO/0/odf-2025-12-31-1-en/reports/ixbrlviewer.html",
+     "year_end": "2025-12-31",
+     "years": [
+      2024,
+      2025
+     ]
+    },
+    {
+     "company": "Panoro Energy ASA",
+     "report": "annual report (ESEF)",
+     "period_end": "2024-12-31",
+     "filed": "2025-05-08",
+     "url": "https://filings.xbrl.org/5967007LIEEXZXGWM030/2024-12-31/ESEF/NO/0/5967007LIEEXZXGWM030-2024-12-31-0-en/reports/ixbrlviewer.html",
+     "year_end": "2024-12-31",
+     "years": [
+      2023,
+      2024
+     ]
+    },
+    {
+     "company": "Proximus PLC",
+     "report": "annual report (ESEF)",
+     "period_end": "2024-12-31",
+     "filed": "2025-03-18",
+     "url": "https://filings.xbrl.org/549300CWRXC5EP004533/2024-12-31/ESEF/BE/2/549300CWRXC5EP004533-2024-12-31-0-en/reports/ixbrlviewer.html",
+     "year_end": "2024-12-31",
+     "years": [
+      2024
+     ]
+    },
+    {
+     "company": "Reach plc",
+     "report": "annual report (ESEF)",
+     "period_end": "2024-12-31",
+     "filed": "2025-04-17",
+     "url": "https://filings.xbrl.org/213800GNI5XF3XOATR61/2024-12-31/ESEF/GB/0/213800GNI5XF3XOATR61-2024-12-31/reports/ixbrlviewer.html",
+     "year_end": "2024-12-31",
+     "years": [
+      2024
+     ]
+    },
+    {
+     "company": "SEANERGY MARITIME HOLDINGS CORP.",
+     "report": "20-F",
+     "period_end": "2024-12-31",
+     "filed": "2025-03-21",
+     "url": "https://www.sec.gov/Archives/edgar/data/1448397/000114036125009905/0001140361-25-009905-index.htm",
+     "year_end": "2024-12-31",
+     "years": [
+      2024
+     ]
+    },
+    {
+     "company": "Secure Trust Bank PLC",
+     "report": "annual report (ESEF)",
+     "period_end": "2024-12-31",
+     "filed": "2025-04-29",
+     "url": "https://filings.xbrl.org/213800CXIBLC2TMIGI76/2024-12-31/ESEF/GB/0/213800CXIBLC2TMIGI76-2024-12-31/reports/ixbrlviewer.html",
+     "year_end": "2024-12-31",
+     "years": [
+      2024
+     ]
+    },
+    {
+     "company": "Secure Trust Bank PLC",
+     "report": "annual report (ESEF)",
+     "period_end": "2025-12-31",
+     "filed": "2026-05-12",
+     "url": "https://filings.xbrl.org/213800CXIBLC2TMIGI76/2025-12-31/ESEF/GB/0/213800CXIBLC2TMIGI76-2025-12-31/reports/ixbrlviewer.html",
+     "year_end": "2025-12-31",
+     "years": [
+      2024,
+      2025
+     ]
+    },
+    {
+     "company": "Semapa - Sociedade de Investimento e Gestão, SGPS, S.A.",
+     "report": "annual report (ESEF)",
+     "period_end": "2024-12-31",
+     "filed": "2026-10-22",
+     "url": "https://filings.xbrl.org/549300HNGOW85KIOH584/2024-12-31/ESEF/PT/0/009772-2024-12-31/reports/ixbrlviewer.html",
+     "year_end": "2024-12-31",
+     "years": [
+      2024
+     ]
+    },
+    {
+     "company": "Semapa - Sociedade de Investimento e Gestão, SGPS, S.A.",
+     "report": "annual report (ESEF)",
+     "period_end": "2025-12-31",
+     "filed": "2026-10-22",
+     "url": "https://filings.xbrl.org/549300HNGOW85KIOH584/2025-12-31/ESEF/PT/0/009772-2025-12-31/reports/ixbrlviewer.html",
+     "year_end": "2025-12-31",
+     "years": [
+      2024,
+      2025
+     ]
+    },
+    {
+     "company": "TSAKOS ENERGY NAVIGATION LTD",
+     "report": "20-F",
+     "period_end": "2024-12-31",
+     "filed": "2025-04-11",
+     "url": "https://www.sec.gov/Archives/edgar/data/1166663/000119312525079101/0001193125-25-079101-index.htm",
+     "year_end": "2024-12-31",
+     "years": [
+      2024
+     ]
+    },
+    {
+     "company": "Wallenius Wilhelmsen ASA",
+     "report": "annual report (ESEF)",
+     "period_end": "2024-12-31",
+     "filed": "2025-05-08",
+     "url": "https://filings.xbrl.org/549300NBN0URT3RA3Y54/2024-12-31/ESEF/NO/0/549300NBN0URT3RA3Y54-2024-12-31-0-en/reports/ixbrlviewer.html",
+     "year_end": "2024-12-31",
+     "years": [
+      2023,
+      2024
+     ]
+    },
+    {
+     "company": "Wallenius Wilhelmsen ASA",
+     "report": "annual report (ESEF)",
+     "period_end": "2025-12-31",
+     "filed": "2026-10-21",
+     "url": "https://filings.xbrl.org/549300NBN0URT3RA3Y54/2025-12-31/ESEF/NO/0/549300NBN0URT3RA3Y54-2025-12-31-1-en/reports/ixbrlviewer.html",
+     "year_end": "2025-12-31",
+     "years": [
+      2024,
+      2025
+     ]
+    },
+    {
+     "company": "d'Amico International Shipping S.A.",
+     "report": "annual report (ESEF)",
+     "period_end": "2024-12-31",
+     "filed": "2025-05-21",
+     "url": "https://filings.xbrl.org/2221005IWV4R4EP4D553/2024-12-31/ESEF/LU/1/2221005IWV4R4EP4D553-2024-12-31-1-en/reports/ixbrlviewer.html",
+     "year_end": "2024-12-31",
+     "years": [
+      2024
+     ]
+    }
+   ],
+   "notes": [
+    "208 of the 1194 companies in Europe with all the figures for fiscal 2024 meet the conditions; the first 25 shown, by price to earnings.",
+    "Market measures at fiscal year ends: the month-end price nearest the year end x that year's shares, only where the share count matches the listing and was stable through the year.",
+    "18 companies left out as not comparable: a P/E above 200 (profit near zero)."
+   ]
+  }
+ ],
+ "lanes": [
+  3,
+  28,
+  0,
+  0
+ ],
+ "other_sources": [],
+ "follow_ups": [
+  "What does this mean?",
+  "The same screen for the year before"
+ ]
+}

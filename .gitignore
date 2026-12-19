@@ -11,6 +11,7 @@ reference/
 
 # ---- data (downloaded and built; on the private Hugging Face dataset, D54)
 data/
+!site/public/assets/data/
 *.duckdb
 *.duckdb.wal
 *.parquet
