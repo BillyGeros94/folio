@@ -69,6 +69,7 @@ RELOAD_SECONDS = 6 * 3600          # the data is loaded again this often (app.lo
 
 _agent = None
 _loaded = 0.0
+_covered: list = [None]                    # coverage of the loaded data (see covered)
 _agent_lock = threading.Lock()
 _turns: OrderedDict[str, tuple[float, object]] = OrderedDict()
 _turns_lock = threading.Lock()
@@ -96,12 +97,21 @@ def agent():
             from agent.agent import Agent
             from agent.data import connect
             try:
-                _agent = Agent(connect(serving_file()))
+                fresh = Agent(connect(serving_file()))
+                cov = _coverage(fresh)           # counted once here, before any question can use the connection
+                _agent, _covered[0] = fresh, cov
             except Exception:                    # noqa: BLE001 - the data could not be reached: keep the old one
                 if _agent is None:
                     raise
             _loaded = time.time()
         return _agent
+
+
+def covered() -> dict:
+    """The coverage of the loaded data. Counted when the data loads: the agent's DuckDB connection takes one call at
+    a time and refuses a second (health checks arrive while a question runs), so the routes never query it."""
+    agent()
+    return _covered[0]
 
 
 # ---- the conversation: the last reply, kept on the server (a Reply holds tables; it never travels) ----
@@ -267,7 +277,7 @@ def _coverage(ag) -> dict:
 
 async def health(request: Request):
     from starlette.concurrency import run_in_threadpool
-    c = await run_in_threadpool(lambda: _coverage(agent()))
+    c = await run_in_threadpool(covered)
     return JSONResponse({"ok": True, "companies": c["companies"], "filed": c["filed"]})
 
 
@@ -275,7 +285,7 @@ async def coverage(request: Request):
     if not allowed(request):
         return error(401, "unauthorised", "Wrong or missing key.")
     from starlette.concurrency import run_in_threadpool
-    return JSONResponse(await run_in_threadpool(lambda: _coverage(agent())))
+    return JSONResponse(await run_in_threadpool(covered))
 
 
 async def chart_css(request: Request):

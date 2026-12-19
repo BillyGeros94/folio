@@ -36,6 +36,7 @@ def client(monkeypatch):
 def use(agent):
     import time
     api._agent, api._loaded = agent, time.time()
+    api._covered[0] = api._coverage(agent) if hasattr(agent, "con") else None   # as api.agent() does at load
     return agent
 
 
@@ -50,6 +51,7 @@ def test_the_data_is_loaded_again_after_six_hours_and_a_failed_reload_keeps_the_
     monkeypatch.setattr("agent.agent.Agent", Stub)
     monkeypatch.setattr("agent.data.connect", lambda path: f"con:{path}")
     monkeypatch.setattr(api, "serving_file", lambda: "serving")
+    monkeypatch.setattr(api, "_coverage", lambda ag: {"companies": len(made)})
     api._agent = None
     first = api.agent()
     assert api.agent() is first and len(made) == 1                  # fresh: kept
@@ -167,6 +169,25 @@ def test_health_coverage_and_chart_css(con, client):
     css = client.get("/chart.css")
     assert css.status_code == 200 and css.headers["content-type"].startswith("text/css") and "fill" in css.text
     assert ".folio-chart" in css.text and "stPlotlyChart" not in css.text          # aimed at the site, not Streamlit
+
+
+def test_health_never_touches_the_database_a_question_may_be_using(con, client):
+    """Live on Render: its health check (every few seconds) queried DuckDB while a question ran, and DuckDB refused
+    the second call ("connection is busy"), failing the question. The coverage is counted once, at load."""
+    ag = use(Agent(con, FakeLLM([]), write=False))
+
+    class Busy:
+        def execute(self, *a, **k):
+            raise RuntimeError("connection is busy with another call")
+
+    real, ag.con = ag.con, Busy()
+    try:
+        h = client.get("/health")
+        c = client.get("/coverage")
+    finally:
+        ag.con = real
+    assert h.status_code == 200 and h.json()["ok"] and h.json()["companies"] > 0
+    assert c.status_code == 200 and c.json()["by_source"]
 
 
 def test_warming_loads_the_data_at_start_only_when_asked(monkeypatch):
