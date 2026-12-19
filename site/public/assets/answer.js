@@ -176,8 +176,8 @@ function wrapNames(layout, width) {
     return lines.length > 2 ? `${lines[0]}<br>${lines[1]}…` : lines.join("<br>");
   });
 }
-async function drawChart(box, fig, enter, before, onPoint) {
-  const P = await loadPlotly();
+// the chart's layout for the width it has now
+function layoutFor(box, fig) {
   const layout = structuredClone(fig.layout || {});
   // the title is shown above the chart as page text (it wraps on a phone); the chart keeps the room a legend over
   // the plot needs, and its right margin for values beyond the bars (stress-tested in the app, 2026-12-15)
@@ -185,14 +185,32 @@ async function drawChart(box, fig, enter, before, onPoint) {
   if (layout.title) layout.title = { text: "" };
   layout.margin = { ...(layout.margin || {}), t: legendTop ? Math.max(40, (layout.margin?.t || 56) - 36) : 16 };
   layout.paper_bgcolor = "rgba(0,0,0,0)"; layout.plot_bgcolor = "rgba(0,0,0,0)";
-  layout.autosize = true; delete layout.width;
-  if (innerWidth < 560) layout.height = Math.min(layout.height || 420, 340);
+  layout.autosize = false; layout.width = box.clientWidth;
+  layout.height = innerWidth < 560 ? Math.min(layout.height || 420, 340) : layout.height || 420;
   spaceYears(layout, fig.data, box.clientWidth);
   wrapNames(layout, box.clientWidth);
-  box.innerHTML = "";
-  await P.newPlot(box, fig.data, layout, { displayModeBar: false, responsive: true, scrollZoom: false });
+  return layout;
+}
+async function drawChart(box, fig, enter, before, onPoint) {
+  const P = await loadPlotly();
+  let width = 0;
+  const draw = async () => {
+    width = box.clientWidth;
+    const layout = layoutFor(box, fig);
+    P.purge(box); box.innerHTML = "";
+    box.style.height = `${layout.height}px`; box.style.minHeight = "0";  // the card keeps its height while the chart is laid out again
+    await P.newPlot(box, structuredClone(fig.data), layout, { displayModeBar: false, responsive: false, scrollZoom: false });
+    if (onPoint) box.on("plotly_click", onPoint);
+  };
+  await draw();
   if (enter && !morph(before, box)) grow(box);
-  if (onPoint) box.on("plotly_click", onPoint);
+  // a phone turned, a window resized, a tab opened again: laid out from the start for the new width (Plotly's own resize
+  // keeps the old height and margins, so a turned phone lost the chart or had the legend over it)
+  let soon = 0;
+  new ResizeObserver(() => {
+    cancelAnimationFrame(soon);
+    soon = requestAnimationFrame(() => { if (box.isConnected && box.clientWidth && box.clientWidth !== width) draw().catch(() => {}); });
+  }).observe(box);
 }
 
 // yearly amounts of one company, few enough to stand side by side: bars with their figures, as in the worked example
@@ -340,7 +358,6 @@ export function render(el, reply, { onAsk, onPath, last = true, swap = false, be
     const pick = (t) => {
       tabs.forEach((x) => { const on = x === t; x.setAttribute("aria-selected", on); x.tabIndex = on ? 0 : -1; });
       panel.querySelectorAll(".tabpane").forEach((p) => { const on = p.dataset.pane === t.dataset.pane; p.hidden = !on; if (on) p.dispatchEvent(new Event("folio:shown")); });
-      if (t.dataset.pane === "chart") { const c = panel.querySelector(".folio-chart"); if (c?.data && window.Plotly) window.Plotly.Plots.resize(c); }
     };
     tabs.forEach((t, k) => {
       t.addEventListener("click", () => pick(t));
