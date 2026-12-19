@@ -224,6 +224,8 @@ def reply_json(reply, ag, conversation: str) -> dict:
     if answer:
         nxt = follow_ups(reply, ag.names, ag.vals, "en")
         out["follow_ups"] = (["What does this mean?"] if reply.answers else []) + nxt
+    elif reply.kind == "decline" and reply.answer is not None:
+        out["follow_ups"] = list(reply.answer.ask_next)
     return out
 
 

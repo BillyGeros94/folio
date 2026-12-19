@@ -725,6 +725,11 @@ def test_a_period_without_a_year_ends_at_the_latest_reported_year(con):
     assert _anchor(con, "metric_trend", p, "Alpha revenue up to this year", today) == p
     old = {**p, "from_year": 2019, "to_year": 2023}
     assert _anchor(con, "metric_trend", old, "Alpha revenue, last five years", today) == old   # already reported
+    early = {**p, "from_year": 2018, "to_year": 2022}                  # counted too early: forward to the latest, too
+    assert _anchor(con, "metric_trend", early, "Alpha revenue, last five years", today) == old
+    assert _anchor(con, "metric_trend", early, "and its revenue?", today) == early         # a follow-up keeps its years
+    two = {"companies": ["A", "B"], "metric": "revenue", "from_year": 2020, "to_year": 2021}
+    assert _anchor(con, "compare_companies", two, "Alpha and Beta revenue, past two years", today)["to_year"] == 2023
     macro = {"country": "GR", "indicator": "inflation", "from_year": 2022, "to_year": 2026}
     assert _anchor(con, "macro_trend", macro, "Inflation in Greece, last five years", today) == \
         {**macro, "from_year": 2021, "to_year": 2025}                                      # no company: last year

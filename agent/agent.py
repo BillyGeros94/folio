@@ -28,7 +28,7 @@ from agent.entities import Resolver
 from agent.insights import facts
 from agent.llm import ROUTER, WRITER, Busy, Groq, Unreachable
 from agent.prompt import parse_reply, system_prompt, user_message
-from agent.templates import Answer, run
+from agent.templates import Answer, label, run
 from pipeline.measures import RATIOS
 
 ROUTER_TOKENS = 400        # the reply's reserved length: counted against the minute's budget up front
@@ -583,7 +583,7 @@ class Agent:
         if rise == fall:
             return None
         given = route.get("params") if isinstance(route.get("params"), dict) else {}
-        said = measures_named(question)
+        said = measures_named(question, {m: label(self.vals, m) for m in (*self.vals.metrics, *RATIOS)})
         metric = said[0] if said else given.get("metric")
         if len(said) > 1 or not isinstance(metric, str) or not (metric in self.vals.metrics or metric in RATIOS):
             return None
@@ -897,11 +897,20 @@ def _anchor(con, template: str, p: dict, question: str, today: date | None = Non
     to last year. A year the question states, or "this year", is kept as asked."""
     this_year = (today or date.today()).year
     frm, to = p.get("from_year"), p.get("to_year")
-    if not (isinstance(frm, int) and isinstance(to, int)) or to < this_year or YEAR.search(question) \
-            or THIS_YEAR.search(question):
+    if not (isinstance(frm, int) and isinstance(to, int)) or YEAR.search(question) or THIS_YEAR.search(question):
         return p
     cids = [p["company"]] if isinstance(p.get("company"), str) else \
         [c for c in p.get("companies") or [] if isinstance(c, str)]
+    if cids and LAST_YEARS.search(question):
+        # and forward: "Apple revenue, last five years" ended at 2026 or at 2025 as the router happened to count, with
+        # fiscal 2026 filed (live, 2026-12-19). Several companies: the latest year all of them have reported.
+        from agent.templates import latest_year
+        metric = p.get("metric") if template == "metric_trend" else None
+        have = [(metric and latest_year(con, [c], metric)) or latest_year(con, [c]) for c in cids]
+        if all(have) and min(have) > to:
+            return {**p, "from_year": frm + min(have) - to, "to_year": min(have)}
+    if to < this_year:
+        return p
     last = this_year - 1
     if cids:
         from agent.templates import latest_year
@@ -967,10 +976,15 @@ NAMED_MEASURES = [(re.compile(r"\b(?:" + w + r")\b", re.I), m) for w, m in [
     (r"net\s+income|net\s+results?|(?:net\s+)?profits?|earnings", "net_income")]]
 
 
-def measures_named(question: str) -> list:
-    """The measures a question names, English or Greek, each once (None: one named that is not a yearly figure)."""
+def measures_named(question: str, labels: dict | None = None) -> list:
+    """The measures a question names, English or Greek, each once (None: one named that is not a yearly figure).
+    labels: {measure: the name Folio shows for it}, read first: the questions Folio offers use those names."""
     from agent.prompt import greek_measures
     out, text = [], question
+    for m, name in sorted((labels or {}).items(), key=lambda x: -len(x[1])):
+        if " " in name and name.lower() in text.lower():
+            out.append(m)
+            text = re.sub(re.escape(name), " ", text, flags=re.I)
     for rx, m in NAMED_MEASURES:
         if rx.search(text):
             out.append(m)

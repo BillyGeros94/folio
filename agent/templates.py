@@ -49,6 +49,7 @@ class Answer:
     notes: list = field(default_factory=list)
     sql: list = field(default_factory=list)
     text: str = ""                       # the plain template sentence (the writer may replace it, step 6)
+    ask_next: list = field(default_factory=list)   # no_data only: questions the data does answer instead
 
 
 FY_COMPARED = {"compare_companies", "growth_compare", "ratio_trend", "valuation", "price_history"}
@@ -1102,13 +1103,15 @@ def every_year(con, vals, p, mode):
         base = f"""SELECT f.company_id, f.fiscal_year, {v} AS v, coalesce(f.currency, '') AS currency FROM figures f {GROUP_JOIN}
                    WHERE f.metric = {q(m)} AND f.value IS NOT NULL AND f.fiscal_year BETWEEN {frm} AND {to} AND {where}"""
     # every year of the span, in one currency: a missing year or a change of currency leaves nothing to compare
-    sql = f"""WITH g AS ({base}),
+    def query(to):
+        return f"""WITH g AS (SELECT * FROM ({base}) WHERE fiscal_year <= {to}),
                    s AS (SELECT *, v - lag(v) OVER (PARTITION BY company_id ORDER BY fiscal_year) AS d FROM g)
               SELECT s.company_id, any_value(c.name) AS name, any_value(s.currency) AS currency,
                      max(v) FILTER (WHERE fiscal_year = {frm}) AS v_from, max(v) FILTER (WHERE fiscal_year = {to}) AS v_to,
                      count(*) FILTER (WHERE d {'>' if rise else '<'} 0) AS moved
               FROM s JOIN companies c USING (company_id) GROUP BY s.company_id
-              HAVING count(DISTINCT fiscal_year) = {k} AND count(DISTINCT s.currency) = 1 ORDER BY s.company_id"""
+              HAVING count(DISTINCT fiscal_year) = {to - frm + 1} AND count(DISTINCT s.currency) = 1 ORDER BY s.company_id"""
+    sql = query(to)
     every = con.execute(sql).df()
     held = len(every)
     if not held:
@@ -1129,8 +1132,16 @@ def every_year(con, vals, p, mode):
         if best:
             text += (f" The closest: {', '.join(near[:3])}" + (f" and {len(near) - 3} more" if len(near) > 3 else "")
                      + f", in {best} of the {k - 1} years.")
+        # the longest shorter period from the same year that some did manage: an answer to go on with, never a dead end
+        nxt = []
+        for y in range(to - 1, frm + 1, -1):
+            got = con.execute(f"SELECT count(*) FROM ({query(y)}) WHERE moved = {y - frm}").fetchone()[0]
+            if got:
+                text += f" From {frm} to {y}, {got} did."
+                nxt = [f"Which {group} {'increased' if rise else 'reduced'} {low} every year from {frm} to {y}?"]
+                break
         a = no_data("every_year", p, title, text, sql)
-        a.notes = list(dict.fromkeys([*a.notes, *notes]))
+        a.notes, a.ask_next = list(dict.fromkeys([*a.notes, *notes])), nxt
         return a
 
     def change(a, b):

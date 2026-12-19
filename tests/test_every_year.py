@@ -94,3 +94,18 @@ def test_one_figure_is_said_once(con, label):                                   
              "value": "share", "units": {"share": "percent"}, "chart": "none"}
     r = Agent(con, FakeLLM([SQL, reply]), write=False).ask("What share of companies reported a net loss in 2023?")
     assert r.kind == "answer" and r.text.count("%") == 1 and "share_loss" not in r.text
+
+
+def test_none_offers_the_longest_shorter_period_that_some_managed(con, monkeypatch):   # noqa: F811
+    marks = ",".join("?" * 18)
+    con.executemany(f"INSERT INTO figures VALUES ({marks})", [_fig("D", y, "total_assets", v) for y, v in
+                                                              ((2020, 50.0), (2021, 40.0), (2022, 30.0), (2023, 35.0))])
+    try:
+        ag = Agent(con, FakeLLM([SQL, SQL]), write=False)
+        r = ag.ask("Which US companies cut assets every year from 2020 to 2023?")
+        assert r.kind == "decline" and "From 2020 to 2022, 1 did." in r.text
+        assert r.answer.ask_next == ["Which companies in the United States reduced total assets every year from 2020 to 2022?"]
+        r = ag.ask(r.answer.ask_next[0])                             # and the question it offers is one Folio answers
+        assert r.kind == "answer" and [k for k, _ in r.rows] == ["D"] and (r.params["from_year"], r.params["to_year"]) == (2020, 2022)
+    finally:
+        con.execute("DELETE FROM figures WHERE company_id = 'D' AND metric = 'total_assets'")
