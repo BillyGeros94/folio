@@ -38,7 +38,7 @@ Errors: {"error": {"code": str, "message": str}} with 400 (bad request), 401 (no
 
 Environment: API_SECRET (required when set: the X-Folio-Key header must match), HF_TOKEN and HF_DATASET (the serving
 database from the private dataset, as the app does; without them data/serving.duckdb), GROQ_API_KEY.
-Run: uvicorn api:app --port 7860
+Served on Render from deploy/Dockerfile. Run locally: uvicorn api:app --port 7860
 """
 
 from __future__ import annotations
@@ -301,7 +301,7 @@ async def index(request: Request):
 
 
 def warm():
-    """FOLIO_WARM=1 (the Space): the data is loaded at start, not at the first visitor's question."""
+    """FOLIO_WARM=1 (the Docker image): the data is loaded at start, not at the first visitor's question."""
     if os.environ.get("FOLIO_WARM") == "1":
         threading.Thread(target=agent, daemon=True).start()
 

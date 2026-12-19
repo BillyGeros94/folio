@@ -1,4 +1,5 @@
-# The web API (api.py) on its Hugging Face Space: the agent's packages without Streamlit, plus the web server.
+# The web API (api.py, served on Render): the agent's packages without Streamlit, plus the web server.
+# huggingface_hub downloads the serving database from the private dataset.
 duckdb==2.0.0
 pandas==3.1.1
 pyarrow==26.0.1
