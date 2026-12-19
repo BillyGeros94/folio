@@ -22,7 +22,7 @@ import pandas as pd
 
 from agent import charts
 from agent.geography import GROUP_LABEL, GROUP_MEMBERS
-from agent.catalog import TEMPLATES, Values, validate
+from agent.catalog import MAX_N, TEMPLATES, Values, validate
 from agent.data import has_daily
 from pipeline.measures import COMPARABLE, MARKET, PRICE_DAYS, RATIOS, comparable_sql
 
@@ -311,6 +311,14 @@ def complete_year(con, col: str, where: str) -> int | None:
         return None
     peak = max(n for _, n in counts)
     return max(y for y, n in counts if n >= COMPLETE_SHARE * peak)
+
+
+def complete_figures_year(con, metric: str, where: str) -> int | None:
+    """complete_year for a reported metric, per-share figures and share counts included (company_years holds neither)."""
+    counts = con.execute(f"""SELECT f.fiscal_year, count(*) FROM figures f {GROUP_JOIN}
+                             WHERE f.metric = {q(metric)} AND f.value IS NOT NULL AND {where} GROUP BY 1""").fetchall()
+    peak = max((n for _, n in counts), default=0)
+    return max((y for y, n in counts if n >= COMPLETE_SHARE * peak), default=None)
 
 
 def newest_note(con, col: str, where: str, year: int) -> list:
@@ -965,8 +973,11 @@ def growth_compare(con, vals, p, mode):
     lab = label(vals, metric)
     named = bool(p["companies"])
     where = f"c.company_id IN ({ids(p['companies'])})" if named else peer_where(p)
-    to = p["to_year"] or con.execute(f"""SELECT max(f.fiscal_year) FROM figures f {GROUP_JOIN}
-                                         WHERE f.metric = {q(metric)} AND {where}""").fetchone()[0]
+    # a group's growth ends at the latest year most of it has reported: "fastest growing Greek companies since 2021" was
+    # measured to 2026, which a handful had filed, and found none (2026-12-19)
+    to = p["to_year"] or (con.execute(f"""SELECT max(f.fiscal_year) FROM figures f {GROUP_JOIN}
+                                          WHERE f.metric = {q(metric)} AND {where}""").fetchone()[0] if named else
+                          complete_figures_year(con, metric, where))
     frm = p["from_year"] or (to - 5 if to else None)       # no period named: the last five years
     start_note = None
     if named and to and frm:
@@ -1055,6 +1066,108 @@ def _yearly_growth(con, metric, row, frm, to):
         prev[y] = v
     return pd.DataFrame({"Fiscal year": s.fiscal_year.astype(str), "Reported": [money(v, c) for v, c in zip(s.value, s.currency)],
                          "Growth": growth})
+
+
+# ---------------------------------------------------------------- every_year
+
+MAX_EVERY_BARS = 20         # the chart's bars at most; the table holds up to MAX_N companies
+
+
+def every_year(con, vals, p, mode):
+    """The companies whose figure rose (or fell) in each year of a period, each in its own reporting currency. Written
+    for "Which Japanese companies cut debt every year since 2020?" (live, 2026-12-19): the model-written query
+    compared EUR amounts, so 21 companies "cut debt" that only the weaker yen had shrunk, and minutes later another
+    query found none. One fixed query: the same answer every time."""
+    m = p["metric"]
+    ratio = m in RATIOS
+    rise = p["direction"] == "rise"
+    lab, unit = label(vals, m), vals.unit(m)
+    low = lab if lab[:2].isupper() else lab[0].lower() + lab[1:]          # "EPS", "ROE" keep their capitals
+    where, group = peer_where(p), peer_text(p, con)
+    verb = "rose" if rise else "fell"
+    to = p["to_year"] or (complete_year(con, m, where) if ratio else complete_figures_year(con, m, where))
+    if to is None:
+        return no_data("every_year", p, lab, f"No {group} have {low} in the data.")
+    frm = p["from_year"] or to - 5
+    title = f"{group[0].upper() + group[1:]} whose {low} {verb} every year, {frm}-{to}"
+    if to <= frm:
+        return no_data("every_year", p, title, f"A rise or fall every year needs at least two fiscal years; {frm}-{to} has one.")
+    k = to - frm + 1
+    if ratio:
+        ok = comparable_sql(m) or "TRUE"
+        base = f"""SELECT y.company_id, y.fiscal_year, y.{m} AS v, '' AS currency FROM company_years y {GROUP_JOIN}
+                   WHERE y.{m} IS NOT NULL AND {ok} AND y.fiscal_year BETWEEN {frm} AND {to} AND {where}"""
+    else:
+        v = {"shares": "f.value * f.split_factor", "currency_per_share": "f.value / f.split_factor"}.get(unit, "f.value")
+        base = f"""SELECT f.company_id, f.fiscal_year, {v} AS v, coalesce(f.currency, '') AS currency FROM figures f {GROUP_JOIN}
+                   WHERE f.metric = {q(m)} AND f.value IS NOT NULL AND f.fiscal_year BETWEEN {frm} AND {to} AND {where}"""
+    # every year of the span, in one currency: a missing year or a change of currency leaves nothing to compare
+    sql = f"""WITH g AS ({base}),
+                   s AS (SELECT *, v - lag(v) OVER (PARTITION BY company_id ORDER BY fiscal_year) AS d FROM g)
+              SELECT s.company_id, any_value(c.name) AS name, any_value(s.currency) AS currency,
+                     max(v) FILTER (WHERE fiscal_year = {frm}) AS v_from, max(v) FILTER (WHERE fiscal_year = {to}) AS v_to,
+                     count(*) FILTER (WHERE d {'>' if rise else '<'} 0) AS moved
+              FROM s JOIN companies c USING (company_id) GROUP BY s.company_id
+              HAVING count(DISTINCT fiscal_year) = {k} AND count(DISTINCT s.currency) = 1 ORDER BY s.company_id"""
+    every = con.execute(sql).df()
+    held = len(every)
+    if not held:
+        return no_data("every_year", p, title, f"No {group} have {low} for every fiscal year {frm}-{to}.", sql)
+    notes = [f"Checked: the {held} {group} with {low} for every fiscal year {frm}-{to}. Each year is set against the "
+             f"year before, from fiscal {frm + 1}."]
+    if not ratio and unit != "shares":
+        notes.append("Each company in its own reporting currency, so a move in exchange rates is not counted as a rise or fall.")
+    if m == "total_liabilities":
+        notes.append("Total liabilities: everything a company owes, not only its borrowings.")
+    if ratio and comparable_sql(m):
+        notes.append(f"Left out as not comparable: {COMPARABLE[m][1]}.")
+    df = every[every.moved == k - 1].copy()
+    if df.empty:
+        best = int(every.moved.max())
+        near = every[every.moved == best].name.tolist()
+        text = f"None of the {held} {group} with figures for every year {frm}-{to} had {low} that {verb} every year."
+        if best:
+            text += (f" The closest: {', '.join(near[:3])}" + (f" and {len(near) - 3} more" if len(near) > 3 else "")
+                     + f", in {best} of the {k - 1} years.")
+        a = no_data("every_year", p, title, text, sql)
+        a.notes = list(dict.fromkeys([*a.notes, *notes]))
+        return a
+
+    def change(a, b):
+        if unit in ("percent", "multiple"):
+            return (b - a) * (100 if unit == "percent" else 1)
+        return b / a - 1 if a > 0 and b > 0 else None           # from or to a loss: no percentage has a meaning
+    df["change"] = [change(a, b) for a, b in zip(df.v_from, df.v_to)]
+    df = df.sort_values(["change", "company_id"], ascending=[not rise, True], na_position="last")
+    shown = df.head(p["n"] or MAX_N)
+    if len(df) > len(shown):
+        notes.append(f"The first {len(shown)} of {len(df)} shown, by the change in total.")
+    if df.change.isna().any():
+        notes.append("No change in total is given from or to a loss.")
+    show = (lambda v, c: measure_text(v, vals, m)) if ratio else (lambda v, c: money(v, c, unit))
+
+    def moved(v):
+        if v is None or pd.isna(v):
+            return "-"
+        return nozero(f"{v:+.1f} pp" if unit == "percent" else f"{v:+.2f}x" if unit == "multiple" else f"{v:+,.1%}")
+    table = pd.DataFrame({"Company": shown.name, f"Fiscal {frm}": [show(v, c) for v, c in zip(shown.v_from, shown.currency)],
+                          f"Fiscal {to}": [show(v, c) for v, c in zip(shown.v_to, shown.currency)],
+                          "Change in total": [moved(v) for v in shown.change]})
+    bars = [(n, c) for n, c in zip(shown.name, shown.change) if not pd.isna(c)][:MAX_EVERY_BARS]
+    chart = charts.bars(bars, title, "Change in total" + (" (percentage points)" if unit == "percent" else ""),
+                        percent=unit not in ("percent", "multiple"), multiple=unit == "multiple", mode=mode) if len(bars) > 1 else None
+    if chart is not None and len(bars) < len(shown):
+        notes.append(f"The chart shows the {len(bars)} largest changes.")
+    one = len(df) == 1
+    text = (f"{len(df)} of the {held} {group} with figures for every year {frm}-{to} had {low} that {verb} every year: "
+            + ", ".join(shown.name.head(5)) + (f" and {len(df) - 5} more" if len(df) > 5 else "") + ".").replace("..", ".")
+    top = shown.iloc[0]
+    if not pd.isna(top.change):
+        text += (f" Its change: {moved(top.change)} in total." if one else
+                 f" The largest {'rise' if rise else 'fall'} was at {top['name']}: {moved(top.change)} in total.")
+    return Answer("every_year", p | {"from_year": frm, "to_year": to}, title, table=table,
+                  rows=[(c, None if pd.isna(v) else v) for c, v in zip(shown.company_id, shown.change)], chart=chart,
+                  sources=year_sources(con, shown.company_id, range(frm, to + 1)), notes=notes, sql=[sql], text=text)
 
 
 # ---------------------------------------------------------------- 10. peer_scatter
@@ -1542,7 +1655,7 @@ def company_vs_macro(con, vals, p, mode):
 
 FUNCS = {"company_snapshot": company_snapshot, "metric_trend": metric_trend, "compare_companies": compare_companies,
          "ranking": ranking, "screen": screen, "group_trend": group_trend, "peer_benchmark": peer_benchmark,
-         "ratio_trend": ratio_trend, "growth_compare": growth_compare, "peer_scatter": peer_scatter,
+         "ratio_trend": ratio_trend, "growth_compare": growth_compare, "every_year": every_year, "peer_scatter": peer_scatter,
          "price_history": price_history, "valuation": valuation, "filing_source": filing_source, "coverage": coverage,
          "macro_trend": macro_trend, "company_vs_macro": company_vs_macro}
 assert set(FUNCS) == set(TEMPLATES)

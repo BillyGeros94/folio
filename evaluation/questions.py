@@ -351,16 +351,17 @@ QUESTIONS = [
            AND y.operating_margin IS NOT NULL AND c.sector IS NOT NULL
          GROUP BY c.sector HAVING count(*) >= 10 ORDER BY value DESC LIMIT 1""",
       ordered=True, note="groups compared"),
-    q("S08", "sql", "Which Greek companies grew revenue every year from 2021 to 2024, and by what percentage in total?", None, {},
-      """WITH s AS (SELECT y.company_id, y.fiscal_year, y.revenue_eur AS r FROM company_years y JOIN companies c USING (company_id)
-                    WHERE c.country = 'GR' AND c.company_id = c.canonical_id AND y.fiscal_year BETWEEN 2021 AND 2024
-                      AND y.revenue_eur > 0),
+    q("S08", "sql", "Which Greek companies grew revenue every year from 2021 to 2024, and by what percentage in total?", "every_year",
+      {"country": "GR", "metric": "revenue", "direction": "rise", "from_year": 2021, "to_year": 2024},
+      """WITH s AS (SELECT f.company_id, f.fiscal_year, f.value AS r FROM figures f JOIN companies c USING (company_id)
+                    WHERE c.country = 'GR' AND c.company_id = c.canonical_id AND f.fiscal_year BETWEEN 2021 AND 2024
+                      AND f.metric = 'revenue' AND f.value > 0),
               g AS (SELECT company_id, count(*) AS years, bool_and(r > prev) FILTER (WHERE prev IS NOT NULL) AS up,
                            max(r) FILTER (WHERE fiscal_year = 2024) / max(r) FILTER (WHERE fiscal_year = 2021) - 1 AS total
                     FROM (SELECT *, lag(r) OVER (PARTITION BY company_id ORDER BY fiscal_year) AS prev FROM s)
                     GROUP BY company_id)
          SELECT company_id AS key, total AS value FROM g WHERE years = 4 AND up""",
-      note="a condition on every year (Technical Olympic's +5,150% is as filed: EUR 364k revenue in 2021)"),
+      note="a condition on every year, in the reported currency as all growth: a template since 2026-12-19 (Technical Olympic's +5,150% is as filed: EUR 364k revenue in 2021)"),
     q("S09", "sql", "What share of European companies reported a net loss in 2023 and in 2024?", None, {},
       """SELECT CAST(y.fiscal_year AS VARCHAR) AS key, avg(CASE WHEN y.net_income_eur < 0 THEN 1.0 ELSE 0.0 END) AS value
          FROM company_years y JOIN companies c USING (company_id) JOIN countries k ON k.country = c.country

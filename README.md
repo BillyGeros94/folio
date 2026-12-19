@@ -27,7 +27,7 @@ German, Swiss and mainland Chinese companies are covered only where they file wi
            →  facts computed in code  →  short note (LLM), every number checked
 ```
 
-- **Templates first:** 16 fixed queries and charts cover most questions; the model only picks one and fills its parameters.
+- **Templates first:** 17 fixed queries and charts cover most questions; the model only picks one and fills its parameters.
 - **Model-written SQL** for the rest, run read-only in a sandbox and checked before it is shown.
 - **Checked prose:** the numbers and directions in the note are checked against the data; if they fail, Folio uses its own sentences.
 - **Models:** `openai/gpt-oss-120b` and `openai/gpt-oss-20b` on Groq.

@@ -25,7 +25,7 @@ DECLINE = ("advice", "forecast", "not_in_data", "off_topic", "unsafe")
 KINDS = {   # parameter kind -> the short form shown to the model
     "company": "ID", "companies": f"[IDs, 1-{MAX_COMPANIES}]", "metric": "metric", "ratio": "ratio",
     "measure": "measure", "year": "year", "country": "country", "region": "region", "group": "group", "sector": "sector",
-    "currency": "ISO currency", "n": f"1-{MAX_N}", "order": "desc|asc", "bool": "true", "date": "YYYY-MM-DD",
+    "currency": "ISO currency", "n": f"1-{MAX_N}", "order": "desc|asc", "direction": "rise|fall", "bool": "true", "date": "YYYY-MM-DD",
     "frequency": "monthly|daily", "stat": "total|median|average", "by": "list|country|sector|indicator",
     "conditions": f"[1-{MAX_CONDITIONS} conditions]",
     "metric_or_ratio": "metric or ratio", "indicator": "indicator", "area": "area", "areas": f"[areas, 1-{MAX_AREAS}]",

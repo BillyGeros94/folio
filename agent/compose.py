@@ -214,5 +214,5 @@ def _valuation(a, p, rows, vals, names):
 
 _BUILD = {"metric_trend": _metric_trend, "compare_companies": _compare, "ratio_trend": _ratio, "macro_trend": _macro,
           "company_vs_macro": _company_macro, "peer_benchmark": _benchmark, "company_snapshot": _snapshot,
-          "ranking": _table_first, "screen": _table_first, "coverage": _table_first, "filing_source": _table_first,
+          "ranking": _table_first, "screen": _table_first, "every_year": _table_first, "coverage": _table_first, "filing_source": _table_first,
           "valuation": _valuation}

@@ -287,7 +287,7 @@ def test_statements_several_years(db):
 
 
 def test_routing_by_the_companies_named():
-    assert set(candidates(0)) == {"ranking", "screen", "group_trend", "growth_compare", "peer_scatter", "coverage",
+    assert set(candidates(0)) == {"ranking", "screen", "group_trend", "growth_compare", "every_year", "peer_scatter", "coverage",
                                   "macro_trend"}
     assert "company_vs_macro" in candidates(1) and "company_vs_macro" not in candidates(2)
     assert "ranking" not in candidates(2) and "company_snapshot" not in candidates(0)

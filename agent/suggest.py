@@ -63,6 +63,9 @@ def follow_ups(reply, names: dict, vals, lang: str = "en") -> list[str]:
         out.append(f"Top 10 {_group(p, vals)} by {lab}")
     elif t == "screen":
         out.append("The same screen for the year before")
+    elif t == "every_year":
+        if m in vals.metrics and vals.unit(m) == "currency":
+            out.append(f"Top 10 {_group(p, vals)} by {lab}")
     elif t == "coverage" and p.get("country"):
         out.append(f"Top 10 companies in {_place(p['country'])} by revenue")
     elif t == "custom_query":                       # level 2: the same query a year earlier (one call, no router)

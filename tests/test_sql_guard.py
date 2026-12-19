@@ -66,7 +66,7 @@ def test_the_checker_allows_plain_reads_of_the_four_tables(sql):
 def test_every_level_2_reference_query_passes_the_checker():
     level2 = [q for q in QUESTIONS if q["level"] == "sql" and not q["template"]] + \
              [q for q in QUESTIONS if q["id"] == "H10"]
-    assert len(level2) == 10
+    assert len(level2) == 9                    # S08 has a template since 2026-12-19 (every_year)
     for q in level2:
         if "figures" not in q["gold_sql"]:          # H10's reference reads figures: the model must use company_years
             check(q["gold_sql"])

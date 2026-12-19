@@ -131,6 +131,16 @@ TEMPLATES = {
         "params": {"companies": ("companies", False), "metric": ("metric", True), "from_year": ("year", False),
                    "to_year": ("year", False), **{k: v for k, v in GROUP.items() if k != "banks"}, "n": ("n", False)},
         "chart": "horizontal bars, ranked"},
+    "every_year": {
+        "companies": (0, 0),
+        "answers": "The companies of a group (or all) whose one figure or ratio rose, or fell, in EVERY year of a period, "
+                   "with the change in total. In the reported currency.",
+        "use_when": ["Which Greek companies grew revenue every year since 2021?",
+                     "US companies that cut debt each year from 2020 to 2024"],
+        "not_when": "growth over the whole period (growth_compare); two measures or another condition at once (sql)",
+        "params": {"metric": ("metric_or_ratio", True), "direction": ("direction", True), "from_year": ("year", False),
+                   "to_year": ("year", False), **GROUP, "n": ("n", False)},
+        "chart": "horizontal bars, ranked by the change in total"},
     "peer_scatter": {
         "companies": (0, 0),
         "answers": "Two measures across the companies of a group, one year: how they relate.",
@@ -201,7 +211,7 @@ TEMPLATES = {
 ROUTING = """How to choose (the companies named are already resolved; only the candidates are offered):
 - No company named: a top/bottom N by one measure -> ranking; conditions such as 'above', 'below', 'at least' ->
   screen; a group's total, median or average over years -> group_trend; two measures across a group ->
-  peer_scatter; the fastest growers -> growth_compare; which companies exist -> coverage.
+  peer_scatter; the fastest growers -> growth_compare; a rise or fall in every year -> every_year; which companies exist -> coverage.
 - One company: all its figures -> company_snapshot; one metric -> metric_trend; a ratio -> ratio_trend; against its
   sector or peers -> peer_benchmark; its share price -> price_history; P/E, P/B, dividend yield -> valuation;
   where a figure comes from -> filing_source; its growth -> growth_compare; against GDP, inflation or another
@@ -326,6 +336,8 @@ def _check(kind: str, v, vals: Values, problems: list[str], name: str):
         return v if isinstance(v, int) and not isinstance(v, bool) and 1 <= v <= MAX_N else bad(f"between 1 and {MAX_N}")
     if kind == "order":
         return v if v in ("desc", "asc") else bad("'desc' or 'asc'")
+    if kind == "direction":
+        return v if v in ("rise", "fall") else bad("'rise' or 'fall'")
     if kind == "frequency":
         return v if v in ("monthly", "daily") else bad("'monthly' or 'daily'")
     if kind == "stat":

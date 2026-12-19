@@ -29,6 +29,7 @@ from agent.insights import facts
 from agent.llm import ROUTER, WRITER, Busy, Groq, Unreachable
 from agent.prompt import parse_reply, system_prompt, user_message
 from agent.templates import Answer, run
+from pipeline.measures import RATIOS
 
 ROUTER_TOKENS = 400        # the reply's reserved length: counted against the minute's budget up front
 WRITER_TOKENS = 600         # the answer and 2-3 sentences of interpretation (reasoning included)
@@ -495,6 +496,17 @@ class Agent:
                 if wrong:
                     ask = say("which_what", language(question))
                 return Reply("ask_back", ask, route=route)
+            if not allowed and EVERY_YEAR.search(question) and not GROUP_UNIT.search(question) and \
+                    (action == "sql" or route.get("template") in ("growth_compare", "ranking", "screen", "every_year")):
+                # 'which companies cut debt every year since 2020': our own query, its parameters read by code from the
+                # question, so the same question always gets the same answer (2026-12-19)
+                p = self._every_year(question, route)
+                if p is None:
+                    return self._sql(question, {**route, "action": "sql", "guard": "a condition on every year of a "
+                                                "period, with more to it than one measure"}, sorted(allowed))
+                route = {**route, "action": "template", "template": "every_year", "params": p, "plans": None,
+                         "guard": "a rise or fall in every year"}
+                action = "template"
             if action == "sql":
                 return self._sql(question, route, sorted(allowed))
             if route.get("template") == "ranking" and TWO_STEP.search(question):
@@ -558,6 +570,42 @@ class Agent:
                                         + ". Fix it, or choose sql, ask_back or decline.", self.router_tokens, reasoning=self.reasoning)
                 route = {**parse_reply(text), "first_try": first}
         return Reply("ask_back", say("no_match", language(question), why="; ".join(problems)), route=route)
+
+    def _every_year(self, question: str, route: dict) -> dict | None:
+        """The every_year template's parameters for a question that asks for one, read from its words; the router's
+        choice only where the words do not say. None: it asks for more than one measure over the years (two
+        measures, a threshold, the top N), which is level 2's."""
+        years = [int(y) for y in YEAR.findall(question)]
+        if re.search(r"\d", YEAR.sub("", LAST_YEARS.sub("", question))) or TWO_STEP.search(question):
+            return None
+        m = EVERY_YEAR.search(question)
+        rise, fall = bool(RISE.search(m.group())), bool(FALL.search(m.group()))
+        if rise == fall:
+            return None
+        given = route.get("params") if isinstance(route.get("params"), dict) else {}
+        said = measures_named(question)
+        metric = said[0] if said else given.get("metric")
+        if len(said) > 1 or not isinstance(metric, str) or not (metric in self.vals.metrics or metric in RATIOS):
+            return None
+        res = self.resolver.resolve(question)
+        if any(len(x) > 1 for x in (res.countries, res.regions, res.groups, res.sectors)):
+            return None                                  # "Greek and Italian companies": one group a template
+        p = {"metric": metric, "direction": "rise" if rise else "fall"}
+        own = {"country": res.countries, "region": res.regions, "group": res.groups, "sector": res.sectors}
+        if any(own.values()) or res.banks:
+            p.update({k: v[0] for k, v in own.items() if v})
+            if res.banks:
+                p["banks"] = True
+        else:
+            p.update({k: given[k] for k in (*own, "banks") if given.get(k)})
+        if years:
+            if len(years) > 1 or OPEN_START.search(question):
+                p["from_year"] = min(years)
+            if len(years) > 1 or not OPEN_START.search(question):
+                p["to_year"] = max(years)
+        elif LAST_YEARS.search(question):
+            p.update({k: given[k] for k in ("from_year", "to_year") if given.get(k)})
+        return p
 
     def _check(self, route: dict, allowed: set, cands: list) -> list[str]:          # one plan
         t = route.get("template")
@@ -891,10 +939,45 @@ GROUP_UNIT = re.compile(
 # a rise or fall in each year of a period: "grew revenue every year", "cut debt each year", Greek "αύξησαν τα έσοδα
 # κάθε χρόνο"; the change word and 'every year' both, so "revenue for every year since 2020" stays a trend
 EVERY_YEAR = re.compile(
-    r"\b(grew|grow|grown|growing|rose|risen|increased?|fell|fallen|declined?|decreased?|cut|raised|improved?)\b"
+    r"\b(grew|grow|grown|growing|rose|risen|increased?|fell|fallen|declined?|decreased?|cut|reduced?|lowered|raised|improved?)\b"
     r".{0,60}\b(every|each)\s+(single\s+)?year\b"
     r"|(?<!\w)(αύξησ|αυξήθ|αυξάν|μειώθ|μείωσ|μειών|βελτίωσ|ανέβ|έπεσ)\w*.{0,60}(?<!\w)κάθε\s+(χρόνο|χρονιά|έτος)(?!\w)",
     re.I)
+RISE = re.compile(r"\b(grew|grow|grown|growing|rose|risen|increased?|raised|improved?)\b|(?<!\w)(αύξησ|αυξήθ|αυξάν|βελτίωσ|ανέβ)", re.I)
+FALL = re.compile(r"\b(fell|fallen|declined?|decreased?|cut|reduced?|lowered)\b|(?<!\w)(μειώθ|μείωσ|μειών|έπεσ)", re.I)
+LAST_YEARS = re.compile(r"\b(?:last|past|previous)\s+(?:\d{1,2}|two|three|four|five|six|seven|eight|nine|ten)\s+(?:fiscal\s+)?years?\b", re.I)
+# the measures an English question names, the longest phrases first, each taking its words; None: one the every-year
+# template does not hold (market prices, losses), so the question goes to level 2
+NAMED_MEASURES = [(re.compile(r"\b(?:" + w + r")\b", re.I), m) for w, m in [
+    (r"dividend\s+yields?|market\s+(?:value|cap(?:itali[sz]ation)?)s?|share\s+prices?|stock\s+prices?|p/[ebs]|loss(?:es)?", None),
+    (r"(?:debt|liabilities)[\s-]+to[\s-]+equity|leverage", "debt_to_equity"),
+    (r"equity[\s-]+to[\s-]+assets|equity\s+ratio", "equity_to_assets"),
+    (r"loans?[\s-]+to[\s-]+deposits?", "loan_to_deposit"), (r"return\s+on\s+equity|roe", "roe"),
+    (r"pay-?out\s+ratios?", "payout_ratio"), (r"net\s+interest\s+income", "net_interest_income"),
+    (r"interest\s+income", "interest_income"), (r"(?:net\s+)?fee\s+income", "net_fee_income"),
+    (r"operating\s+margins?", "operating_margin"), (r"(?:net\s+|profit\s+)?margins?", "net_margin"),
+    (r"(?:operating\s+)?cash\s+flows?", "operating_cash_flow"),
+    (r"operating\s+(?:income|profits?)|ebit", "operating_income"),
+    (r"pre-?tax\s+(?:profits?|income)|profits?\s+before\s+tax", "profit_before_tax"),
+    (r"eps|earnings\s+per\s+share", "eps_basic"), (r"dividends?", "dividends_paid"),
+    (r"capex|capital\s+(?:expenditures?|spending)", "capex"), (r"deposits", "customer_deposits"),
+    (r"loans", "loans_to_customers"), (r"(?:total\s+)?(?:debts?|liabilities|borrowings?)", "total_liabilities"),
+    (r"(?:total\s+|shareholders'?\s+)?equity", "total_equity"), (r"(?:total\s+)?assets", "total_assets"),
+    (r"cash", "cash"), (r"revenues?|sales|turnover", "revenue"),
+    (r"net\s+income|net\s+results?|(?:net\s+)?profits?|earnings", "net_income")]]
+
+
+def measures_named(question: str) -> list:
+    """The measures a question names, English or Greek, each once (None: one named that is not a yearly figure)."""
+    from agent.prompt import greek_measures
+    out, text = [], question
+    for rx, m in NAMED_MEASURES:
+        if rx.search(text):
+            out.append(m)
+            text = rx.sub(" ", text)
+    return list(dict.fromkeys(out + [g["measure"] for g in greek_measures(question)]))
+
+
 # "2010-2025", "and in 2023?", "from 2018 to 2022", "since 2015", "for 2021": only a period, nothing else
 # a whole reply to "Do you mean X?": yes or no, in English or Greek, with or without punctuation
 YES = re.compile(r"\s*(?:yes|yeah|yep|yup|y|correct|right|exactly|sure|that one|ναι|ναί|σωστά|ακριβώς|αυτή|αυτήν|ναι αυτή)"

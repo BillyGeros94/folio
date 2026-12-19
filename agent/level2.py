@@ -286,7 +286,9 @@ def answer(con: duckdb.DuckDBPyConnection, sandbox: Sandbox, s: Spec, question: 
     first = shown.iloc[0]
     lab = first[heads[s.label]]
     val = first[_value_name(s)] if s.value != "company_id" else ""
-    text = (f"{title}: {lab}, {val}." if len(df) == 1 else f"{title}: {len(df)} rows; the first is {lab}, {val}.")
+    text = (f"{title}: {val}." if len(df) == 1 and (str(lab) in (str(val), "", "None", "nan") or       # "27.4%, 27.4%"
+                                                re.fullmatch(r"[a-z0-9]+(_[a-z0-9]+)+", str(lab))) else    # "share_loss, 27.4%"
+            f"{title}: {lab}, {val}." if len(df) == 1 else f"{title}: {len(df)} rows; the first is {lab}, {val}.")
     notes = ["A custom query (level 2): written for this question and checked before it ran; the figures are the "
              "database's own."]
     if src.empty:

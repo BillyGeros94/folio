@@ -60,7 +60,7 @@ class RandomLLM(FakeLLM):
                                            "'); DROP TABLE companies; --", ["Nordic"], 5, None]),
                 "sector": lambda: r.choice(["Technology", "Energy", "tech"]),
                 "currency": lambda: r.choice(["EUR", "USD", "XYZ", "eur"]), "n": lambda: r.choice([1, 5, 50, 0, 10**9, -3, "5"]),
-                "order": lambda: r.choice(["desc", "asc", "up"]), "bool": lambda: r.choice([True, False, "yes", 1]),
+                "order": lambda: r.choice(["desc", "asc", "up"]), "direction": lambda: r.choice(["rise", "fall", "up"]), "bool": lambda: r.choice([True, False, "yes", 1]),
                 "date": lambda: r.choice(["2023-01-01", "2023-02-30", "yesterday", 20230101]),
                 "frequency": lambda: r.choice(["monthly", "daily", "hourly"]), "stat": lambda: r.choice(["total", "median", "max"]),
                 "by": lambda: r.choice(["list", "country", "planet"]),
