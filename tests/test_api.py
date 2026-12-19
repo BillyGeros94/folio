@@ -279,3 +279,12 @@ def test_a_screen_with_a_percent_condition_keeps_its_chart(real, client):
                               "decline_reason": None}] * 2), write=False))
     j = strict(client.post("/ask", json={"question": q["question"]}).json())
     assert j["kind"] == "answer" and j["answers"][0]["template"] == "screen" and j["answers"][0]["chart"]
+
+
+def test_the_api_offers_the_apps_currencies():
+    import ast
+    from pathlib import Path
+    tree = ast.parse(Path(api.__file__).with_name("app.py").read_text(encoding="utf-8"))   # app.py needs Streamlit to import
+    offered = next(ast.literal_eval(n.value) for n in tree.body if isinstance(n, ast.Assign)
+                   and getattr(n.targets[0], "id", "") == "CURRENCIES")
+    assert list(api.CURRENCIES) == list(offered)

@@ -63,7 +63,7 @@ from starlette.routing import Route
 MAX_QUESTION = 500                  # characters; the app's box has no limit, but no real question is longer
 KEEP_SECONDS = 6 * 3600             # a conversation's last reply is kept this long
 KEEP_MAX = 2000                     # and at most this many conversations (oldest dropped first)
-CURRENCIES = {"EUR", "USD", "GBP", "JPY", "KRW", "CHF"}
+CURRENCIES = ("EUR", "USD", "GBP", "CHF", "SEK", "DKK", "NOK", "PLN", "JPY")   # as the app offers (app.CURRENCIES)
 
 RELOAD_SECONDS = 6 * 3600          # the data is loaded again this often (app.load_agent's ttl)
 
