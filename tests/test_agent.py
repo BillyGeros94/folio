@@ -693,6 +693,48 @@ def test_a_note_describing_itself_is_refused():
         assert not any("described the note" in p for p in note_problems(fine, ["208", "320", "12"], [], "q")), fine
 
 
+def test_a_ratio_asked_after_a_figure_is_the_ratios_trend():
+    """2026-12-19 live: "ASML revenue, last five years", then "and its net margin?" kept the revenue trend with the
+    margin in a panel below (revenue tiles over a margin note). The ratio alone is its trend; asked beside the figure,
+    or with the figure named, the overlay stays."""
+    from agent.agent import _steer
+    plan = {"template": "metric_trend", "params": {"company": "A", "metric": "revenue", "from_year": 2021,
+                                                   "to_year": 2025, "currency": "EUR", "overlay_ratio": "net_margin"}}
+    out = _steer(plan, "and its net margin?")
+    assert out["template"] == "ratio_trend"
+    assert out["params"] == {"companies": ["A"], "ratio": "net_margin", "from_year": 2021, "to_year": 2025}
+    for q in ["Alpha's revenue and net margin", "and the net margin too?", "sales with the margin", "Alpha turnover and margin"]:
+        assert _steer(plan, q)["template"] == "metric_trend", q
+    plan["params"]["metric"] = "net_income"
+    assert _steer(plan, "profit and net margin since 2021")["template"] == "metric_trend"
+    assert _steer(plan, "what about its margin?")["template"] == "ratio_trend"
+
+
+def test_a_period_without_a_year_ends_at_the_latest_reported_year(con):
+    """2026-12-19 live: "ASML revenue, last five years" came back as 2022-2026 (this calendar year), so with no
+    fiscal 2026 filed it showed four years and "No figure for 2026". The window keeps its length and ends at the
+    company's latest reported year (Alpha's is 2023 in the fixture); a year the reader names is kept."""
+    from datetime import date
+
+    from agent.agent import _anchor
+    today = date(2026, 12, 19)
+    p = {"company": "A", "metric": "revenue", "from_year": 2022, "to_year": 2026}
+    assert _anchor(con, "metric_trend", p, "Alpha revenue, last five years", today) == \
+        {**p, "from_year": 2019, "to_year": 2023}
+    assert _anchor(con, "metric_trend", p, "Alpha revenue 2022-2026", today) == p          # the years asked
+    assert _anchor(con, "metric_trend", p, "Alpha revenue up to this year", today) == p
+    old = {**p, "from_year": 2019, "to_year": 2023}
+    assert _anchor(con, "metric_trend", old, "Alpha revenue, last five years", today) == old   # already reported
+    macro = {"country": "GR", "indicator": "inflation", "from_year": 2022, "to_year": 2026}
+    assert _anchor(con, "macro_trend", macro, "Inflation in Greece, last five years", today) == \
+        {**macro, "from_year": 2021, "to_year": 2025}                                      # no company: last year
+    # through the agent: the router's calendar window becomes Alpha's last five reported years
+    llm = FakeLLM([route("metric_trend", company="A", metric="revenue", from_year=2026, to_year=2030)])
+    r = Agent(con, llm, write=False).ask("Alpha revenue, last five years")
+    # 2019-2023, and Alpha's figures start in 2020, so the answer begins there (as before)
+    assert r.kind == "answer" and (r.params["from_year"], r.params["to_year"]) == (2020, 2023)
+
+
 def test_the_currency_button_changed_in_a_conversation(con):
     """2026-12-01 (the owner: "what if I alter it during a chat"): the router copies the previous turn's currency, so
     a changed button was ignored by a follow-up. Now: a currency the question names; else one an earlier question

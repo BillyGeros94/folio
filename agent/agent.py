@@ -525,6 +525,7 @@ class Agent:
                     plan["params"]["currency"] = None if want in (None, "EUR") else want
                 issue = self._check(plan, allowed, cands)
                 if not issue:
+                    plan["params"] = _anchor(self.con, plan["template"], plan["params"], question)
                     try:
                         ans = run(self.con, self.vals, plan["template"], plan["params"])
                     except ParamError as e:
@@ -817,7 +818,50 @@ def _steer(plan: dict, question: str, today: date | None = None) -> dict:
         template = "growth_compare"
         p = {"companies": [p["company"]], "metric": p.get("metric"), "from_year": p.get("from_year"),
              "to_year": p.get("to_year")}
+    if template == "metric_trend" and p.get("overlay_ratio") and p.get("company") and \
+            not names_metric(question, p.get("metric")) and not ALONGSIDE.search(question):
+        # "ASML revenue, last five years", then "and its net margin?" came back as the revenue trend with the margin in
+        # a panel below (live, 2026-12-19, three times in three): the reader asked for the ratio alone, so its trend
+        template = "ratio_trend"
+        p = {"companies": [p["company"]], "ratio": p["overlay_ratio"], "from_year": p.get("from_year"),
+             "to_year": p.get("to_year")}
     return {**plan, "template": template, "params": p}
+
+
+# a metric the question names in its own words or a common synonym ("sales" is revenue, "profit" net income)
+METRIC_WORDS = {"revenue": r"revenues?|sales|turnover", "net_income": r"net\s+income|profits?|earnings|net\s+result"}
+# the ratio asked beside the figure already shown: "the net margin too", "also its margin", "with the margin"
+ALONGSIDE = re.compile(r"\b(too|also|as\s+well|alongside|along\s+with|together\s+with|with\s+(its|the|their))\b", re.I)
+
+
+def names_metric(question: str, metric) -> bool:
+    if not isinstance(metric, str):
+        return False
+    words = METRIC_WORDS.get(metric, r"\s+".join(map(re.escape, metric.split("_"))))
+    return bool(re.search(r"\b(" + words + r")\b", question, re.I))
+
+
+def _anchor(con, template: str, p: dict, question: str, today: date | None = None) -> dict:
+    """A period the reader gave without a year ("last five years", "the past 3 years") ends at the latest year
+    reported, not this calendar year: the router counted "ASML revenue, last five years" as 2022-2026 and, with no
+    fiscal 2026 filed yet, showed four years and "No figure for 2026" (live, 2026-12-19). The window keeps its length
+    and moves back to the company's latest reported year (the latest of several companies); with no company named,
+    to last year. A year the question states, or "this year", is kept as asked."""
+    this_year = (today or date.today()).year
+    frm, to = p.get("from_year"), p.get("to_year")
+    if not (isinstance(frm, int) and isinstance(to, int)) or to < this_year or YEAR.search(question) \
+            or THIS_YEAR.search(question):
+        return p
+    cids = [p["company"]] if isinstance(p.get("company"), str) else \
+        [c for c in p.get("companies") or [] if isinstance(c, str)]
+    last = this_year - 1
+    if cids:
+        from agent.templates import latest_year
+        metric = p.get("metric") if template == "metric_trend" else None
+        last = (metric and latest_year(con, cids, metric)) or latest_year(con, cids) or last
+    if last >= to:
+        return p
+    return {**p, "from_year": frm - (to - last), "to_year": last}
 
 
 YEAR = re.compile(r"(?<!\d)(?:19|20)\d\d(?!\d)")
