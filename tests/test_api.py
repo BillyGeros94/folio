@@ -36,7 +36,10 @@ def client(monkeypatch):
 def use(agent):
     import time
     api._agent, api._loaded = agent, time.time()
-    api._covered[0] = api._coverage(agent) if hasattr(agent, "con") else None   # as api.agent() does at load
+    held = hasattr(agent, "con")
+    api._covered[:] = [api._coverage(agent), api._directory(agent)] if held else [None, None]   # as api.agent() does at load
+    api._report_years.clear()
+    api._report_years.update(api._reports(agent) if held else {})
     return agent
 
 
@@ -52,6 +55,8 @@ def test_the_data_is_loaded_again_after_six_hours_and_a_failed_reload_keeps_the_
     monkeypatch.setattr("agent.data.connect", lambda path: f"con:{path}")
     monkeypatch.setattr(api, "serving_file", lambda: "serving")
     monkeypatch.setattr(api, "_coverage", lambda ag: {"companies": len(made)})
+    monkeypatch.setattr(api, "_directory", lambda ag: {})
+    monkeypatch.setattr(api, "_reports", lambda ag: {})
     api._agent = None
     first = api.agent()
     assert api.agent() is first and len(made) == 1                  # fresh: kept
@@ -156,6 +161,7 @@ def test_the_secret_is_checked(con, client, monkeypatch):
     assert client.post("/ask", json={"question": "Alpha revenue 2023"}).status_code == 401
     assert client.post("/ask", json={"question": "Alpha revenue 2023"}, headers={"x-folio-key": "wrong"}).status_code == 401
     assert client.get("/coverage").status_code == 401
+    assert client.get("/directory").status_code == 401
     ok = client.post("/ask", json={"question": "Alpha revenue 2023"}, headers={"x-folio-key": "s3cret"})
     assert ok.status_code == 200 and ok.json()["kind"] == "answer"
     assert client.get("/health").status_code == 200                  # the keep-alive ping needs no key
@@ -169,6 +175,29 @@ def test_health_coverage_and_chart_css(con, client):
     css = client.get("/chart.css")
     assert css.status_code == 200 and css.headers["content-type"].startswith("text/css") and "fill" in css.text
     assert ".folio-chart" in css.text and "stPlotlyChart" not in css.text          # aimed at the site, not Streamlit
+
+
+def test_a_source_names_the_fiscal_year_end_and_the_years_it_supplied(con, client):
+    use(Agent(con, FakeLLM([]), write=False))
+    url, cid, fid = con.execute("""SELECT url, company_id, filing_id FROM filings JOIN figures USING (company_id, filing_id)
+                                   WHERE url IS NOT NULL LIMIT 1""").fetchone()
+    got = api.dated({"company": "X", "url": url})
+    years, end = con.execute("SELECT list_sort(list(DISTINCT fiscal_year)), max(fiscal_year_end) FROM figures WHERE company_id = ? AND filing_id = ?",
+                             [cid, fid]).fetchone()
+    assert got["years"] == years and got["year_end"] == end.isoformat()
+    assert api.dated({"url": "https://data.worldbank.org/x"}) == {"url": "https://data.worldbank.org/x", "year_end": None, "years": []}
+
+
+def test_the_directory_lists_companies_countries_and_the_newest_annual_reports(con, client):
+    use(Agent(con, FakeLLM([]), write=False))
+    d = strict(client.get("/directory").json())
+    n = con.execute("SELECT count(*) FROM companies WHERE company_id = canonical_id").fetchone()[0]
+    assert len(d["companies"]) == n == sum(c["companies"] for c in d["countries"])
+    assert all(0 <= c["sec"] <= c["companies"] and 1 <= len(c["largest"]) <= 3 for c in d["countries"])
+    filed = [r["filed"] for r in d["latest"]]
+    assert filed == sorted(filed, reverse=True)
+    assert len({r["company"] for r in d["latest"]}) == len(d["latest"]) <= 12          # one report per company
+    assert all(r["report"] in ("10-K", "20-F", "40-F") or r["report"].startswith("annual report") for r in d["latest"])
 
 
 def test_health_never_touches_the_database_a_question_may_be_using(con, client):

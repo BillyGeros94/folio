@@ -7,6 +7,7 @@ visitors never reach it directly.
     POST /ask        {"question": str, "conversation": str | null, "currency": "EUR" | "USD" | ...}
     GET  /health     {"ok": true, "companies": int, "filed": "YYYY-MM-DD"}   (no secret: the keep-alive ping)
     GET  /coverage   the numbers the home and How pages show
+    GET  /directory  the companies and countries covered and the newest annual reports (see _directory)
     GET  /chart.css  the charts' dark colours (agent.charts.chart_css), for the site's stylesheet
 
 A reply (POST /ask):
@@ -26,7 +27,7 @@ A reply (POST /ask):
         "chart": {plotly figure JSON} | null,           # drawn light; /chart.css gives the dark colours
         "chart_title": str,                             # the chart's title as text (phones show it above the chart)
         "table": {"columns": [str], "rows": [[...]]} | null,    # "5-year trend" cells are lists: sparklines
-        "sources": [{"company", "report", "period_end", "filed", "url"}],
+        "sources": [{"company", "report", "period_end", "filed", "url", "year_end", "years"}],   # see _reports
         "notes": [str]
       }],
       "lanes": [int, int, int, int],  # reports read per lane: SEC, ESEF, EDINET, OpenDART (the ribbon's sparks)
@@ -69,7 +70,8 @@ RELOAD_SECONDS = 6 * 3600          # the data is loaded again this often (app.lo
 
 _agent = None
 _loaded = 0.0
-_covered: list = [None]                    # coverage of the loaded data (see covered)
+_covered: list = [None, None]              # coverage and directory of the loaded data (see covered)
+_report_years: dict = {}                   # report address -> (fiscal year end, fiscal years supplied), see _reports
 _agent_lock = threading.Lock()
 _turns: OrderedDict[str, tuple[float, object]] = OrderedDict()
 _turns_lock = threading.Lock()
@@ -98,8 +100,10 @@ def agent():
             from agent.data import connect
             try:
                 fresh = Agent(connect(serving_file()))
-                cov = _coverage(fresh)           # counted once here, before any question can use the connection
-                _agent, _covered[0] = fresh, cov
+                cov, held, years = _coverage(fresh), _directory(fresh), _reports(fresh)   # once here, before any question uses the connection
+                _agent, _covered[:] = fresh, [cov, held]
+                _report_years.clear()
+                _report_years.update(years)
             except Exception:                    # noqa: BLE001 - the data could not be reached: keep the old one
                 if _agent is None:
                     raise
@@ -182,6 +186,12 @@ def chart(a, ag) -> tuple[dict | None, str]:
     return json.loads(fig.to_json()), title
 
 
+def dated(source: dict) -> dict:
+    """A source with its fiscal year end and the fiscal years whose figures it supplied (none for a macro release)."""
+    end, years = _report_years.get(source.get("url"), (None, []))
+    return {**source, "year_end": end, "years": years}
+
+
 def answer_json(a, reply, ag) -> dict:
     from agent.compose import layout
     lay = layout(a, ag.vals, ag.names, "en")
@@ -192,7 +202,7 @@ def answer_json(a, reply, ag) -> dict:
         "title": a.title, "template": a.template, "params": _clean(a.params),
         "tiles": [{"label": t.label, "value": t.value, "change": t.change, "direction": t.direction} for t in lay.tiles],
         "lead": lead, "chart": fig, "chart_title": title, "table": frame(a.table),
-        "sources": [dict(zip(sources["columns"], r)) for r in sources["rows"]] if sources else [],
+        "sources": [dated(dict(zip(sources["columns"], r))) for r in sources["rows"]] if sources else [],
         "notes": list(a.notes),
     }
 
@@ -275,6 +285,45 @@ def _coverage(ag) -> dict:
                    "by_source": [{"source": s, "companies": c, "first_year": f} for s, c, f in by]})
 
 
+def _reports(ag) -> dict:
+    """{address: (fiscal year end, [fiscal years supplied])} of every report a figure was read from. filings.period_end
+    is not the year's end for most SEC filings: it is the cover page's date, weeks after it."""
+    return {url: (end.isoformat(), list(years)) for url, end, years in ag.con.execute("""
+        SELECT l.url, max(f.fiscal_year_end), list_sort(list(DISTINCT f.fiscal_year))
+        FROM filings l JOIN figures f USING (company_id, filing_id)
+        WHERE l.url IS NOT NULL AND f.fiscal_year_end IS NOT NULL GROUP BY 1""").fetchall()}
+
+
+def _directory(ag) -> dict:
+    """What the site's suggestions, map and latest filings show:
+
+    companies  [[name, ticker, country, sector, latest fiscal year]], largest market value first
+    countries  [{code, name, companies, sec (how many of them file with the SEC), largest: [names], inflation: bool}]
+    latest     [{company, country, report, period_end, filed, url}]: the newest annual reports, one per company
+    """
+    con = ag.con
+    companies = con.execute("""SELECT name, ticker, country, sector, last_year FROM companies WHERE company_id = canonical_id
+                               ORDER BY market_value DESC NULLS LAST, name""").fetchall()
+    countries = con.execute("""
+        SELECT c.country, k.name, count(*) AS n, count(*) FILTER (WHERE c.company_id LIKE 'CIK:%'),
+               list(c.name ORDER BY c.market_value DESC NULLS LAST, c.name)[1:3],
+               EXISTS (SELECT 1 FROM macro m WHERE m.area = c.country AND m.indicator = 'inflation')
+        FROM companies c JOIN countries k USING (country) WHERE c.company_id = c.canonical_id
+        GROUP BY 1, 2 ORDER BY n DESC, k.name""").fetchall()
+    latest = con.execute("""
+        SELECT name, country, form, period_end, filed, url FROM (
+            SELECT c.name, c.country, c.market_value, l.form, l.period_end, l.filed, l.url,
+                   row_number() OVER (PARTITION BY c.company_id ORDER BY l.filed DESC, l.period_end DESC) AS k
+            FROM filings l JOIN companies c USING (company_id)
+            WHERE c.company_id = c.canonical_id AND l.url IS NOT NULL
+              AND (l.form IN ('10-K', '20-F', '40-F') OR l.form LIKE 'annual report%'))
+        WHERE k = 1 ORDER BY filed DESC, market_value DESC NULLS LAST, name LIMIT 12""").fetchall()
+    return _clean({
+        "companies": [list(r) for r in companies],
+        "countries": [dict(zip(("code", "name", "companies", "sec", "largest", "inflation"), r)) for r in countries],
+        "latest": [dict(zip(("company", "country", "report", "period_end", "filed", "url"), r)) for r in latest]})
+
+
 async def health(request: Request):
     from starlette.concurrency import run_in_threadpool
     c = await run_in_threadpool(covered)
@@ -286,6 +335,14 @@ async def coverage(request: Request):
         return error(401, "unauthorised", "Wrong or missing key.")
     from starlette.concurrency import run_in_threadpool
     return JSONResponse(await run_in_threadpool(covered))
+
+
+async def directory(request: Request):
+    if not allowed(request):
+        return error(401, "unauthorised", "Wrong or missing key.")
+    from starlette.concurrency import run_in_threadpool
+    await run_in_threadpool(covered)
+    return JSONResponse(_covered[1])
 
 
 async def chart_css(request: Request):
@@ -317,5 +374,6 @@ app = Starlette(lifespan=lifespan, routes=[
     Route("/ask", ask, methods=["POST"]),
     Route("/health", health, methods=["GET"]),
     Route("/coverage", coverage, methods=["GET"]),
+    Route("/directory", directory, methods=["GET"]),
     Route("/chart.css", chart_css, methods=["GET"]),
 ])
