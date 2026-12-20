@@ -118,7 +118,7 @@ def tidy(a: Answer) -> Answer:
                     t = t.drop(columns=[c])
                     a.notes.append(f"{c}: no figures in the data for these years.")
         a.table = t
-    a.text = re.sub(r" {2,}", " ", nozero(a.text or ""))
+    a.text = re.sub(r"(?<!\.)\.\.(?!\.)", ".", re.sub(r" {2,}", " ", nozero(a.text or "")))      # "Gentoo Media Inc.." has one stop
     a.notes = list(dict.fromkeys(re.sub(r" {2,}", " ", nozero(n)) for n in a.notes))
     return a
 
@@ -287,13 +287,25 @@ def peer_where(p: dict) -> str:
     return " AND ".join(w)
 
 
+def with_the(name: str) -> str:
+    """'the United States', 'the Cayman Islands', 'France': a country's name as it stands inside a sentence."""
+    return ("the " if name.startswith(("United", "Netherlands", "Czech Republic", "Isle of", "Philippines", "Bahamas"))
+            or name.endswith("Islands") else "") + name
+
+
+def counted(n: int, group: str) -> str:
+    """'173 banks in Europe', '1 company in Malta': a number with peer_text's words."""
+    return f"{n:,} " + (re.sub(r"\b(companies|banks)\b", lambda m: {"companies": "company", "banks": "bank"}[m[1]], group, count=1)
+                      if n == 1 else group)
+
+
 def peer_text(p: dict, con) -> str:
     """'healthcare companies in Greece', 'banks in Europe', 'companies': every filter named."""
     what = (p["sector"].lower() + " " if p.get("sector") else "") + ("banks" if p.get("banks") else "companies")
     places = []
     if p.get("country"):
         name = (con.execute(f"SELECT name FROM countries WHERE country = {q(p['country'])}").fetchone() or [p["country"]])[0]
-        places.append(("the " if name.startswith(("United", "Netherlands", "Czech Republic", "Isle of")) else "") + name)
+        places.append(with_the(name))
     if p.get("region"):
         places.append(p["region"])
     if p.get("group"):
@@ -421,9 +433,9 @@ def _statements(con, vals, p, cid, name, cur):
               FROM figures f JOIN metrics m USING (metric)
               WHERE f.company_id = {q(cid)} AND f.fiscal_year BETWEEN {frm} AND {to} ORDER BY m.rowid, f.fiscal_year"""
     df = con.execute(sql).df()
-    title = f"{name}: figures ({cur}), {frm}-{to}"
+    title = f"{name}: figures ({cur}), {_span((frm, to))}"
     if df.empty:
-        return no_data("company_snapshot", p, title, f"No figures for {name} in {frm}-{to}.", sql)
+        return no_data("company_snapshot", p, title, f"No figures for {name} in {_span((frm, to))}.", sql)
     years = sorted(df.fiscal_year.unique())
     title = f"{name}: figures ({cur}), {_span(years)}"
     order = list(dict.fromkeys(df.label))
@@ -807,12 +819,13 @@ def group_trend(con, vals, p, mode):
     what = lab.lower() if stat == "total" and lab.lower().startswith("total ") else f"{stat} {lab.lower()}"
     What = what[0].upper() + what[1:]
     amount = unit in ("currency", "currency_per_share")
-    title = f"{group[0].upper() + group[1:]}: {what}{f' ({cur})' if amount else ''}, {frm}-{to}"
+    title = f"{group[0].upper() + group[1:]}: {what}{f' ({cur})' if amount else ''}, {_span((frm, to))}"
     if df.empty or df.n.iloc[0] < 3:
-        return no_data("group_trend", p, title, f"Fewer than 3 {group} report {lab.lower()} in every year {frm}-{to}; "
-                       "a shorter span may have more.", sql)
+        return no_data("group_trend", p, title, f"Fewer than 3 {group} report {lab.lower()} in " + (f"fiscal {to}." if frm == to else
+                       f"every year {frm}-{to}; a shorter span may have more."), sql)
     members = int(df.n.iloc[0])
-    notes = [f"The same {members} {group} in every year (those reporting {lab.lower()} for each year {frm}-{to}), so "
+    notes = [f"The {members} {group} that report {lab.lower()} for fiscal {to}." if frm == to else
+             f"The same {members} {group} in every year (those reporting {lab.lower()} for each year {frm}-{to}), so "
              "companies joining the data are not counted as growth.", measure_note(vals, m)] + conv
     if unit == "currency" and stat == "total":
         notes.append(f"A total in {cur} moves with exchange rates as well as with the figures.")
@@ -823,7 +836,9 @@ def group_trend(con, vals, p, mode):
                           "Companies": df.n})
     a, b = df.v.iloc[0], df.v.iloc[-1]
     text = f"{What} of {members} {group}: {measure_text(b, vals, m, cur)} in fiscal {to}"
-    if unit == "currency" and a and a > 0:
+    if frm == to:
+        pass                                             # one year: nothing to set it against
+    elif unit == "currency" and a and a > 0:
         text += f", {b / a - 1:+.1%} since {frm}"
     elif unit == "percent":
         text += f", against {measure_text(a, vals, m)} in {frm}"
@@ -1460,11 +1475,11 @@ def macro_coverage(con, p, mode):
         return no_data("coverage", p, f"Economic data: {place}", f"No economic indicators for {place} in the data.")
     many = df.areas.max() > 1
     table = pd.DataFrame({"Indicator": df.name, "Unit": df.unit,
-                          "Years": [f"{a}-{b}" for a, b in zip(df.first_year, df.last_year)],
+                          "Years": [_span((a, b)) for a, b in zip(df.first_year, df.last_year)],
                           **({"Economies": df.areas} if many else {}), "Source": df.source})
     sources = sorted({s for x in df.source for s in x.split(", ")})
     text = (f"{len(df)} economic indicators for {place} in the data ({' and '.join(sources)}), "
-            f"{int(df.first_year.min())}-{int(df.last_year.max())}: " + ", ".join(df.name) + ".")
+            f"{_span((df.first_year.min(), df.last_year.max()))}: " + ", ".join(df.name) + ".")
     notes = ["Past years only, as the World Bank and the IMF publish them; no forecasts.",
              "Ask for one by name, e.g. \"Greece's GDP growth since 2015\" or \"inflation in Greece and Italy\"."]
     return Answer("coverage", p | {"by": "indicator"}, f"Economic data: {place}", table=table,
@@ -1485,15 +1500,15 @@ def coverage(con, vals, p, mode):
         sql = f"""SELECT c.company_id, c.name, k.name AS country, c.sector, c.ticker, c.first_year, c.last_year, c.source
                   FROM companies c JOIN countries k ON k.country = c.country WHERE {where} ORDER BY c.name LIMIT {MAX_LIST}"""
         df = con.execute(sql).df()
-        title = f"{group[0].upper() + group[1:]} in the data: {total}"
+        title = f"{group[0].upper() + group[1:]} in the data: {total:,}"
         table = pd.DataFrame({"Company": df.name, "Country": df.country, "Sector": df.sector.fillna("-"),
                               "Ticker": df.ticker.fillna("-"),
-                              "Years": [f"{a}-{b}" if pd.notna(a) else "-" for a, b in zip(df.first_year, df.last_year)],
+                              "Years": [_span((a, b)) if pd.notna(a) else "-" for a, b in zip(df.first_year, df.last_year)],
                               "Filings": df.source.map({"sec": "SEC", "esef": "European (ESEF)", "dart": "Korea (OpenDART)", "edinet": "Japan (EDINET)"})})
         notes = [f"The first {MAX_LIST} of {total} shown."] if total > MAX_LIST else []
         counts = df.sector.fillna("No sector").value_counts()
         chart = charts.bars(list(counts.items()), f"{group[0].upper() + group[1:]} by sector", "Companies", mode=mode) if len(df) > 8 else None
-        text = f"{total} {group} in the data: " + ", ".join(df.name.head(8)) + (" and others" if total > 8 else "") + "."
+        text = f"{counted(total, group)} in the data: " + ", ".join(df.name.head(8)) + (" and others" if total > 8 else "") + "."
         text += macro_line(con, p)
         return Answer("coverage", p | {"by": by}, title, table=table, rows=[("count", total)],
                       chart=chart, notes=notes, sql=[sql], text=text)
@@ -1503,14 +1518,15 @@ def coverage(con, vals, p, mode):
               FROM companies c JOIN countries k ON k.country = c.country WHERE {where} GROUP BY 1 ORDER BY n DESC, k
               {f'LIMIT {int(top)}' if top else ''}"""
     df = con.execute(sql).df()
-    title = (f"{group[0].upper() + group[1:]} in the data: the top {len(df)} {by}s of {total}" if top else
-             f"{group[0].upper() + group[1:]} in the data by {by}: {total}")
+    title = (f"{group[0].upper() + group[1:]} in the data: {total:,}, the {f'{len(df)} ' if len(df) > 1 else ''}"
+             f"{({'country': 'countries', 'sector': 'sectors'} if len(df) > 1 else {}).get(by, by)} with the most" if top else
+             f"{group[0].upper() + group[1:]} in the data by {by}: {total:,}")
     table = pd.DataFrame({by.capitalize(): df.k, "Companies": df.n,
-                          "Years": [f"{a}-{b}" for a, b in zip(df.first_year, df.last_year)]})
+                          "Years": [_span((a, b)) for a, b in zip(df.first_year, df.last_year)]})
     chart = charts.bars(list(zip(df.k, df.n)), title, "Companies", mode=mode)
     notes = ["Coverage: listed companies filing annual reports with the SEC (US and foreign filers) or in the "
              "European ESEF format; Germany, Switzerland and others file elsewhere and are covered only through the SEC."]
-    text = f"{total} {group} in the data; most from " + ", ".join(f"{r.k} ({r.n})" for r in df.head(top or 3).itertuples()) + "."
+    text = f"{counted(total, group)} in the data; most from " + ", ".join(f"{r.k} ({r.n})" for r in df.head(top or 3).itertuples()) + "."
     text += macro_line(con, p)
     return Answer("coverage", p | {"by": by}, title, table=table, rows=list(zip(df.k, df.n)), chart=chart, notes=notes,
                   sql=[sql], text=text)
@@ -1631,7 +1647,7 @@ def company_vs_macro(con, vals, p, mode):
         pairs = list(zip([cid] * len(cdf), cdf.filing_id))
         cur = cdf.currency.mode().iloc[0] if not cdf.empty else None
     if not comp:
-        return no_data("company_vs_macro", p, f"{nm[cid]}: {lab}", f"{nm[cid]} reports no {lab.lower()} for {frm}-{to}.")
+        return no_data("company_vs_macro", p, f"{nm[cid]}: {lab}", f"{nm[cid]} reports no {lab.lower()} for {_span((frm, to))}.")
     frm, to = max(frm, min(comp)), min(to, max(comp))          # the company's own years: the economy is the context
     comp = {y: v for y, v in comp.items() if frm <= y <= to}
     mdf = _macro_rows(con, ind, [area], frm, to)

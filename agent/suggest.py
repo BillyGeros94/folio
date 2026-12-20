@@ -10,6 +10,16 @@ from agent.templates import label
 MAX = 3
 
 
+def listed(xs: list[str]) -> str:
+    """'A', 'A and B', 'A, B and C'."""
+    return " and ".join([", ".join(xs[:-1]), xs[-1]] if len(xs) > 1 else xs)
+
+
+def total_of(lab: str) -> str:
+    """'total revenue', and 'total assets' once, not 'total total assets'."""
+    return lab if lab.startswith("total ") else f"total {lab}"
+
+
 def follow_ups(reply, names: dict, vals, lang: str = "en") -> list[str]:
     """2-3 next questions; lang 'el': in Greek (phase 5b step 8), for the templates a Greek reader meets most."""
     if lang == "el":                    # a Greek answer never gets English suggestions (2026-11-29): none rather than English
@@ -33,12 +43,12 @@ def follow_ups(reply, names: dict, vals, lang: str = "en") -> list[str]:
     elif t == "company_snapshot" and name:
         out += [f"{name}'s revenue over the last 10 years", f"{name}'s P/E and dividend yield", f"{name}'s share price since 2020"]
     elif t == "compare_companies" and many:
-        joined = " and ".join(many)
+        joined = listed(many)
         since = (year or 2025) - 5
         out += [f"Net margins of {joined}", f"Which grew {lab} fastest since {since}: {joined}?" if lab else "",
                 f"P/E of {joined}"]
     elif t == "ratio_trend" and many:
-        out += [f"Revenue of {' and '.join(many)}"] + ([f"How does {many[0]}'s {label(vals, p['ratio']).lower()} compare "
+        out += [f"Revenue of {listed(many)}"] + ([f"How does {many[0]}'s {label(vals, p['ratio']).lower()} compare "
                                                        f"with its sector?"] if len(many) == 1 else [])
     elif t == "ranking":
         group = _group(p, vals)
@@ -46,19 +56,19 @@ def follow_ups(reply, names: dict, vals, lang: str = "en") -> list[str]:
         if len(top) >= 2:
             out.append(f"P/E and dividend yield of {', '.join(top[:-1])} and {top[-1]}")
         if m and vals.unit(m) == "currency" and not p.get("show_share") and m != "market_value":
-            out.append(f"What share of the total {lab} of {group} does each hold?")
+            out.append(f"What share of the {total_of(lab)} of {group} does each hold?")
         if year:
             out.append(f"The same ranking for {year - 1}")
         if m != "market_value":
-            out.append(f"Total {lab} of {group} over the last 5 years" if vals.unit(m) == "currency"
+            out.append(f"T{total_of(lab)[1:]} of {group} over the last 5 years" if vals.unit(m) == "currency"
                        else f"Median {lab} of {group} over the last 5 years")
     elif t == "peer_benchmark" and name:
         out += [f"{name}'s {lab} over time", f"Top 10 {_group(p, vals)} by {lab}"]
     elif t == "valuation" and many:
-        out += [f"{many[0]}'s share price since 2020", f"Net income of {' and '.join(many)}" if len(many) > 1 else
+        out += [f"{many[0]}'s share price since 2020", f"Net income of {listed(many)}" if len(many) > 1 else
                 f"How does {many[0]}'s P/E compare with its sector?"]
     elif t == "price_history" and many:
-        out += [f"P/E of {' and '.join(many)}", f"Revenue of {' and '.join(many)}"]
+        out += [f"P/E of {listed(many)}", f"Revenue of {listed(many)}"]
     elif t == "group_trend":
         out.append(f"Top 10 {_group(p, vals)} by {lab}")
     elif t == "screen":
@@ -74,7 +84,7 @@ def follow_ups(reply, names: dict, vals, lang: str = "en") -> list[str]:
             out.append(f"And in {ys[0] - 1}?")
     elif t == "macro_trend":
         areas = [vals.areas.get(x, x) for x in p.get("areas") or []]
-        where = " and ".join(areas)
+        where = listed(areas)
         for other in _OTHER_INDICATORS.get(p.get("indicator"), [])[:2]:
             out.append(f"{other} in {where}")
         if len(p.get("areas") or []) == 1 and p["areas"][0] in vals.countries:

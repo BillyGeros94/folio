@@ -734,7 +734,7 @@ class Agent:
                 problems = note_problems(text, sources, obs, question, rows=len(ans.rows or []))
         self.last_write = {"text": text, "accepted": not problems, "observations": obs, "retried": retried,
                            "problems": problems}
-        return text.strip() if not problems else fallback
+        return house_style(text.strip()) if not problems else fallback
 
     def _chat_writer(self, lang: str, system: str, user: str, max_tokens: int) -> str | None:
         """The writer for the language. Greek is written only by the larger model: when it is out of quota the reader
@@ -1017,6 +1017,16 @@ SELF_TALK = re.compile(r"\b(the|this|my)\s+(statement|note|answer|response|reply
 
 
 DASHES = str.maketrans({"\u2010": "-", "\u2011": "-", "\u2012": "-", "\u2013": "-", "\u2014": "-", "\u2212": "-"})
+
+
+def house_style(text: str) -> str:
+    """A checked note, written one way: "75.2%" without a space, a plain minus sign, and no sign where the word already
+    says the direction ("a decrease of -15.1%" reads as a rise). The figures themselves are not touched."""
+    text = re.sub(r"(?<=\d)[ \u00a0\u202f\u2009]+%", "%", text)
+    text = re.sub(r"(?<![\w.,%)\-])[\u2010-\u2013\u2212](?=\d)", "-", text)
+    down, up = r"(decreas\w*|declin\w*|drop\w*|fall|reduction)", r"(increas\w*|rise|growth|gain\w*)"
+    text = re.sub(rf"\b{down}( rate)? (of|by) -(?=[\dA-Z])", r"\1\2 \3 ", text, flags=re.I)
+    return re.sub(rf"\b{up}( rate)? (of|by) \+(?=[\dA-Z])", r"\1\2 \3 ", text, flags=re.I)
 
 
 def note_problems(text: str, sources: list[str], obs: list[str], question: str, rows: int = 0) -> list[str]:
