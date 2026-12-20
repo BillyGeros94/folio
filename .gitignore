@@ -21,7 +21,6 @@ data/
 .env
 .env.*
 !.env.example
-.streamlit/secrets.toml
 *.pem
 *.key
 

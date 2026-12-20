@@ -28,3 +28,8 @@ def test_counts_spans_and_places():
     assert counted(2, "banks in Europe") == "2 banks in Europe"
     assert _span((2024, 2024)) == "2024" and _span((2021, 2025)) == "2021-2025"
     assert with_the("Cayman Islands") == "the Cayman Islands" and with_the("France") == "France"
+
+
+def test_places_read_back_as_names():
+    from agent.suggest import _place
+    assert _place("GR") == "Greece" and _place("US") == "the United States" and _place("NL") == "the Netherlands"

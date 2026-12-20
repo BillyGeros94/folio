@@ -11,8 +11,8 @@ USER user
 ENV HOME=/home/user PATH=/home/user/.local/bin:$PATH PYTHONUNBUFFERED=1 FOLIO_WARM=1
 WORKDIR /home/user/app
 
-COPY --chown=user requirements-api.txt .
-RUN pip install --no-cache-dir --user -r requirements-api.txt
+COPY --chown=user requirements.txt .
+RUN pip install --no-cache-dir --user -r requirements.txt
 COPY --chown=user . .
 
 EXPOSE 7860

@@ -1,11 +1,11 @@
-"""Folio's web API: the agent exactly as the Streamlit app runs it, behind HTTP, for the Cloudflare site.
+"""Folio's web API: the agent behind HTTP, for the site (site/, on Cloudflare Pages).
 
 The agent, the templates, the checks and the data are untouched: this file only turns a Reply into JSON, holding the
-same blocks app.py shows (show_reply, show_answer). The site's Cloudflare Function calls it with a shared secret;
+blocks the site shows. The site's Cloudflare Function calls it with a shared secret;
 visitors never reach it directly.
 
     POST /ask        {"question": str, "conversation": str | null, "currency": "EUR" | "USD" | ...}
-    GET  /health     {"ok": true, "companies": int, "filed": "YYYY-MM-DD"}   (no secret: the keep-alive ping)
+    GET  /health     {"ok": true, "companies": int, "filed": "YYYY-MM-DD"}   (no secret: the keep-awake ping)
     GET  /coverage   the numbers the home and How pages show
     GET  /directory  the companies and countries covered and the newest annual reports (see _directory)
     GET  /chart.css  the charts' dark colours (agent.charts.chart_css), for the site's stylesheet
@@ -30,7 +30,7 @@ A reply (POST /ask):
         "sources": [{"company", "report", "period_end", "filed", "url", "year_end", "years"}],   # see _reports
         "notes": [str]
       }],
-      "lanes": [int, int, int, int],  # reports read per lane: SEC, ESEF, EDINET, OpenDART (the ribbon's sparks)
+      "lanes": [int, int, int, int],  # reports read per lane: SEC, ESEF, EDINET, OpenDART (the site's reading lanes)
       "other_sources": [str],         # series or prices read besides reports ("World Bank", "prices")
       "follow_ups": [str]             # suggested next questions
     }
@@ -38,7 +38,7 @@ A reply (POST /ask):
 Errors: {"error": {"code": str, "message": str}} with 400 (bad request), 401 (no or wrong secret), 503 (loading).
 
 Environment: API_SECRET (required when set: the X-Folio-Key header must match), HF_TOKEN and HF_DATASET (the serving
-database from the private dataset, as the app does; without them data/serving.duckdb), GROQ_API_KEY.
+database from the private dataset; without them data/serving.duckdb), GROQ_API_KEY.
 Served on Render from deploy/Dockerfile. Run locally: uvicorn api:app --port 7860
 """
 
@@ -61,12 +61,12 @@ from starlette.requests import Request
 from starlette.responses import JSONResponse, Response
 from starlette.routing import Route
 
-MAX_QUESTION = 500                  # characters; the app's box has no limit, but no real question is longer
+MAX_QUESTION = 500                  # characters; no real question is longer
 KEEP_SECONDS = 6 * 3600             # a conversation's last reply is kept this long
 KEEP_MAX = 2000                     # and at most this many conversations (oldest dropped first)
-CURRENCIES = ("EUR", "USD", "GBP", "CHF", "SEK", "DKK", "NOK", "PLN", "JPY")   # as the app offers (app.CURRENCIES)
+CURRENCIES = ("EUR", "USD", "GBP", "CHF", "SEK", "DKK", "NOK", "PLN", "JPY")   # the site's currency menu
 
-RELOAD_SECONDS = 6 * 3600          # the data is loaded again this often (app.load_agent's ttl)
+RELOAD_SECONDS = 6 * 3600          # the data is loaded again this often (a weekday update's data within 6 hours)
 
 _agent = None
 _loaded = 0.0
@@ -78,7 +78,7 @@ _turns_lock = threading.Lock()
 
 
 def serving_file() -> Path:
-    """The serving database: from the private Hugging Face dataset when the keys are set (as app.serving_file), else
+    """The serving database: from the private Hugging Face dataset when the keys are set (read-only token), else
     the local file."""
     from agent.data import SERVING
     token, repo = os.environ.get("HF_TOKEN"), os.environ.get("HF_DATASET")
@@ -89,8 +89,8 @@ def serving_file() -> Path:
 
 
 def agent():
-    """One agent for every visitor, as the app has (it answers one question at a time, agent.Agent.follow). Loaded
-    again after RELOAD_SECONDS, as the app's cache does: a weekday update's data within 6 hours (the dataset file is
+    """One agent for every visitor, shared (it answers one question at a time, agent.Agent.follow). Loaded
+    again after RELOAD_SECONDS: a weekday update's data within 6 hours (the dataset file is
     downloaded again only when it changed). A failed reload keeps the agent it has."""
     global _agent, _loaded
     with _agent_lock:
@@ -141,7 +141,7 @@ def recall(conversation: str | None):
     return got[1]
 
 
-# ---- a Reply as JSON: the blocks app.show_reply and app.show_answer draw ----
+# ---- a Reply as JSON: the blocks the site draws ----
 
 def _clean(v):
     """JSON-safe: NaN and infinities become null, dates ISO, numpy numbers plain."""
@@ -153,7 +153,7 @@ def _clean(v):
         return {str(k): _clean(x) for k, x in v.items()}
     if hasattr(v, "isoformat"):
         if hasattr(v, "hour") and (v.hour, v.minute, v.second, getattr(v, "microsecond", 0)) == (0, 0, 0, 0):
-            return v.date().isoformat()          # a filing date read as midnight: the date alone, as the app shows it
+            return v.date().isoformat()          # a filing date read as midnight: the date alone
         return v.isoformat()
     if hasattr(v, "item"):                      # numpy scalars
         return _clean(v.item())
@@ -168,10 +168,9 @@ def frame(df) -> dict | None:
 
 
 def chart(a, ag) -> tuple[dict | None, str]:
-    """The answer's chart as the app draws it: the agent builds every chart in the light theme (templates.run's
-    default), so its own chart is the one the app gets by running the template again (app.chart_json). It is not run
-    again here: a screen's answer params do not pass validation a second time (2026-12-19: a "net margin above 30%"
-    condition gains a 'threshold' key, and the app's Chart tab fails on it). Then the app's layout touches
+    """The answer's chart, as the agent built it (always in the light theme; chart_css() gives the dark colours). The
+    template is not run again for it: a screen's answer params do not pass validation a second time (2026-12-19: a
+    "net margin above 30%" condition gains a 'threshold' key). Then the site's layout touches
     (transparent ground, the room each chart made, automargin), on a copy."""
     import plotly.graph_objects as go
     if a.chart is None:
@@ -208,7 +207,7 @@ def answer_json(a, reply, ag) -> dict:
 
 
 def reply_json(reply, ag, conversation: str) -> dict:
-    import ribbon
+    from agent import lanes
     from agent.suggest import follow_ups
     answer = reply.kind == "answer"
     out = {
@@ -217,8 +216,8 @@ def reply_json(reply, ag, conversation: str) -> dict:
         "options": list(reply.options) if reply.kind == "ask_back" else [],
         "yes_no": reply.kind == "ask_back" and len(reply.options) == 1,
         "answers": [answer_json(a, reply, ag) for a in reply.answers] if answer else [],
-        "lanes": ribbon.lane_counts(reply.answers) if answer else [0, 0, 0, 0],
-        "other_sources": ribbon.other_sources(reply.answers) if answer else [],
+        "lanes": lanes.lane_counts(reply.answers) if answer else [0, 0, 0, 0],
+        "other_sources": lanes.other_sources(reply.answers) if answer else [],
         "follow_ups": [],
     }
     if answer:
@@ -276,7 +275,7 @@ async def ask(request: Request):
 
 
 def _coverage(ag) -> dict:
-    """As app.coverage."""
+    """What the data covers."""
     con = ag.con
     n, k, y, y0 = con.execute("""SELECT count(*), count(DISTINCT country), max(last_year), min(first_year) FROM companies
                                  WHERE company_id = canonical_id""").fetchone()
@@ -348,10 +347,9 @@ async def directory(request: Request):
 
 
 async def chart_css(request: Request):
-    """The charts' dark colours (agent.charts.chart_css), aimed at the site's chart box (class folio-chart) in place of
-    Streamlit's; light-dark() picks by the page's color-scheme."""
+    """The charts' dark colours (agent.charts.chart_css); light-dark() picks by the page's color-scheme."""
     from agent.charts import chart_css as css
-    return Response(css().replace('[data-testid="stPlotlyChart"]', ".folio-chart"), media_type="text/css",
+    return Response(css(), media_type="text/css",
                     headers={"Cache-Control": "public, max-age=3600"})
 
 

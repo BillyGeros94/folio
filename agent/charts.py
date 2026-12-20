@@ -27,9 +27,9 @@ MONO = '"IBM Plex Mono", ui-monospace, "SFMono-Regular", Consolas, monospace'   
 
 
 def chart_css() -> str:
-    """CSS that gives the charts their dark colours in the dark theme. The app draws every chart with the light
+    """CSS that gives the charts their dark colours in the dark theme. Every chart is drawn with the light
     colours; Plotly writes each colour into an inline fill or stroke style of the SVG, and light-dark() picks by the
-    theme the page shows (the device's, or Dark chosen in Streamlit's menu), so the swap needs no rerun."""
+    theme the page shows (the device's, or the one chosen on the site), so the swap needs no redraw."""
     light, dark = THEMES["light"], THEMES["dark"]
     pairs = {light[k]: dark[k] for k in light if k != "series"} | dict(zip(light["series"], dark["series"]))
     rules = []
@@ -38,7 +38,7 @@ def chart_css() -> str:
             continue
         rgb = f"rgb({int(lo[1:3], 16)}, {int(lo[3:5], 16)}, {int(lo[5:7], 16)})"
         for prop in ("fill", "stroke"):
-            rules.append(f'[data-testid="stPlotlyChart"] [style*="{prop}: {rgb}"] {{ {prop}: light-dark({lo}, {hi}) !important; }}')
+            rules.append(f'.folio-chart [style*="{prop}: {rgb}"] {{ {prop}: light-dark({lo}, {hi}) !important; }}')
     return "\n".join(rules)
 
 

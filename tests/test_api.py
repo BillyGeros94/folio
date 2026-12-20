@@ -164,7 +164,7 @@ def test_the_secret_is_checked(con, client, monkeypatch):
     assert client.get("/directory").status_code == 401
     ok = client.post("/ask", json={"question": "Alpha revenue 2023"}, headers={"x-folio-key": "s3cret"})
     assert ok.status_code == 200 and ok.json()["kind"] == "answer"
-    assert client.get("/health").status_code == 200                  # the keep-alive ping needs no key
+    assert client.get("/health").status_code == 200                  # the keep-awake ping needs no key
 
 
 def test_health_coverage_and_chart_css(con, client):
@@ -174,7 +174,7 @@ def test_health_coverage_and_chart_css(con, client):
     assert h["ok"] and h["companies"] == c["companies"] > 0 and c["by_source"]
     css = client.get("/chart.css")
     assert css.status_code == 200 and css.headers["content-type"].startswith("text/css") and "fill" in css.text
-    assert ".folio-chart" in css.text and "stPlotlyChart" not in css.text          # aimed at the site, not Streamlit
+    assert ".folio-chart" in css.text          # the site's chart box
 
 
 def test_a_source_names_the_fiscal_year_end_and_the_years_it_supplied(con, client):
@@ -290,7 +290,7 @@ def test_real_questions_match_what_the_app_shows(real, client, q):
         if lay.show_chart and a.chart is not None:                   # the chart the app draws: the template run light
             assert got["chart"]["data"] == json.loads(a.chart.to_json())["data"]
             assert got["chart"]["layout"]["paper_bgcolor"] == "rgba(0,0,0,0)"
-            if q["template"] != "screen":                            # app.chart_json's path gives the same chart
+            if q["template"] != "screen":                            # running the template again gives the same chart
                 light = run(real, ag.vals, a.template, a.params, mode="light").chart
                 assert got["chart"]["data"] == json.loads(light.to_json())["data"]
         else:
@@ -308,12 +308,3 @@ def test_a_screen_with_a_percent_condition_keeps_its_chart(real, client):
                               "decline_reason": None}] * 2), write=False))
     j = strict(client.post("/ask", json={"question": q["question"]}).json())
     assert j["kind"] == "answer" and j["answers"][0]["template"] == "screen" and j["answers"][0]["chart"]
-
-
-def test_the_api_offers_the_apps_currencies():
-    import ast
-    from pathlib import Path
-    tree = ast.parse(Path(api.__file__).with_name("app.py").read_text(encoding="utf-8"))   # app.py needs Streamlit to import
-    offered = next(ast.literal_eval(n.value) for n in tree.body if isinstance(n, ast.Assign)
-                   and getattr(n.targets[0], "id", "") == "CURRENCIES")
-    assert list(api.CURRENCIES) == list(offered)

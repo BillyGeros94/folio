@@ -31,18 +31,6 @@ def test_notes_the_templates_write():
                                          "stands for (all classes).", "el")
 
 
-def test_greek_capitals_without_accents():
-    """app.caps, read from app.py's own source (importing app.py would start the Streamlit page)."""
-    import re
-    from pathlib import Path
-    src = Path("app.py").read_text(encoding="utf-8")
-    ns = {"re": re}
-    exec(src[src.index("def caps("):src.index("MARK = ")], ns)
-    assert ns["caps"]("Αναφορές έως τη χρήση 2026") == "ΑΝΑΦΟΡΕΣ ΕΩΣ ΤΗ ΧΡΗΣΗ 2026"
-    assert ns["caps"]("Ταΐζω") == "ΤΑΪΖΩ"                                     # the diaeresis stays
-    assert ns["caps"]("Examples") == "Examples"                                # English: left to CSS
-
-
 def test_ranking_countries_or_sectors_goes_to_sql():
     """2026-11-29: 'Ποιες 5 ευρωπαϊκές χώρες είχαν την υψηλότερη μέση μερισματική απόδοση' got a list of companies."""
     from agent.agent import GROUP_UNIT, PERIOD_ONLY

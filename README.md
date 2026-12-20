@@ -1,56 +1,103 @@
 # Folio
 
-Ask **Folio** about listed companies and economies in plain English, and get an answer the way an analyst would give it: a few sentences, a table, an interactive chart and the reports every figure came from.
+Ask about a listed company or an economy in plain English. Folio answers with a short summary, a chart, a table and a link to every report the figures came from.
 
-*"Top 10 European banks by return on equity in 2024"* · *"How did Eurobank's net income change since 2021?"* · *"Compare Microsoft and ASML revenue in dollars"* · *"Which Greek banks are the largest?"*
+**[Ask Folio → folio-research.pages.dev](https://folio-research.pages.dev)**
 
-**Live app:** [folio-billygeros.streamlit.app](https://folio-billygeros.streamlit.app)
+![Folio comparing the 2024 revenue of BP, TotalEnergies and Shell](assets/folio.png)
 
-**Every number comes from a database built from official filings.** The language model chooses how to answer and writes the prose; it never states a figure from memory and never does arithmetic. When the data cannot answer, Folio says so or asks back, and it never gives investment advice.
+Questions it handles:
 
-## What it covers
+- *Top 10 European banks by return on equity in 2024*
+- *How did Eurobank's net income change since 2021?*, then *and its net margin?*
+- *Compare Microsoft and ASML revenue in dollars*
+- *Which Greek banks are the largest?*
 
-About 4,300 listed companies from 67 countries, refreshed every weeknight:
+## The rule: the model never does the maths
 
-- **US and foreign SEC filers** (S&P 500, 20-F and 40-F filers), from FY2009: SEC XBRL
-- **European listed companies**, from FY2020: ESEF filings ([filings.xbrl.org](https://filings.xbrl.org))
-- **Japan** (Nikkei 225, TOPIX 100) and **Korea** (KOSPI 200): EDINET and OpenDART
-- **Prices, valuations, currencies and economies:** Yahoo Finance, the ECB, the World Bank and the IMF
+Language models are good at understanding a question and poor at being a source of numbers. Folio splits the work accordingly:
 
-German, Swiss and mainland Chinese companies are covered only where they file with the SEC.
+| The language model | The code |
+|---|---|
+| chooses which analysis answers the question | matches names, countries and years to the data |
+| writes database queries for unusual questions | checks each query and runs it read-only |
+| writes the summary | computes every amount, ratio and growth rate |
+| | checks every number and direction in the summary |
 
-## How it works
+If the summary doesn't match the data, it is written again. If it still doesn't, Folio shows its own plain sentences with the same figures. When a name fits several companies it asks which one, and when the data can't answer, it says so.
 
+## Does it work?
+
+| | Right answers |
+|---|---:|
+| Full evaluation: look-ups, rankings, custom queries, follow-ups, questions to decline | **112 of 113** |
+| 40-question sample, standard analyses and custom queries together | **40 of 40** |
+| Same sample, standard analyses only | 36 of 40 |
+| Same sample, custom queries only | 25 of 40 |
+
+Each answer is compared with a reference computed separately from the same data. **The last three rows explain the design:** letting a model write every query is the flexible option and the least reliable one. The 17 standard analyses carry most questions and queries fill the gaps.
+
+The questions were written alongside Folio and used to improve it, so results on new questions may be lower.
+
+## Where the figures come from
+
+More than 410,000 figures from over 83,000 annual filings, for 4,304 companies in 67 countries (December 2026):
+
+| Register | Companies | From |
+|---|---|---|
+| SEC, United States | 1,397 American companies and companies from around the world that file there | fiscal 2009 |
+| ESEF, Europe | 2,477 companies in the EU and UK electronic format | fiscal 2020 |
+| EDINET, Japan | 230 companies in the Nikkei 225 and TOPIX 100 | fiscal 2016 |
+| OpenDART, Korea | 200 companies in the KOSPI 200 | fiscal 2015 |
+
+Share prices come from Yahoo Finance, exchange rates from the ECB, and 19 economic indicators from the World Bank and the IMF.
+
+New filings and prices are read every weeknight by GitHub Actions. Before new data replaces the old, balance sheets must add up, and signs, scales and currencies are checked. If a check fails, the previous data stays.
+
+## How it fits together
+
+```mermaid
+flowchart LR
+    F[Official filings,<br/>prices, rates] --> P[Pipeline<br/>extract, map, check]
+    P --> D[(DuckDB)]
+    U[Question] --> W[Site<br/>Cloudflare Pages]
+    W --> A[API and agent<br/>Render]
+    D --> A
+    A <--> L[Language models<br/>Groq]
+    A --> W
 ```
- official filings, prices, rates, macro  →  pipeline/ (extract, map, check)  →  DuckDB
- question  →  names resolved in code  →  router (LLM)  →  template │ checked SQL │ ask back │ decline
-           →  facts computed in code  →  short note (LLM), every number checked
-```
 
-- **Templates first:** 17 fixed queries and charts cover most questions; the model only picks one and fills its parameters.
-- **Model-written SQL** for the rest, run read-only in a sandbox and checked before it is shown.
-- **Checked prose:** the numbers and directions in the note are checked against the data; if they fail, Folio uses its own sentences.
-- **Models:** `openai/gpt-oss-120b` and `openai/gpt-oss-20b` on Groq.
+- **Site** (`site/`): plain HTML, CSS and JavaScript. Its functions check that a visitor is human, limit how often they can ask and save each answer for 180 days, so it can be shared.
+- **API** (`api.py`): a small Starlette service that keeps the conversation and returns each answer as data for the site to draw.
+- **Agent** (`agent/`): name matching, the 17 analyses, the query checks, the summary and its checks. It is written directly against the models' API, without an agent framework, so every step can be read and tested.
+- **Pipeline** (`pipeline/`): reads each register's own format into one set of measures.
 
-## Results
+`gpt-oss-120b` chooses the analysis and writes queries, and `gpt-oss-20b` writes the summary.
 
-- **Evaluation:** 112 of 113 questions right with the real model (easy to hard, custom queries, follow-ups, refusals).
-- **Templates and SQL together beat either alone:** on a 40-question sample, templates only 36/40, SQL only 25/40, both 40/40.
-- **812 tests**, plus checks of the data against the printed reports.
+## Limits
 
-## Run it locally
+- Company figures are annual, as filed, and share prices are month-end. There are no forecasts.
+- Companies from Germany, Switzerland, Ireland and mainland China are covered mainly where they file with the SEC.
+- It reports that a figure rose or fell. It doesn't explain why with events from outside the filings.
+- A custom query compares amounts in euros, so over several years it can include exchange-rate effects.
+- The models run on a free quota of about 100 questions a day, shared by all visitors.
+- Filings contain errors and automatic checks can miss one. For a decision that matters, open the linked report.
 
-Python 3.13.
+Nothing here is investment advice.
 
-```
+## Run it
+
+Python 3.13. The code is published to be read and tested. The database and the reviewed mapping files behind it are kept in a private dataset, so the repository alone can't rebuild them.
+
+```bash
 python -m venv .venv
-.venv\Scripts\activate            # Windows; source .venv/bin/activate elsewhere
-pip install -r requirements.txt
-streamlit run app.py
+.venv\Scripts\activate                    # Windows; elsewhere: source .venv/bin/activate
+pip install -r requirements-pipeline.txt  # the agent, the API, the pipeline and the tests
+python -m pytest tests                    # tests that need the private files fail or are skipped
 ```
 
-Keys go in a `.env` file: `GROQ_API_KEY` for the models; `SEC_USER_AGENT`, `DART_API_KEY` and `EDINET_API_KEY` to build the data (`python -m pipeline.update`).
+With the serving database in `data/serving.duckdb` and a `GROQ_API_KEY`, `uvicorn api:app --port 7860` starts the API. `deploy/Dockerfile` is the image that runs on Render.
 
 ## Licence
 
-MIT for the code. The data is not in this repository. Prices come from Yahoo Finance and are used for this non-commercial demo. Nothing here is investment advice.
+The code is under the [MIT License](LICENSE). The filings belong to the companies and registers that publish them. Prices from Yahoo Finance are used here for a non-commercial project.

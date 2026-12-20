@@ -61,7 +61,7 @@ jobs:
             fi
           } >> "$GITHUB_STEP_SUMMARY"
       # GitHub switches off scheduled workflows after 60 days without repository activity: re-enabled on every run
-      # (as the demos' keep-alive does)
+      # 
       - name: Keep this schedule enabled
         if: always()
         env:
