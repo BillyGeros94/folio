@@ -1,10 +1,10 @@
 // Folio's home page: the stage (ask box, starting points, the example it plays), the conversation, saved answers
 // (/a/<id>), the worked example, the "how it answers" flow and the analyses. The header, the theme and the reveals are
 // shared with the other pages.
-import { $, $$, fresh, reveal, still, store } from "./shell.js";
+import { $, $$, fresh, freshCounts, reveal, still, store } from "./shell.js";
 import { render, inCurrency, pathOf, swapOut, NO_OTHER, NO_REPLY } from "./answer.js";
 import { demo } from "./demo.js";
-import { directory } from "./directory.js";
+import { directory, savedAnswer, sound } from "./directory.js";
 import { shapeOf } from "./morph.js";
 import { day, esc, lanesHtml, reportName, settle } from "./parts.js";
 import { showcase } from "./showcase.js";
@@ -35,7 +35,8 @@ const player = demo({ stage, box, phase, currency: () => cur.value });
 function fit() {
   box.style.height = "auto"; box.style.height = Math.min(160, box.scrollHeight) + "px";
   const n = box.value.trim().length;
-  send.disabled = n === 0 || busy;
+  send.disabled = busy ? !stopper : n === 0;
+  send.classList.toggle("stop", Boolean(busy && stopper)); send.setAttribute("aria-label", busy && stopper ? "Stop" : "Ask");
   count.textContent = box.value.length > 400 ? `${box.value.length}/500` : "";
   const typing = n > 0 && stage.dataset.state === "idle";
   stage.toggleAttribute("data-typing", typing); player.say(typing ? "listening" : "");
@@ -49,6 +50,7 @@ box.addEventListener("keydown", (e) => {
 // `conversation`, so a follow-up ("and its net margin?") is understood.
 const thread = $("#thread");
 let conversation = null, busy = false;
+let stopper = null, asked = 0;            // ends the question being answered (the send button, while it waits)
 let chosen = false;        // the last reply asked which one was meant: the next question completes it
 let latest = null;         // the newest answer {q, currency, follows, out}: the one a currency change converts
 const WAIT_LINES = ["reading filings", "matching companies and years", "verifying figures"];
@@ -85,35 +87,49 @@ async function botToken() {
 // ---- is the service awake? Asked on load, so a sleeping one starts while the visitor reads or types ----
 let awake = false;
 async function wake() {
-  for (let k = 0; k < 18 && !awake; k++) {                    // up to about 90 seconds
+  for (let k = 0; !awake; k++) {                             // every 5 seconds for about 90, then every 30 and only while looked at
+    if (k >= 18) { if (stage.dataset.state === "idle") phase.textContent = "not responding, still trying"; await sleep(30000); if (document.hidden) continue; }
     try {
       const s = await (await fetch("/api/status", { cache: "no-store" })).json();
       awake = Boolean(s.ready);
-      if (awake) fresh(s);
+      if (awake) { fresh(s); freshCounts(); }
     } catch { /* offline: try again */ }
     if (!awake) {
-      if (stage.dataset.state === "idle") { stage.dataset.waking = "1"; phase.textContent = "starting up"; }
-      await sleep(5000);
+      if (stage.dataset.state === "idle") { stage.dataset.waking = "1"; if (k < 18) phase.textContent = "starting up"; }
+      if (k < 18) await sleep(5000);
     }
   }
   if (awake && stage.dataset.waking) { delete stage.dataset.waking; if (stage.dataset.state === "idle") phase.textContent = "ready"; }
 }
 wake();
 
-async function post(body) {
-  for (let k = 0; k < 8; k++) {                             // "waking" is retried for about a minute
+async function post(body, stop = null) {
+  for (let k = 0; k < 8 && !stop?.aborted; k++) {           // "waking" is retried for about a minute
+    const limit = new AbortController(), end = () => limit.abort();
+    let timer = 0;
     try {
-      const r = await fetch("/api/ask", { method: "POST", headers: { "Content-Type": "application/json" },
-                                          body: JSON.stringify({ ...body, token: await botToken() }) });
+      const token = await botToken();
+      if (stop?.aborted) break;
+      stop?.addEventListener("abort", end);
+      timer = setTimeout(end, 110000);                     // the server itself gives up at 100 seconds
+      const r = await fetch("/api/ask", { method: "POST", headers: { "Content-Type": "application/json" }, signal: limit.signal,
+                                          body: JSON.stringify({ ...body, token }) });
       const j = await r.json().catch(() => ({}));
-      if (r.ok) { awake = true; return j; }
+      if (r.ok) {
+        awake = true;
+        return sound(j) ? j : { error: { code: "broken", message: "The answer did not arrive complete. Try again." } };
+      }
+      if (j.error?.code === "bot-check" && !token) return { error: { code: "bot-check", message: "The security check could not load. A content blocker may be stopping challenges.cloudflare.com: allow it and reload the page." } };
       if (j.error?.code === "waking") { phase.textContent = "starting up, about half a minute"; await sleep(8000); continue; }
       return { error: j.error || { code: String(r.status), message: "Folio could not answer just now. Try again in a minute." } };
     } catch {
+      if (stop?.aborted) break;
+      if (limit.signal.aborted) return { error: { code: "slow", message: "Folio took too long to answer. Try again." } };
       if (k >= 1) return { error: { code: "offline", message: "Folio could not be reached. Check the connection and try again." } };
       await sleep(2000);
-    }
+    } finally { clearTimeout(timer); stop?.removeEventListener("abort", end); }
   }
+  if (stop?.aborted) return { stopped: true };
   return { error: { code: "waking", message: "Folio is taking longer than usual to start. Try again in a minute." } };
 }
 function addTurn(q) {
@@ -136,6 +152,12 @@ async function opened(out, reply, t0) {
   await sleep(260);
 }
 
+// Draws a reply; false when something in it could not be drawn, so the page says so instead of waiting for ever.
+function shown(out, reply, options) {
+  try { render(out, reply, options); return true; }
+  catch (e) { console.error("answer not drawn", e); return false; }
+}
+
 // ---- a saved answer (/a/<id>): shown as it was given; a question asked from there starts a new conversation ----
 const savedId = /^\/a\/([a-km-np-z2-9]{10})\/?$/.exec(location.pathname)?.[1];
 function leaveSaved() {
@@ -148,25 +170,25 @@ async function openSaved(id) {
   stage.dataset.state = "reading"; phase.textContent = "opening the answer";
   const turn = addTurn(""), hall = turn.querySelector(".reply"), t0 = reading(hall);
   turn.querySelector(".you").hidden = true;
-  let rec;
-  try { rec = await (await fetch(`/api/answer?id=${id}`)).json(); }
-  catch { rec = { error: { code: "offline", message: "The answer could not be opened. Check the connection and try again." } }; }
+  const rec = await savedAnswer(id);
   if (!rec.error) await opened(hall, rec, t0);
   busy = false;
+  if (!rec.error) {
+    turn.querySelector(".you").textContent = rec.asked; turn.querySelector(".you").hidden = false;
+    if (!shown(hall, rec, { onAsk: (next) => ask(next), onPath: showPath })) rec.error = { code: "broken", message: "This answer could not be shown.", again: true };
+  }
   if (rec.error) {
     turn.remove();
     const out = document.createElement("div");
     out.className = "notice";
     out.innerHTML = `<span></span><button class="retry" type="button"></button>`;
     out.querySelector("span").textContent = rec.error.message;
-    const b = out.querySelector(".retry"), offline = rec.error.code === "offline";
-    b.textContent = offline ? "Try again" : "Ask a question";
-    b.addEventListener("click", () => { if (offline) location.reload(); else $("#again").click(); });
+    const b = out.querySelector(".retry"), again = rec.error.again;
+    b.textContent = again ? "Try again" : "Ask a question";
+    b.addEventListener("click", () => { if (again) location.reload(); else $("#again").click(); });
     thread.append(out);
-    phase.textContent = offline ? "not opened" : "no longer saved";
+    phase.textContent = again ? "not opened" : "no longer saved";
   } else {
-    turn.querySelector(".you").textContent = rec.asked; turn.querySelector(".you").hidden = false;
-    render(hall, rec, { onAsk: (next) => ask(next), onPath: showPath });
     ownPath(rec, rec.asked);
     phase.textContent = "saved answer";
   }
@@ -189,16 +211,28 @@ async function convert() {
   busy = false;
   if (reply.error || reply.kind !== "answer") {
     if (reply.error?.code === "lost-conversation") conversation = null;
-    phase.textContent = `still in ${a.currency}`;                // the answer stays; the next one uses the new currency
+    phase.textContent = `still in ${a.currency}`;                // the answer stays, and says so; the next one uses the new currency
+    keptIn(a, want, reply.error?.message);
   } else {
     if (reply.conversation) conversation = reply.conversation;
     a.currency = want;
     await swapOut(a.out);
-    render(a.out, reply, { onAsk: (next) => ask(next), onPath: showPath, swap: true });
+    shown(a.out, reply, { onAsk: (next) => ask(next), onPath: showPath, swap: true });
     phase.textContent = `shown in ${want}`;
     if (cur.value !== want) convertSoon();                      // changed again meanwhile
   }
   fit();
+}
+
+function keptIn(a, want, why) {
+  a.out.querySelector(".kept")?.remove();
+  const p = document.createElement("p");
+  p.className = "notice kept";
+  p.innerHTML = `<span></span><button class="retry" type="button"></button>`;
+  p.querySelector("span").textContent = `This answer is still in ${a.currency}. ${why || `It could not be converted to ${want}.`}`;
+  p.querySelector("button").textContent = `Convert to ${want}`;
+  p.querySelector("button").addEventListener("click", () => { if (cur.value === a.currency) p.remove(); else convert(); });
+  a.out.querySelector(".proof")?.after(p);
 }
 
 async function ask(q) {
@@ -208,7 +242,10 @@ async function ask(q) {
   player.stop(); names.close(); closeTrace();
   const before = conversation ? shapeOf(thread.lastElementChild?.querySelector(".reply")) : null;     // the chart a follow-up grows out of
   const currency = cur.value, follows = Boolean(conversation);
+  const last = latest;                                              // given back if the question is stopped
   latest = null;
+  stopper = new AbortController(); asked = performance.now();
+  const halt = new Promise((ok) => stopper.signal.addEventListener("abort", () => ok({ stopped: true })));
   leaveSaved();
   const turn = addTurn(q);
   stage.dataset.state = "reading";
@@ -223,22 +260,40 @@ async function ask(q) {
   unseen = false; toTurn(turn);                                      // the one scroll: the answer opens where its question already is
   let reply;
   if (q === NO_OTHER) { await new Promise((ok) => setTimeout(ok, 300)); reply = { kind: "decline", text: NO_REPLY, answers: [] }; }
-  else reply = await post({ question: q, conversation, currency });
+  else reply = await Promise.race([post({ question: q, conversation, currency }, stopper.signal), halt]);
   clearInterval(waiting);
+  stopper = null;
+  if (reply.stopped) {                                              // the question goes back to the box, the page to where it was
+    turn.remove(); busy = false; latest = last;
+    thread.lastElementChild?.classList.add("live");
+    stage.dataset.state = thread.childElementCount ? "answered" : "idle";
+    phase.textContent = thread.childElementCount ? "stopped" : "ready";
+    if (!box.value.trim()) box.value = q;
+    fit(); box.focus();
+    return;
+  }
   if (!reply.error) await opened(out, reply, t0);
   busy = false;
   unseen = !inView(turn);                                             // scrolled away meanwhile: the page stays, the arrow says it is here
+  if (!reply.error && !shown(out, reply, { onAsk: (next) => ask(next), onPath: showPath, before })) reply.error = { code: "broken", message: "The answer could not be shown. Try again." };
   if (reply.error) {
-    if (reply.error.code === "lost-conversation") conversation = null;    // the next question starts afresh
+    // the service has forgotten the conversation: "and its net margin?" alone means nothing, so it goes back to the box to be completed
+    const lost = reply.error.code === "lost-conversation";
+    if (lost) conversation = null;
     out.innerHTML = `<div class="notice"><span></span><button class="retry" type="button">Try again</button></div>`;
     out.querySelector("span").textContent = reply.error.message;
-    out.querySelector(".retry").addEventListener("click", () => { turn.remove(); ask(q); });
+    if (lost) out.querySelector(".retry").textContent = "Complete the question";
+    out.querySelector(".retry").addEventListener("click", () => {
+      turn.remove();
+      if (!lost) { ask(q); return; }
+      if (!thread.childElementCount) stage.dataset.state = "idle";
+      box.value = q; fit(); box.focus();
+    });
     stage.dataset.state = "answered"; phase.textContent = "not answered";
     fit();
     return;
   }
   if (reply.conversation) conversation = reply.conversation;
-  render(out, reply, { onAsk: (next) => ask(next), onPath: showPath, before });
   ownPath(reply, (chosen && reply.question) || q);
   if (reply.kind === "answer") latest = { q: (chosen && reply.question) || q, currency, follows, out };
   chosen = reply.kind === "ask_back";
@@ -291,6 +346,11 @@ $$('.nav a[href="/#answer"]').forEach((a) => a.addEventListener("click", (e) => 
   (thread.lastElementChild || stage).scrollIntoView({ behavior: still() ? "auto" : "smooth", block: "start" });
 }));
 $("#ask").addEventListener("submit", (e) => { e.preventDefault(); ask(box.value); });
+send.addEventListener("click", (e) => {                              // while a question waits the same button stops it (not on a double press)
+  if (!stopper) return;
+  e.preventDefault();
+  if (performance.now() - asked > 700) stopper.abort();
+});
 $("#again").addEventListener("click", () => {
   if (busy) return;
   leaveSaved(); conversation = null; latest = null; chosen = false; thread.innerHTML = ""; ownPath(null);
@@ -361,7 +421,7 @@ const EDGES = [["question", "names"], ["names", "router"], ["router", "askback"]
 const flow = $("#flow"), wires = $("#wires");
 let mine = null;                 // the visitor's own question takes the flow over from the examples
 const lit = () => mine || ROUTES[route];
-let route = 0, pulseAt = 0, flowRaf = 0, flowSeen = false;
+let route = 0, pulseAt = 0, flowRaf = 0, flowSeen = false, flowHere = false;      // flowHere: on the screen now
 const node = (n) => $(`[data-n="${n}"]`, flow);
 function anchor(n, side) {
   const f = flow.getBoundingClientRect(), r = node(n).getBoundingClientRect();
@@ -397,16 +457,18 @@ function drawFlow() {
 }
 function pulse(now) {
   const p = $("#pulse");
-  if (p) {
+  flowRaf = 0;
+  if (p && flowHere) {
     const len = p.getTotalLength(), t = Math.min(1, (now - pulseAt) / 1800), seg = 46;
     p.style.strokeDasharray = `${seg} ${len + seg}`;
     p.style.strokeDashoffset = `${seg - t * (len + seg)}`;
     p.style.opacity = t < 1 ? 1 : 0;
+    if (t < 1) flowRaf = requestAnimationFrame(pulse);            // it rests between two routes, and off the screen
   }
-  flowRaf = requestAnimationFrame(pulse);
 }
+new IntersectionObserver(([e]) => { flowHere = e.isIntersecting; if (flowHere && flowSeen) drawFlow(); }).observe(flow);
 new ResizeObserver(() => flowSeen && drawFlow()).observe(flow);
-setInterval(() => { if (flowSeen && !still() && !document.hidden) { if (!mine) route = (route + 1) % ROUTES.length; drawFlow(); } }, 4200);
+setInterval(() => { if (flowSeen && flowHere && !still() && !document.hidden) { if (!mine) route = (route + 1) % ROUTES.length; drawFlow(); } }, 4200);
 function ownPath(reply, q = "") {
   mine = reply ? { ...pathOf(reply), q: `“${q}”` } : null;
   if (flowSeen) drawFlow();

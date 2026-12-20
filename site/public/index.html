@@ -102,7 +102,7 @@
       <label class="sr" for="ask-box">Ask Folio about a company, a country or a sector</label>
       <textarea id="ask-box" rows="1" maxlength="500" placeholder="Ask Folio about a company, a country or a sector" enterkeyhint="send" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="names-list"></textarea>
       <span class="count" id="count" aria-hidden="true"></span>
-      <button class="send" id="send" type="submit" aria-label="Ask" disabled><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9M8 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <button class="send" id="send" type="submit" aria-label="Ask" disabled><svg viewBox="0 0 16 16" aria-hidden="true"><path class="go" d="M3 8h9M8 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><rect class="halt" x="4" y="4" width="8" height="8" rx="1.5" fill="currentColor"/></svg></button>
     </form>
     <div id="ts" class="ts"></div>
     <div class="stage-foot"><span>For information only · not investment advice</span><span>Latest filing <b data-cov="filed">18 Dec 2026</b></span><button class="again" id="again" type="button">New question</button><span>Answers in <b id="cur-note">EUR</b></span></div>
@@ -164,18 +164,18 @@
     <div class="sea" data-view="world" role="group" aria-label="Countries covered, the world"></div>
     <div class="sea" data-view="europe" role="group" aria-label="Countries covered, Europe"></div>
     <div class="place" aria-live="polite"></div>
-    <p class="sea-note">One bubble per country, as large as the number of companies. <span class="gold">Gold ring: among the latest reports read.</span></p>
+    <p class="sea-note">Each country covered, drawn in its own bubbles: the more companies, the larger they are. <span class="gold">Gold bubble: among the latest reports read.</span></p>
   </div>
   <div class="kit">
     <div class="card signal rise"><span class="k">Listed companies</span><div class="giant"><span data-count="4304" data-cov="companies">4,304</span></div><div class="two"><span>Companies</span><span>Europe, the US, Japan, Korea<br>and companies from elsewhere<br>listed in New York</span></div></div>
     <div class="card rise" style="--d:.12s"><div class="cap"><span class="k">Financial years</span><span class="tag">as filed</span></div><div class="years"><span data-count="2009" data-plain>2009</span><b>–</b><span data-count="2026" data-plain>2026</span></div><span class="k">results, balance sheets and cash flows</span></div>
   </div>
   <div class="swatches">
-    <div class="card rise s-ground"><span>SEC</span><span>1,397 companies</span></div>
-    <div class="card rise s-surf" style="--d:.05s"><span>ESEF</span><span>2,477 companies</span></div>
-    <div class="card rise s-chip" style="--d:.1s"><span>EDINET</span><span>230 companies</span></div>
-    <div class="card rise s-ink" style="--d:.15s"><span>OpenDART</span><span>200 companies</span></div>
-    <div class="card rise s-blue" style="--d:.2s"><span>Countries</span><span>67</span></div>
+    <div class="card rise s-ground"><span>SEC</span><span data-reg="SEC">1,397 companies</span></div>
+    <div class="card rise s-surf" style="--d:.05s"><span>ESEF</span><span data-reg="ESEF">2,477 companies</span></div>
+    <div class="card rise s-chip" style="--d:.1s"><span>EDINET</span><span data-reg="EDINET">230 companies</span></div>
+    <div class="card rise s-ink" style="--d:.15s"><span>OpenDART</span><span data-reg="OpenDART">200 companies</span></div>
+    <div class="card rise s-blue" style="--d:.2s"><span>Countries</span><span data-cov="countries">67</span></div>
     <div class="card rise s-gold" style="--d:.25s"><span>Latest filing</span><span data-cov="filed">18 Dec 2026</span></div>
     <div class="card rise s-paper" style="--d:.3s"><span>Indicators</span><span>19 economic series</span></div>
   </div>

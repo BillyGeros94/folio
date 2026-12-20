@@ -9,10 +9,11 @@ export async function onRequestGet({ request, env, params }) {
     return new Response(missing.body, { status: 404, headers: missing.headers });
   }
   const page = await env.ASSETS.fetch(new URL("/", url));
-  const record = await load(env, id);
+  let record, read = true;
+  try { record = await load(env, id); } catch (e) { read = false; console.error("a: not read", String(e)); }
   const headers = new Headers(page.headers);
   headers.set("X-Robots-Tag", "noindex");                 // a reader's question is for those given the link
-  if (!record) return new Response(page.body, { status: 404, headers });   // expired: the page says so
+  if (!record) return new Response(page.body, { status: read ? 404 : 503, headers });   // expired, or not readable just now: the page says which
 
   const { title, description } = preview(record), image = `${url.origin}/assets/share/answer.png`;
   const set = (value) => ({ element(el) { el.setAttribute("content", value); } });

@@ -1,5 +1,6 @@
 // What every Folio page shares: the theme button, the header's hairline, reveals and count-ups, and the coverage
 // figures kept current from the service.
+import { directory, registers } from "./directory.js";
 import { showPins } from "./pins.js";
 export const $ = (s, el = document) => el.querySelector(s);
 export const $$ = (s, el = document) => [...el.querySelectorAll(s)];
@@ -46,6 +47,15 @@ export function fresh(status) {
     if (!el.dataset.counting) el.textContent = status.companies.toLocaleString("en-US");
   });
   return true;
+}
+
+// the countries, and the companies each register gives, from the same list the map is drawn from
+export async function freshCounts() {
+  let rows;
+  try { rows = await directory("countries"); } catch { return; }        // the page keeps its own figures
+  const by = registers(rows);
+  $$('[data-cov="countries"]').forEach((el) => { el.textContent = rows.length; });
+  $$("[data-reg]").forEach((el) => { if (by[el.dataset.reg] > 0) el.textContent = `${by[el.dataset.reg].toLocaleString("en-US")} companies`; });
 }
 
 // ---- reveal on scroll and count-ups ----

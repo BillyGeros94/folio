@@ -7,9 +7,12 @@ export const clean = (ids) => [...new Set(ids.filter(valid))].slice(0, MOST);
 export function pins() {
   try { const v = JSON.parse(localStorage.getItem(KEY) || "[]"); return Array.isArray(v) ? clean(v.map(String)) : []; } catch { return []; }
 }
+// false when the browser does not let the site keep anything
 export function keep(ids) {
-  try { localStorage.setItem(KEY, JSON.stringify(clean(ids))); } catch { /* private mode: kept for this page only */ }
+  let kept = true;
+  try { localStorage.setItem(KEY, JSON.stringify(clean(ids))); } catch { kept = false; }       // storage blocked or full
   showPins();
+  return kept;
 }
 export const boardUrl = (ids) => `${location.origin}/board/?a=${clean(ids).join(",")}`;
 // the header's link appears with the first pin
@@ -30,8 +33,7 @@ export function bindPin(el) {
   b.addEventListener("click", () => {
     const now = pins(), on = now.includes(b.dataset.pin);
     if (!on && now.length >= MOST) { show(`The board holds ${MOST}`); link.hidden = false; return; }
-    keep(on ? now.filter((x) => x !== b.dataset.pin) : [...now, b.dataset.pin]);
-    show();
+    show(keep(on ? now.filter((x) => x !== b.dataset.pin) : [...now, b.dataset.pin]) ? "" : "This browser blocks pins");
   });
   show();
 }

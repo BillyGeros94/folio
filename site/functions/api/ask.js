@@ -2,6 +2,7 @@
 // {error: {code, message}}:
 //
 //   400 bad-question   empty, too long, or not readable        403 bot-check   Turnstile did not pass
+//                                                              503 check-down  Turnstile did not answer
 //   429 slow-down      too many questions from one visitor      503 waking      the API is starting (try again shortly)
 //   504 slow           no reply in time                         502 unavailable the API could not be reached
 //
@@ -32,7 +33,9 @@ export async function onRequestPost({ request, env }) {
     return fail(502, "unavailable", "Folio is not available just now. Try again later.");
   }
   const ip = request.headers.get("cf-connecting-ip") || "local";
-  if (!(await verifyTurnstile(env, body.token, ip))) {
+  const human = await verifyTurnstile(env, body.token, ip);
+  if (human === null) return fail(503, "check-down", "The security check is not responding. Try again in a minute.");
+  if (!human) {
     return fail(403, "bot-check", "The check that you are not a bot did not pass. Reload the page and try again.");
   }
   if (!allowed(ip)) {

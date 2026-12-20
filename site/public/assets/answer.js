@@ -119,7 +119,7 @@ let plotly = null;
 function loadPlotly() {
   plotly ??= new Promise((ok, fail) => {
     const s = document.createElement("script");
-    s.src = "/assets/vendor/plotly-basic.min.js"; s.onload = () => ok(window.Plotly); s.onerror = fail;
+    s.src = "/assets/vendor/plotly-basic.min.js"; s.onload = () => ok(window.Plotly); s.onerror = () => { s.remove(); plotly = null; fail(new Error("chart file")); };      // asked for again next time
     document.head.append(s);
   });
   return plotly;
@@ -282,10 +282,10 @@ function saidHtml(reply, path) {
   const n = (reply.lanes || []).reduce((s, x) => s + x, 0), answers = reply.answers, from = [];
   if (n) from.push(`${n} annual report${n === 1 ? "" : "s"} (${LANES.filter((_, k) => reply.lanes[k]).join(", ")})`);
   (reply.other_sources || []).forEach((o) => from.push(o === "prices" ? "month-end share prices (Yahoo Finance)" : esc(o)));
-  const cur = /\b(EUR|USD|GBP|CHF|SEK|DKK|NOK|PLN|JPY)\b/.exec(answers.map((a) => `${a.title} ${a.chart_title} ${(a.tiles || []).map((t) => t.value).join(" ")} ${a.table?.columns?.join(" ")}`).join(" "))?.[1];
+  const cur = /\b(EUR|USD|GBP|CHF|SEK|DKK|NOK|PLN|JPY|KRW)\b/.exec(answers.map((a) => `${a.title} ${a.chart_title} ${(a.tiles || []).map((t) => t.value).join(" ")} ${a.table?.columns?.join(" ")}`).join(" "))?.[1];
   const line = [from.join(", ") + (cur ? `${from.length ? ", f" : "F"}igures in ${cur}` : ""), reply.saved ? `saved ${day(reply.saved)}` : `${Number(reply.seconds || 0).toFixed(1)} s`].filter(Boolean).join("&nbsp;· ");
   const src = n ? newest(answers.flatMap((a) => a.sources || []).filter((x) => x.period_end)) : null;
-  const button = reply.share ? `<button type="button" class="share" data-share="${esc(reply.share)}"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 10V2.5M5 5l3-3 3 3M3.5 8.5v4a1 1 0 0 0 1 1h7a1 1 0 0 0 1-1v-4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Share</span></button>${pinHtml(reply.share)}` : "",
+  const button = reply.share ? `<button type="button" class="share" data-share="${esc(reply.share)}"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 10V2.5M5 5l3-3 3 3M3.5 8.5v4a1 1 0 0 0 1 1h7a1 1 0 0 0 1-1v-4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Share</span></button>${pinHtml(reply.share)}` : `<span class="pl plain">Not saved: no link to share</span>`,
     way = path ? `<button type="button" class="share way">See its path</button>` : "";
   return `<div class="said">${AVATAR}<div class="bubble">Analysis ${answers.map((a) => `<b>${analysis(a)}</b>`).join(" and ")}<span class="wide"> · ${esc(answers.map((a) => a.title).join(" · "))}</span><br>${line}</div></div>
     <div class="proof"><span class="pl ok">Figures verified</span>${src ? `<span class="pl gold"><span class="wide">${esc(reportName(src))} ·&nbsp;</span>filed ${day(src.filed)}</span>` : ""}${button}${way}</div>`;
@@ -349,7 +349,10 @@ export function render(el, reply, { onAsk, onPath, last = true, swap = false, be
     const box = el.querySelector(`.answer[data-i="${i}"] .folio-chart`);
     if (!box) return;
     const pane = box.closest(".tabpane");
-    const draw = () => { if (!box.dataset.drawn) { box.dataset.drawn = "1"; drawChart(box, a.chart, !swap, i === 0 ? before : null, pointOpener(el, a, i)).catch(() => { box.innerHTML = '<div class="chart-wait">The chart could not be drawn. The table has the same figures.</div>'; }); } };
+    const draw = () => { if (!box.dataset.drawn) { box.dataset.drawn = "1"; drawChart(box, a.chart, !swap, i === 0 ? before : null, pointOpener(el, a, i)).catch(() => {
+      box.innerHTML = `<div class="chart-wait"><p>The chart could not be drawn.${a.table?.rows?.length ? " The table has the same figures." : ""}</p><button type="button" class="share">Try again</button></div>`;
+      box.querySelector("button").addEventListener("click", () => { delete box.dataset.drawn; box.innerHTML = '<div class="chart-wait">Drawing the chart…</div>'; draw(); });
+    }); } };
     if (!pane.hidden) draw(); else pane.addEventListener("folio:shown", draw, { once: true });
   });
   // tabs (arrow keys move between them, as tabs do)
@@ -362,8 +365,8 @@ export function render(el, reply, { onAsk, onPath, last = true, swap = false, be
     tabs.forEach((t, k) => {
       t.addEventListener("click", () => pick(t));
       t.addEventListener("keydown", (e) => {
-        const d = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
-        if (d) { e.preventDefault(); const n = tabs[(k + d + tabs.length) % tabs.length]; n.focus(); pick(n); }
+        const to = { ArrowRight: k + 1, ArrowLeft: k - 1, Home: 0, End: tabs.length - 1 }[e.key];
+        if (to !== undefined) { e.preventDefault(); const n = tabs[(to + tabs.length) % tabs.length]; n.focus(); pick(n); }
       });
     });
   });

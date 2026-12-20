@@ -60,6 +60,13 @@ test("the same answer keeps one address and is written once", async () => {
   assert.notEqual((await ask({ question: "ASML revenue" })).share, a.share);
 });
 
+test("an answer given again after a month is kept for 180 days more", async () => {
+  const { share } = await ask({ question: "ASML revenue" }), key = `a:${share}`;
+  store.set(key, JSON.stringify({ ...JSON.parse(store.get(key)), saved: new Date(Date.now() - 40 * 86400e3).toISOString().slice(0, 10) }));
+  await ask({ question: "ASML revenue" });
+  assert.equal(puts.length, 2);
+});
+
 test("only answers are saved, and a failed save offers no link", async () => {
   reply = { kind: "ask_back", text: "Which Alpha?", options: ["A", "B"], answers: [] };
   assert.equal((await ask({ question: "Alpha revenue" })).share, undefined);
@@ -84,6 +91,14 @@ test("links that are malformed, expired or unreadable", async () => {
   const gone = await page("abcdefghjm");
   assert.equal(gone.r.status, 404);
   assert.match(gone.html, /id="ask-box"/);                 // the home page, which says the answer is gone
+});
+
+test("a store that cannot be read is not called an expired answer", async () => {
+  env.ANSWERS.get = async () => { throw new Error("KV"); };
+  const { r, body } = await answer("abcdefghjk");
+  assert.equal(r.status, 503);
+  assert.equal(body.error.code, "unreadable");
+  assert.equal((await page("abcdefghjk")).r.status, 503);
 });
 
 test("the saved answer's page carries its question and figure in the preview tags", async () => {

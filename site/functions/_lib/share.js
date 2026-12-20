@@ -2,7 +2,7 @@
 // the API itself answered is ever saved, so nobody can publish an invented answer under Folio's address.
 //
 // Binding: ANSWERS (KV). Without it the site works and simply offers no Share button.
-export const KEEP_DAYS = 180;
+export const KEEP_DAYS = 180, RENEW_DAYS = 30;
 const ALPHABET = "abcdefghijkmnpqrstuvwxyz23456789";          // no 0/o, 1/l
 export const validId = (id) => /^[a-km-np-z2-9]{10}$/.test(String(id || ""));
 
@@ -30,7 +30,9 @@ export async function save(env, reply, about) {
   if (!env.ANSWERS || reply?.kind !== "answer" || !reply.answers?.length) return null;
   try {
     const record = toRecord(reply, about), id = await answerId(record);
-    if (!(await env.ANSWERS.get(`a:${id}`))) {
+    // given again a month or more later, it is written again, so its 180 days start anew
+    const held = await env.ANSWERS.get(`a:${id}`, "json");
+    if (!held || !(Date.parse(record.saved) - Date.parse(held.saved) < RENEW_DAYS * 86_400_000)) {
       await env.ANSWERS.put(`a:${id}`, JSON.stringify(record), { expirationTtl: KEEP_DAYS * 86400 });
     }
     return id;
@@ -40,9 +42,10 @@ export async function save(env, reply, about) {
   }
 }
 
+// The saved answer, or null when there is none. Throws when the store cannot be read: that is not "no longer saved".
 export async function load(env, id) {
   if (!env.ANSWERS || !validId(id)) return null;
-  const record = await env.ANSWERS.get(`a:${id}`, "json").catch(() => null);
+  const record = await env.ANSWERS.get(`a:${id}`, "json");
   return record?.answers?.length ? record : null;
 }
 

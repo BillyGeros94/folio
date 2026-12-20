@@ -62,6 +62,15 @@ test("a failed bot check never reaches the API", async () => {
   assert.equal((await post({ question: "ASML revenue" })).res.status, 403);      // no token at all
 });
 
+test("a bot check that does not answer is not called a failed one", async () => {
+  const was = globalThis.fetch;
+  globalThis.fetch = async (url, init) => { if (String(url).includes("turnstile")) throw new TypeError("down"); return was(url, init); };
+  const { res, body } = await post({ question: "ASML revenue", token: "t" });
+  globalThis.fetch = was;
+  assert.equal(res.status, 503);
+  assert.equal(body.error.code, "check-down");
+});
+
 test("one visitor is slowed down after the limit; another is not", async () => {
   for (let k = 0; k < LIMIT.questions; k++) assert.equal((await post({ question: `q ${k}`, token: "t" })).res.status, 200);
   const over = await post({ question: "one more", token: "t" });

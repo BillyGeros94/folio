@@ -5,8 +5,9 @@ import { readFileSync } from "node:fs";
 import { reportsFor, tracer } from "../public/assets/trace.js";
 import { reportName, yearEnd } from "../public/assets/parts.js";
 import { fragments, matches, partly } from "../public/assets/suggest.js";
-import { layout, places, questions, ratio } from "../public/assets/worldmap.js";
-import { LAND } from "../public/assets/land.js";
+import { bubbles, middle, questions, ratio, weight } from "../public/assets/worldmap.js";
+import { EUROPE, LAND } from "../public/assets/land.js";
+import { directory, registers, sound } from "../public/assets/directory.js";
 import { clean } from "../public/assets/pins.js";
 import { onRequestGet } from "../functions/api/directory.js";
 
@@ -107,25 +108,45 @@ test("countries covered only through the SEC are said to be", () => {
   assert.equal(partly(countries, "tell us about France"), null);
 });
 
-test("the maps: every country is on one of them, inside its edges, none covering another, and close to its true place", () => {
-  const codes = [...places(countries, "world"), ...places(countries, "europe")].map((c) => c.code).filter((c) => c !== "EUROPE");
-  assert.deepEqual(codes.sort(), countries.map((c) => c.code).sort());
-  assert.equal(places(countries, "all").length, countries.length);
-  const europe = places(countries, "world").find((c) => c.code === "EUROPE");
-  assert.equal(europe.companies, places(countries, "europe").reduce((n, c) => n + c.companies, 0));
-  for (const [view, w] of [["world", 290], ["world", 320], ["world", 840], ["all", 560], ["all", 840], ["europe", 290], ["europe", 320], ["europe", 457], ["europe", 560]]) {
-    const dots = layout(countries, view, w), h = w / ratio(LAND[view] || LAND.world), at = Object.fromEntries(dots.map((d) => [d.c.code, d]));
-    for (const d of dots) {
-      assert.ok(d.x - d.r > -.5 && d.x + d.r < w + .5 && d.y - d.r > -.5 && d.y + d.r < h + .5, `${d.c.code} outside at ${w}`);
-      assert.ok(Math.hypot(d.x - d.x0, d.y - d.y0) < w * .075, `${d.c.code} is ${Math.hypot(d.x - d.x0, d.y - d.y0).toFixed(0)} px from its place on ${view} at ${w}`);
-    }
-    let worst = 0;
-    dots.forEach((a, i) => dots.slice(i + 1).forEach((b) => { worst = Math.max(worst, a.r + b.r - Math.hypot(a.x - b.x, a.y - b.y)); }));
-    assert.ok(worst < 1, `bubbles cover each other by ${worst.toFixed(1)} px on ${view} at ${w}`);
-    if (view !== "europe") assert.ok(at.CN.x < at.KR.x && at.KR.x < at.JP.x && Math.abs(at.JP.y - at.US.y) < h * .06, "east Asia in order, level with the US");
-    if (view !== "world") assert.ok(at.GB.x < at.SE.x && at.SE.y < at.GB.y && at.IT.x < at.GR.x && at.ES.x < at.FR.x, "Europe in order");
+test("the maps: every country covered has its bubbles, in its place, and no two share one", () => {
+  const codes = new Set(countries.map((c) => c.code));
+  for (const view of ["all", "world", "europe"]) {
+    const here = view === "europe" ? new Set([...codes].filter((c) => EUROPE.has(c))) : codes, at = bubbles(view, here), v = LAND[view];
+    assert.deepEqual(Object.keys(at).sort(), [...here].sort(), view);
+    const all = Object.values(at).flat();
+    assert.equal(new Set(all.map((p) => p.join())).size, all.length, "a bubble belongs to one country");
+    const W = v.east - v.west, H = W / ratio(v);
+    for (const [x, y] of all) assert.ok(x > 0 && x < W + v.step && y > 0 && y < H, view);
+    const x = (c) => middle(at[c])[0], y = (c) => middle(at[c])[1];
+    assert.ok(x("GB") < x("SE") && y("SE") < y("GB") && x("IT") < x("GR") && x("ES") < x("FR"), "Europe in order");
+    if (view !== "europe") assert.ok(x("US") < x("GB") && x("CN") < x("KR") && x("KR") < x("JP") && Math.abs(y("JP") - y("US")) < H * .08, "the world in order");
   }
   for (const c of countries) assert.ok(questions(c).length >= 1, c.code);
+});
+
+test("the maps follow the coverage: a country never covered before is drawn, and more companies weigh more", () => {
+  const codes = new Set([...countries.map((c) => c.code), "TR", "SA", "SM"]), at = bubbles("all", codes);
+  assert.ok(at.TR.length > 10 && at.SA.length > 10);
+  assert.equal(at.SM.length, 1);                                  // too small for the grid: one bubble
+  assert.equal(bubbles("all", new Set(["IT"])).SM, undefined);
+  assert.ok(weight(1, 533) === 0 && weight(30, 533) < weight(300, 533) && weight(533, 533) === 1 && weight(1, 1) === 1);
+});
+
+test("the registers' counts add up to the companies covered", () => {
+  const by = registers(countries), all = countries.reduce((n, c) => n + c.companies, 0);
+  assert.equal(by.SEC + by.ESEF + by.EDINET + by.OpenDART, all);
+  assert.deepEqual(by, { SEC: 1397, ESEF: 2477, EDINET: 230, OpenDART: 200 });       // as the How page says at 18 Dec 2026
+});
+
+test("only a whole reply is shown", () => {
+  for (const j of [null, {}, { kind: "answer" }, { kind: "answer", answers: [] }, { kind: "ask_back" }, "x"]) assert.equal(sound(j), false);
+  assert.ok(sound({ kind: "answer", answers: [{}] }) && sound({ kind: "decline", text: "No." }));
+});
+
+test("one broken row does not take the directory with it", async () => {
+  const was = globalThis.fetch;
+  globalThis.fetch = async () => Response.json({ rows: [{ code: "GB" }, { code: "FR", name: "France", companies: 3 }, null] });
+  try { assert.deepEqual(await directory("countries"), [{ code: "FR", name: "France", companies: 3, sec: 0, largest: [] }]); } finally { globalThis.fetch = was; }
 });
 
 test("a board keeps only real addresses, six at most", () => {
