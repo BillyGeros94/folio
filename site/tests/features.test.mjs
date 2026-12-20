@@ -5,7 +5,8 @@ import { readFileSync } from "node:fs";
 import { reportsFor, tracer } from "../public/assets/trace.js";
 import { reportName, yearEnd } from "../public/assets/parts.js";
 import { fragments, matches, partly } from "../public/assets/suggest.js";
-import { layout, questions } from "../public/assets/worldmap.js";
+import { layout, places, questions, ratio } from "../public/assets/worldmap.js";
+import { LAND } from "../public/assets/land.js";
 import { clean } from "../public/assets/pins.js";
 import { onRequestGet } from "../functions/api/directory.js";
 
@@ -106,14 +107,23 @@ test("countries covered only through the SEC are said to be", () => {
   assert.equal(partly(countries, "tell us about France"), null);
 });
 
-test("the map places every country, inside the box and without overlaps", () => {
-  for (const [w, h] of [[860, 520], [1180, 520], [318, 440], [250, 440]]) {
-    const dots = layout(countries, w, h);
-    assert.equal(dots.length, countries.length);
-    for (const d of dots) assert.ok(d.x - d.r > -.5 && d.x + d.r < w + .5 && d.y - d.r > -.5 && d.y + d.r < h + .5, `${d.c.code} outside at ${w}`);
+test("the maps: every country is on one of them, inside its edges, none covering another, and close to its true place", () => {
+  const codes = [...places(countries, "world"), ...places(countries, "europe")].map((c) => c.code).filter((c) => c !== "EUROPE");
+  assert.deepEqual(codes.sort(), countries.map((c) => c.code).sort());
+  assert.equal(places(countries, "all").length, countries.length);
+  const europe = places(countries, "world").find((c) => c.code === "EUROPE");
+  assert.equal(europe.companies, places(countries, "europe").reduce((n, c) => n + c.companies, 0));
+  for (const [view, w] of [["world", 290], ["world", 320], ["world", 840], ["all", 560], ["all", 840], ["europe", 290], ["europe", 320], ["europe", 457], ["europe", 560]]) {
+    const dots = layout(countries, view, w), h = w / ratio(LAND[view] || LAND.world), at = Object.fromEntries(dots.map((d) => [d.c.code, d]));
+    for (const d of dots) {
+      assert.ok(d.x - d.r > -.5 && d.x + d.r < w + .5 && d.y - d.r > -.5 && d.y + d.r < h + .5, `${d.c.code} outside at ${w}`);
+      assert.ok(Math.hypot(d.x - d.x0, d.y - d.y0) < w * .075, `${d.c.code} is ${Math.hypot(d.x - d.x0, d.y - d.y0).toFixed(0)} px from its place on ${view} at ${w}`);
+    }
     let worst = 0;
     dots.forEach((a, i) => dots.slice(i + 1).forEach((b) => { worst = Math.max(worst, a.r + b.r - Math.hypot(a.x - b.x, a.y - b.y)); }));
-    assert.ok(worst < 1, `dots cover each other by ${worst.toFixed(1)} px at ${w}`);
+    assert.ok(worst < 1, `bubbles cover each other by ${worst.toFixed(1)} px on ${view} at ${w}`);
+    if (view !== "europe") assert.ok(at.CN.x < at.KR.x && at.KR.x < at.JP.x && Math.abs(at.JP.y - at.US.y) < h * .06, "east Asia in order, level with the US");
+    if (view !== "world") assert.ok(at.GB.x < at.SE.x && at.SE.y < at.GB.y && at.IT.x < at.GR.x && at.ES.x < at.FR.x, "Europe in order");
   }
   for (const c of countries) assert.ok(questions(c).length >= 1, c.code);
 });

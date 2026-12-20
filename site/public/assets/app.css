@@ -657,22 +657,36 @@ table.data td.tr { text-decoration-thickness: 1px; }
 @media (max-width: 560px) { .latest { flex-direction: column; min-height: 62px; } .latest a span { margin-left: 0; display: block; } }
 
 /* the map */
-.world { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 16px; margin: 48px 0 16px; background: var(--surf); border: 1px solid var(--line); border-radius: 32px; padding: 24px; }
-.sea { position: relative; height: 520px; background-image: radial-gradient(var(--line) 1.1px, transparent 1.2px); background-size: 14px 14px; border-radius: 20px; }
-.sea button { position: absolute; width: calc(var(--r) * 2); height: calc(var(--r) * 2); margin: calc(var(--r) * -1) 0 0 calc(var(--r) * -1); padding: 0; border: 0; border-radius: 50%; background: var(--barg); color: var(--ink); font-family: var(--mono); font-size: 11px; cursor: pointer; transition: background-color .25s, color .25s, transform .3s var(--ease); }
-.sea button::after { content: ""; position: absolute; inset: min(0px, calc(var(--r) - 13px)); border-radius: 50%; }
+.world { display: grid; grid-template: "map place" 1fr "note note" auto / minmax(0, 1fr) 270px; gap: 16px 24px; margin: 48px 0 16px; background: var(--surf); border: 1px solid var(--line); border-radius: 32px; padding: 24px; }
+.views { grid-area: views; display: none; justify-self: start; gap: 4px; padding: 4px; border: 1px solid var(--line); border-radius: 999px; }
+.views button { min-height: 36px; padding: 0 18px; border: 0; border-radius: 999px; background: none; color: var(--muted); font: inherit; font-size: 14px; cursor: pointer; transition: background-color .25s, color .25s; }
+.views button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+.sea { position: relative; width: 100%; aspect-ratio: var(--ratio); align-self: start; }
+.sea[data-view] { grid-area: map; } .sea[data-view="europe"] { display: none; }
+.sea svg { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke: var(--land); stroke-linecap: round; }
+.world { --land: color-mix(in srgb, var(--ink) 20%, var(--surf)); }
+.sea button { position: absolute; width: calc(var(--r) * 2); height: calc(var(--r) * 2); margin: calc(var(--r) * -1) 0 0 calc(var(--r) * -1); padding: 0; border: 0; border-radius: 50%; background: var(--barg); color: var(--ink); font-family: var(--mono); font-size: clamp(8px, calc(var(--r) * .72), 11px); cursor: pointer; transition: background-color .25s, color .25s, transform .3s var(--ease); }
+.sea button span { font-family: var(--sans); font-size: clamp(11px, calc(var(--r) * .26), 16px); line-height: 1.15; } .sea button span b { display: block; font-family: var(--mono); font-weight: 400; }
 .sea button:hover { transform: scale(1.12); background: var(--ink2); color: var(--bg); z-index: 2; }
 .sea button[aria-pressed="true"] { background: var(--blue); color: var(--onblue); z-index: 3; }
-.sea .new { box-shadow: 0 0 0 2px var(--surf), 0 0 0 4px var(--gold); }
+.sea .holds { background: color-mix(in srgb, var(--blue) 26%, var(--barg)); }
+.sea .new { box-shadow: 0 0 0 1.5px var(--surf), 0 0 0 3px var(--gold); }
 .sea.arrive button { animation: arrive .7s var(--ease) calc(var(--i) * 14ms) backwards; }
 @keyframes arrive { from { opacity: 0; transform: scale(0); } }
-.place { display: flex; flex-direction: column; gap: 10px; padding: 8px 4px; }
+.sea.called { animation: called .6s var(--ease); }
+@keyframes called { from { opacity: .3; transform: scale(.94); } }
+.place { grid-area: place; display: flex; flex-direction: column; gap: 10px; padding: 8px 4px; }
 .place .t { font-size: 26px; letter-spacing: -.02em; line-height: 1.15; }
 .place .n { font-size: 14px; color: var(--muted); } .place .n b { font-family: var(--mono); font-weight: 400; font-size: 40px; letter-spacing: -.04em; color: var(--ink); display: block; line-height: 1.1; }
 .place p { margin: 0; font-size: 14px; color: var(--ink2); } .place p.gold { color: var(--gold); }
 .place .chips { margin-top: auto; } .place .chip { font-size: 13px; }
-.sea-note { grid-column: 1 / -1; margin: 0; font-family: var(--mono); font-size: 12px; color: var(--muted); }
-@media (max-width: 900px) { .world { grid-template-columns: minmax(0, 1fr); padding: 14px; border-radius: 26px; } .sea { height: 440px; } .place { min-height: 330px; } }
+.sea-note { grid-area: note; margin: 0; font-family: var(--mono); font-size: 12px; color: var(--muted); }
+@media (max-width: 1099px) {
+  .world { grid-template: "views" auto "map" auto "place" auto "note" auto / minmax(0, 1fr); padding: 14px; border-radius: 26px; }
+  .views { display: flex; } .sea[data-view="europe"] { max-width: 560px; margin-inline: auto; }
+  .world[data-show="europe"] .sea[data-view="europe"] { display: block; } .world[data-show="europe"] .sea[data-view="world"] { display: none; }
+  .place { min-height: 330px; }
+}
 
 /* the stage's other examples: rankings and lines */
 .ranks { flex: 1; display: flex; flex-direction: column; justify-content: space-around; gap: 6px; font-family: var(--mono); font-size: 12px; }

@@ -160,9 +160,11 @@
     <p>Every annual report is checked before it is used: balance sheets must add up, and signs, scales and currencies are tested.</p>
   </div>
   <div class="world" id="world" hidden>
-    <div class="sea" role="group" aria-label="Countries covered"></div>
+    <div class="views" role="group" aria-label="Map shown"><button type="button" data-view="world" aria-pressed="true">World</button><button type="button" data-view="europe" aria-pressed="false">Europe</button></div>
+    <div class="sea" data-view="world" role="group" aria-label="Countries covered, the world"></div>
+    <div class="sea" data-view="europe" role="group" aria-label="Countries covered, Europe"></div>
     <div class="place" aria-live="polite"></div>
-    <p class="sea-note">One dot per country, as large as the number of companies. <span class="gold">Gold ring: among the latest reports read.</span></p>
+    <p class="sea-note">One bubble per country, as large as the number of companies. <span class="gold">Gold ring: among the latest reports read.</span></p>
   </div>
   <div class="kit">
     <div class="card signal rise"><span class="k">Listed companies</span><div class="giant"><span data-count="4304" data-cov="companies">4,304</span></div><div class="two"><span>Companies</span><span>Europe, the US, Japan, Korea<br>and companies from elsewhere<br>listed in New York</span></div></div>
