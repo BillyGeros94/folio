@@ -30,7 +30,8 @@ If the summary doesn't match the data, it is written again. If it still doesn't,
 
 | | Right answers |
 |---|---:|
-| Full evaluation: look-ups, rankings, custom queries, follow-ups, questions to decline | **112 of 113** |
+| Full evaluation through the live site: look-ups, rankings, custom queries, follow-ups, questions to decline | **113 of 113** |
+| The same evaluation before launch | 112 of 113 |
 | 40-question sample, standard analyses and custom queries together | **40 of 40** |
 | Same sample, standard analyses only | 36 of 40 |
 | Same sample, custom queries only | 25 of 40 |
