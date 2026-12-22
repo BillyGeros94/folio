@@ -10,11 +10,13 @@
 // repeated question from its own memory, at once and without the model. So no answer cache here: a reply replayed to
 // a second visitor would carry the first visitor's conversation.
 import { CURRENCIES, MAX_CHARS, allowed, apiBase, call, fail, json, verifyTurnstile, LIMIT } from "../_lib/api.js";
+import { report } from "../_lib/report.js";
 import { save } from "../_lib/share.js";
 
 const WAKING = "Folio is starting up, which takes about half a minute. Trying again…";
 
-export async function onRequestPost({ request, env }) {
+export async function onRequestPost(context) {
+  const { request, env } = context;
   if (!(request.headers.get("content-type") || "").includes("application/json")) {
     return fail(415, "bad-question", "Send the question as JSON.");
   }
@@ -43,6 +45,8 @@ export async function onRequestPost({ request, env }) {
   }
 
   const t0 = Date.now();
+  // after the reply is sent, so the visitor never waits for it
+  const tell = (what) => { const sent = report(env, { ms: Date.now() - t0, question, ...what }); context.waitUntil?.(sent); };
   let res;
   try {
     res = await call(`${base}/ask`, {
@@ -53,17 +57,22 @@ export async function onRequestPost({ request, env }) {
   } catch (e) {
     const timeout = e?.name === "TimeoutError" || e?.name === "AbortError";
     console.error("ask: API", timeout ? "timed out" : "unreachable", String(e));
+    tell({ name: timeout ? "slow" : "unavailable" });
     return timeout ? fail(504, "slow", "Folio took too long to answer. Try again.")
                    : fail(502, "unavailable", "Folio could not be reached. Try again in a minute.");
   }
-  const reply = await res.json().catch(() => null);
+  const whole = await res.json().catch(() => null);
+  const { spent = null, ...rest } = whole && typeof whole === "object" ? whole : {};      // spent: for the analytics only
+  const reply = whole && typeof whole === "object" ? rest : whole;
   if (res.ok && reply && typeof reply === "object") {
+    tell({ reply, spent });
     console.log(JSON.stringify({ ms: Date.now() - t0, kind: reply.kind, follow_up: Boolean(conversation),
                                  template: reply.answers?.[0]?.template || null }));
     const share = await save(env, reply, { asked: question, followUp: conversation });      // its address, /a/<share>
     return json(200, share ? { ...reply, share } : reply);
   }
   // Render answers 502/503/504 while the service starts; api.py answers 503 while its data loads.
+  if ([502, 503, 504].includes(res.status)) tell({ name: "waking" });
   if ([502, 503, 504].includes(res.status)) return fail(503, "waking", WAKING, { "Retry-After": "8" });
   if (res.status === 400 && reply?.error) {
     // an unknown conversation (the API restarted and forgot it): the reader asks again, without the follow-up's context
@@ -72,6 +81,7 @@ export async function onRequestPost({ request, env }) {
                   ? "That conversation has expired. Ask the full question again."
                   : "Folio could not read that question. Try asking it another way.");
   }
+  tell({ name: "unavailable" });
   console.error("ask: API answered", res.status, JSON.stringify(reply)?.slice(0, 300));
   return fail(502, "unavailable", "Folio could not answer just now. Try again in a minute.");
 }

@@ -28,6 +28,8 @@ jobs:
       EDINET_API_KEY: ${{ secrets.EDINET_API_KEY }}
       PYTHONUNBUFFERED: "1"
     steps:
+      - name: Note the time
+        run: echo "JOB_STARTED=$(date +%s)" >> "$GITHUB_ENV"
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v6
         with:
@@ -60,6 +62,14 @@ jobs:
               echo "no summary: the update stopped before it (see the log)"
             fi
           } >> "$GITHUB_STEP_SUMMARY"
+      # tells the private analytics how the update ended, so a failure or a silence is noticed; it can never cause one
+      - name: Report to the analytics
+        if: always()
+        continue-on-error: true
+        env:
+          ANALYTICS_TOKEN: ${{ secrets.ANALYTICS_TOKEN }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python tools/report.py update "${{ job.status }}"
       # GitHub switches off scheduled workflows after 60 days without repository activity: re-enabled on every run
       # 
       - name: Keep this schedule enabled

@@ -300,6 +300,7 @@ export async function shareLink(button, title, url) {
   try {
     await navigator.clipboard.writeText(url);
     label.textContent = "Link copied";
+    globalThis.window?.track?.("share link copied");
     setTimeout(() => { label.textContent = was; }, 2400);
   } catch {
     const a = document.createElement("a");

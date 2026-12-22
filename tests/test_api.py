@@ -308,3 +308,20 @@ def test_a_screen_with_a_percent_condition_keeps_its_chart(real, client):
                               "decline_reason": None}] * 2), write=False))
     j = strict(client.post("/ask", json={"question": q["question"]}).json())
     assert j["kind"] == "answer" and j["answers"][0]["template"] == "screen" and j["answers"][0]["chart"]
+
+
+def test_each_models_time_and_tokens_come_beside_the_reply(con, client):
+    llm = FakeLLM([route("metric_trend", company="A", metric="revenue", from_year=2022, to_year=2023)] * 2)
+    inner = llm.chat
+    llm.chat = lambda *a, **k: (inner(*a, **k)[0], {"prompt_tokens": 900, "completion_tokens": 100})
+    use(Agent(con, api.metered(llm), write=False))
+    first = client.post("/ask", json={"question": "Alpha revenue 2022 to 2023"}).json()
+    assert list(first["spent"]) == ["Plan · gpt-oss-120b"]
+    assert first["spent"]["Plan · gpt-oss-120b"]["tokens"] == 1000 and first["spent"]["Plan · gpt-oss-120b"]["ms"] >= 0
+    assert first["kind"] == "answer"
+
+
+def test_a_busy_model_is_timed_too_and_the_reply_is_the_same(con, client):
+    use(Agent(con, api.metered(FakeLLM([Busy("quota")])), write=False))
+    j = client.post("/ask", json={"question": "Alpha revenue"}).json()
+    assert j["kind"] == "busy" and j["spent"]["Plan · gpt-oss-120b"]["tokens"] == 0

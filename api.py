@@ -35,6 +35,10 @@ A reply (POST /ask):
       "follow_ups": [str]             # suggested next questions
     }
 
+Beside it, for the site's own server only (it takes it out before the visitor's browser):
+
+      "spent": {"Plan · <model>": {"ms": int, "tokens": int, "calls": int}, ...}      # what the question's model calls took
+
 Errors: {"error": {"code": str, "message": str}} with 400 (bad request), 401 (no or wrong secret), 503 (loading).
 
 Environment: API_SECRET (required when set: the X-Folio-Key header must match), HF_TOKEN and HF_DATASET (the serving
@@ -88,6 +92,32 @@ def serving_file() -> Path:
     return Path(hf_hub_download(repo, "serving.duckdb", repo_type="dataset", token=token, local_dir="data/hf"))
 
 
+_spent = threading.local()                 # the model calls of the question this thread is answering
+
+
+def metered(llm):
+    """Adds up each model's time and tokens per question, around the agent's own chat(): the agent is unchanged.
+    The waiting for the minute's limit is part of the time, as the visitor feels it."""
+    from agent.llm import ROUTER
+    chat = llm.chat
+
+    def timed(model, *args, **kwargs):
+        start, tokens = time.time(), 0
+        try:
+            text, usage = chat(model, *args, **kwargs)
+            tokens = int((usage or {}).get("prompt_tokens", 0) or 0) + int((usage or {}).get("completion_tokens", 0) or 0)
+            return text, usage
+        finally:
+            step = f"{'Plan' if model == ROUTER else 'Write'} · {str(model).split('/')[-1]}"
+            m = getattr(_spent, "models", {}).setdefault(step, {"ms": 0, "tokens": 0, "calls": 0})
+            m["calls"] += 1
+            m["ms"] += round((time.time() - start) * 1000)
+            m["tokens"] += tokens
+
+    llm.chat = timed
+    return llm
+
+
 def agent():
     """One agent for every visitor, shared (it answers one question at a time, agent.Agent.follow). Loaded
     again after RELOAD_SECONDS: a weekday update's data within 6 hours (the dataset file is
@@ -100,6 +130,8 @@ def agent():
             from agent.data import connect
             try:
                 fresh = Agent(connect(serving_file()))
+                if getattr(fresh, "llm", None) is not None:
+                    metered(fresh.llm)
                 cov, held, years = _coverage(fresh), _directory(fresh), _reports(fresh)   # once here, before any question uses the connection
                 _agent, _covered[:] = fresh, [cov, held]
                 _report_years.clear()
@@ -267,9 +299,10 @@ async def ask(request: Request):
     def work():
         ag = agent()
         prev = recall(conversation)
+        _spent.models = {}
         reply = ag.follow(question.strip(), prev, currency=currency)
         cid = remember(reply, conversation if prev is not None else None)
-        return reply_json(reply, ag, cid)
+        return {**reply_json(reply, ag, cid), "spent": _spent.models}
 
     return JSONResponse(await run_in_threadpool(work))
 

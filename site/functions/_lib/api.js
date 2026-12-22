@@ -1,7 +1,8 @@
 // Folio's API (api.py on Render), as the site's Functions call it.
 //
 // Env (Pages project settings): FOLIO_API, the API's address (https://folio-api-2nx7.onrender.com); API_SECRET, the
-// shared secret the API checks (X-Folio-Key), never sent to the browser; TURNSTILE_SECRET, the bot check's secret.
+// shared secret the API checks (X-Folio-Key), never sent to the browser; TURNSTILE_SECRET, the bot check's secret;
+// ANALYTICS_TOKEN (optional), the private analytics' key (report.js).
 
 export const CURRENCIES = ["EUR", "USD", "GBP", "CHF", "SEK", "DKK", "NOK", "PLN", "JPY"];   // as api.py accepts
 export const MAX_CHARS = 500;
