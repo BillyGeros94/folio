@@ -23,7 +23,8 @@ window.track = function () {};   // stays harmless when counting is off
   function send(data) { try { navigator.sendBeacon(to, JSON.stringify(data)); } catch (e) { /* never disturb the page */ } }
   function id() { return Math.random().toString(36).slice(2, 10) + Date.now().toString(36); }
 
-  window.track = function (name) { send({ t: "action", id: view ? view.id : "", n: String(name).toLowerCase().replace(/[^a-z0-9. -]+/g, " ").trim().slice(0, 40) }); };
+  // ms (optional): how long it took, for work done on the visitor's own device
+  window.track = function (name, ms) { send({ t: "action", id: view ? view.id : "", ms: typeof ms === "number" ? Math.round(ms) : undefined, n: String(name).toLowerCase().replace(/[^a-z0-9. -]+/g, " ").trim().slice(0, 40) }); };
   // counted without extra code: anything marked data-track="name", downloads, email links and links to other sites
   addEventListener("click", function (e) {
     var a = e.target.closest && e.target.closest("[data-track], a[href]");
