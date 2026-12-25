@@ -5,7 +5,9 @@ name: update
 
 on:
   schedule:
-    - cron: "30 22 * * 1-5"        # weekdays after the US close (D16); each step fetches only what is due (D55)
+    # weekdays after the US close (D16); each step fetches only what is due (D55). The analytics Worker starts the same
+    # update at the same time, because GitHub often starts it hours late: this one runs only if that one did not succeed
+    - cron: "30 22 * * 1-5"
   workflow_dispatch:
 
 concurrency:
@@ -31,17 +33,27 @@ jobs:
       - name: Note the time
         run: echo "JOB_STARTED=$(date +%s)" >> "$GITHUB_ENV"
       - uses: actions/checkout@v5
+      - name: Is tonight's update already done?
+        id: tonight
+        if: github.event_name == 'schedule'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python3 tools/tonight.py >> "$GITHUB_OUTPUT"
       - uses: actions/setup-python@v6
+        if: steps.tonight.outputs.done != 'yes'
         with:
           python-version: "3.13"
           cache: pip
           cache-dependency-path: requirements*.txt
       - name: Install
+        if: steps.tonight.outputs.done != 'yes'
         run: pip install -r requirements-pipeline.txt    # the app's packages and the pipeline's (D113)
       - name: Pull the data
+        if: steps.tonight.outputs.done != 'yes'
         run: python tools/hf_sync.py pull
       - name: Update
         id: update
+        if: steps.tonight.outputs.done != 'yes'
         run: python -m pipeline.update
       # a stopped update: its check reports go to the private dataset (failed-runs/), never to the public run page
       # (D54); the dataset's data is not touched
@@ -50,9 +62,10 @@ jobs:
         continue-on-error: true
         run: python tools/hf_sync.py failed --message "$(date -u +%Y-%m-%dT%H%MZ)-run${{ github.run_number }}"
       - name: Push what changed
+        if: steps.tonight.outputs.done != 'yes'
         run: python tools/hf_sync.py push --message "update $(date -u +%Y-%m-%dT%H:%MZ)"
       - name: Summary (aggregate numbers only)
-        if: always()
+        if: always() && steps.tonight.outputs.done != 'yes'
         run: |
           {
             echo "### Update $(date -u +%Y-%m-%d)"
@@ -64,7 +77,7 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
       # tells the private analytics how the update ended, so a failure or a silence is noticed; it can never cause one
       - name: Report to the analytics
-        if: always()
+        if: always() && steps.tonight.outputs.done != 'yes'
         continue-on-error: true
         env:
           ANALYTICS_TOKEN: ${{ secrets.ANALYTICS_TOKEN }}

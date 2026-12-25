@@ -74,6 +74,7 @@ def sandbox(tmp_path, monkeypatch):
     monkeypatch.setattr(update.paths, "ESEF_MANIFEST", tmp_path / "esef_manifest.csv")      # never the real data
     monkeypatch.setattr(update.update_report, "ROOT", tmp_path / "updates")
     monkeypatch.setattr(update, "EXTREMES_FILE", tmp_path / "extremes.txt")
+    monkeypatch.setattr(update, "ESEF_NOTE", tmp_path / "esef_refresh.txt")
     monkeypatch.setattr(build_cache, "STORE", tmp_path / "fingerprints.csv")
     monkeypatch.setattr(build_cache, "RULES_STORE", tmp_path / "rules.txt")
     monkeypatch.setattr(build_cache, "rules_fingerprint", lambda: "R1")
@@ -104,6 +105,20 @@ def stop(msg="failed"):
     def f():
         raise update.UpdateStopped(msg)
     return f
+
+
+def test_the_summary_says_how_many_european_lists_were_asked_for(sandbox):
+    """The step's own line reaches the summary, and an old one from the last update never does."""
+    note = update.ESEF_NOTE
+    note.write_text("old line\n")
+    sandbox.actions["pipeline.review_esef_reports"] = lambda: note.write_text("European filings lists asked for: 3 of 6\n")
+    sandbox.actions["pipeline.build_financials"] = stop()
+    update.main([])
+    assert "European filings lists asked for: 3 of 6" in sandbox.summary()
+    note.write_text("old line\n")
+    sandbox.actions.pop("pipeline.review_esef_reports")
+    update.main([])
+    assert "old line" not in sandbox.summary()
 
 
 def test_a_held_company_with_unchanged_inputs_is_not_built_again(sandbox, monkeypatch):

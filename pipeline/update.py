@@ -107,6 +107,7 @@ SECOND_PASS = ["pipeline.fetch_esef_universe", "--second-pass"]    # --universe:
 VERIFY = ["pipeline.verify_files"]                                   # damaged files (a crash): before and after downloads
 SERVING = ["pipeline.build_serving"]                                 # after publishing: the agent's database (D66)
 EXTREMES = ["pipeline.extremes"]                                     # after publishing: the edges, where errors show
+ESEF_NOTE = Path("data/checks/esef_refresh.txt")                     # written by fetch_esef_universe --refresh-due
 EXTREMES_FILE = Path("data/checks/update_extremes.txt")
 UNIVERSE_FILES = [paths.UNIVERSE, paths.UNIVERSE_CANDIDATES, paths.SEC_UNIVERSE]
 MAX_LEFT = {"European": 25, "SEC": 40}
@@ -459,10 +460,13 @@ def main(argv: list[str] | None = None) -> int:
             uni_saved = False                          # accepted: the new list stays
             UNI_CHANGING.unlink(missing_ok=True)
         if not args.no_fetch:
+            ESEF_NOTE.unlink(missing_ok=True)          # never the last update's line
             for step in FETCH_STEPS:
                 run(*step)
                 if args.universe and step == FETCH_STEPS[0]:
                     run(*SECOND_PASS)
+            if ESEF_NOTE.exists():
+                lines.append(ESEF_NOTE.read_text(encoding="utf-8").strip())
             run(*VERIFY)                               # every file the build reads is whole, or the update stops here
         snapshot()
         old_fp = _fingerprints(BACKUP / build_cache.STORE.name)

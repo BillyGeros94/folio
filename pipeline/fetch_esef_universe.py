@@ -30,6 +30,10 @@ Update (--refresh-due, D55): the filings list of a company with a report due is 
 (its next year end plus 4 months has passed, up to 24 months; and every company with no annual
 report yet). A refreshed list only adds filings, and a company with annual reports keeps the
 year-end month they have, so a new half-year filing cannot switch it to another month.
+The site can be very slow (24 December 2026: over 5 hours for 441 lists, and the whole update ran out
+of time before the prices). So the lists are read for at most REFRESH_MINUTES, the ones read longest
+ago first; the rest keep the list they have and come first next time. The site being down ends the
+reading in the same way, instead of the update. What was read is in REFRESH_NOTE, for the summary.
 
 Run from the repo root:  python -m pipeline.fetch_esef_universe [--second-pass | --fill-gaps | --refresh-due]
 """
@@ -37,6 +41,7 @@ Run from the repo root:  python -m pipeline.fetch_esef_universe [--second-pass |
 import argparse
 import csv
 import json
+import os
 from collections import Counter
 import logging
 import sys
@@ -66,6 +71,8 @@ PAUSE_SECONDS = 1.5
 DOWN_AFTER = 5                # failures in a row before the site counts as down (each costs minutes of retries)
 DUE_AFTER_MONTHS = 4          # D55: a report is looked for from 4 months after the year end ...
 GIVE_UP_MONTHS = 24           # ... until 24 months after it (later: the company stopped filing here)
+REFRESH_MINUTES = 90          # --refresh-due: no list is read again after this; the rest wait for the next update
+REFRESH_NOTE = Path("data/checks/esef_refresh.txt")      # one line for the update's summary
 MANIFEST_COLS = ["yf_ticker", "lei", "country", "period_end", "fxo_id", "filing_country", "date_added", "json_url",
                  "fy_month", "fy_month_source", "facts", "facts_nondimensional", "json_mb", "parquet_kb",
                  "annual_check", "file", "status", "error"]
@@ -135,6 +142,20 @@ def due_leis(manifest: pd.DataFrame, leis, today: date) -> set:
         if nxt + pd.DateOffset(months=DUE_AFTER_MONTHS) <= today < nxt + pd.DateOffset(months=GIVE_UP_MONTHS):
             out.add(lei)
     return out
+
+
+def last_read(lei: str) -> float:
+    """When the company's filings list was last asked for (0: never)."""
+    path = INDEX_DIR / f"{lei}.json"
+    return path.stat().st_mtime if path.exists() else 0.0
+
+
+def asked_now(lei: str) -> None:
+    """A list the site did not give goes to the back of the queue too: a few companies that always fail must
+    not stand first at every update."""
+    path = INDEX_DIR / f"{lei}.json"
+    if path.exists():
+        os.utime(path)
 
 
 def known_months(manifest: pd.DataFrame) -> dict:
@@ -309,15 +330,33 @@ def main(argv: list[str] | None = None) -> int:
         due = set(u.lei) if args.refresh_all else due_leis(m, u.lei, date.today())
         months = known_months(m)
         log.info("update: %d companies' filings lists are read again", len(due))
+    waiting = args.refresh_due and bool(due)               # the time limit is for the update only
+    if waiting:                                           # the longest waiting first, then the rest by size as before
+        age = {lei: last_read(lei) for lei in due}
+        u = u.assign(_due=~u.lei.isin(due), _read=u.lei.map(age).fillna(0)).sort_values(
+            ["_due", "_read"], kind="stable").drop(columns=["_due", "_read"])
+    until = time.monotonic() + REFRESH_MINUTES * 60
+    asked, left, why = set(), set(), ""      # sets: a company can have two tickers
     session = make_session()
     streak = Streak(DOWN_AFTER, "filings.xbrl.org")
     try:
         for i, c in enumerate(u.itertuples(), 1):
-            fetched = c.lei in due or not (INDEX_DIR / f"{c.lei}.json").exists()      # a cached list proves nothing
+            cached = (INDEX_DIR / f"{c.lei}.json").exists()
+            refresh = c.lei in due
+            if refresh and waiting and time.monotonic() >= until:
+                why = "time limit"
+                left.add(c.lei)
+                if not cached:
+                    continue
+                refresh = False                         # the list it has; it comes first next time
+            fetched = refresh or not cached             # a cached list proves nothing
+            if refresh:
+                asked.add(c.lei)
             try:
-                filings = list_filings_cached(session, c.lei, refresh=c.lei in due)
+                filings = list_filings_cached(session, c.lei, refresh=refresh)
             except NETWORK_ERRORS as e:
                 log.warning("%s %s: listing failed: %s", c.yf_ticker, c.lei, e)
+                asked_now(c.lei)
                 streak.failed(e)
                 continue
             except Exception as e:
@@ -346,8 +385,16 @@ def main(argv: list[str] | None = None) -> int:
             if i % 50 == 0:
                 log.info("%d/%d companies processed", i, len(u))
     except SourceDown as e:
-        log.error("stopped: %s", e)
-        return 1
+        if not waiting:
+            log.error("stopped: %s", e)
+            return 1
+        log.warning("%s: the filings lists wait for the next update", e)
+        left, why = due - asked, "the site did not answer"
+    if waiting:
+        note = f"European filings lists asked for: {len(asked)} of {len(due)}" + (f" ({why}); the other {len(left)} come first next time" if left else "")
+        log.info(note)
+        REFRESH_NOTE.parent.mkdir(parents=True, exist_ok=True)
+        write_text(REFRESH_NOTE, note + "\n", encoding="utf-8")
     log.info("done: %d companies", len(u))
     return 0
 

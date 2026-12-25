@@ -1,5 +1,8 @@
 """A source or the network down: download loops stop after a few failures in a row (not after hours
 of retries per item), and an outage leaves nothing behind that would stop a later retry."""
+import json
+import os
+
 import pandas as pd
 import pytest
 import requests
@@ -44,6 +47,80 @@ def test_esef_listing_outage_stops_after_five(tmp_path, monkeypatch):
     assert fu.main([]) == 1
     assert len(calls) == fu.DOWN_AFTER
     assert not (tmp_path / "m.csv").exists()                     # nothing recorded
+
+
+def _due(tmp_path, monkeypatch, n=6, minutes_each=0, fails=()):
+    """n companies, all due, T0 read longest ago; each list takes minutes_each. Returns the companies asked, in order."""
+    _esef(tmp_path, monkeypatch, n)
+    monkeypatch.setattr(fu, "REFRESH_NOTE", tmp_path / "checks" / "note.txt")
+    (tmp_path / "index").mkdir()
+    for i in range(n):
+        p = tmp_path / "index" / f"L{i}.json"
+        p.write_text(json.dumps([]))
+        os.utime(p, (1000 + i, 1000 + i))
+    pd.DataFrame({"yf_ticker": ["X"], "lei": ["OTHER"], "period_end": ["2024-12-31"], "fxo_id": ["x"], "fy_month": ["12"],
+                  "status": ["ok"], "annual_check": ["annual"]}).to_csv(tmp_path / "m.csv", index=False)
+    clock, asked = [0.0], []
+    monkeypatch.setattr(fu.time, "monotonic", lambda: clock[0])
+
+    def listing(session, lei, refresh=False):
+        if refresh:
+            asked.append(lei)
+            clock[0] += minutes_each * 60
+            if lei in fails:
+                raise requests.ConnectionError("slow")
+            (tmp_path / "index" / f"{lei}.json").write_text("[]")
+        return []
+    monkeypatch.setattr(fu, "list_filings_cached", listing)
+    return asked, clock
+
+
+def test_slow_site_the_lists_stop_at_the_time_limit_and_the_rest_come_first_next_time(tmp_path, monkeypatch):
+    asked, clock = _due(tmp_path, monkeypatch, minutes_each=40)
+    assert fu.main(["--refresh-due"]) == 0
+    assert asked == ["L0", "L1", "L2"]                          # 0, 40 and 80 minutes; at 120 no more
+    assert (tmp_path / "checks" / "note.txt").read_text() == (
+        "European filings lists asked for: 3 of 6 (time limit); the other 3 come first next time\n")
+    asked.clear()
+    assert fu.main(["--refresh-due"]) == 0
+    assert asked == ["L3", "L4", "L5"]
+
+
+def test_fast_site_every_due_list_is_read(tmp_path, monkeypatch):
+    asked, _ = _due(tmp_path, monkeypatch, minutes_each=1)
+    assert fu.main(["--refresh-due"]) == 0
+    assert len(asked) == 6
+    assert (tmp_path / "checks" / "note.txt").read_text() == "European filings lists asked for: 6 of 6\n"
+
+
+def test_a_company_with_two_tickers_counts_once(tmp_path, monkeypatch):
+    _due(tmp_path, monkeypatch, minutes_each=1)
+    u = pd.read_csv(fu.UNIVERSE)
+    pd.concat([u, u.head(1).assign(yf_ticker="T0B")]).to_csv(fu.UNIVERSE, index=False)
+    assert fu.main(["--refresh-due"]) == 0
+    assert (tmp_path / "checks" / "note.txt").read_text() == "European filings lists asked for: 6 of 6\n"
+
+
+def test_a_list_that_fails_goes_to_the_back(tmp_path, monkeypatch):
+    asked, _ = _due(tmp_path, monkeypatch, minutes_each=40, fails=("L0",))
+    fu.main(["--refresh-due"])
+    asked.clear()
+    fu.main(["--refresh-due"])
+    assert asked == ["L3", "L4", "L5"]
+
+
+def test_site_down_during_the_update_the_step_ends_and_the_update_goes_on(tmp_path, monkeypatch):
+    asked, _ = _due(tmp_path, monkeypatch, n=8, fails=[f"L{i}" for i in range(8)])
+    before = (tmp_path / "m.csv").read_bytes()
+    assert fu.main(["--refresh-due"]) == 0
+    assert len(asked) == fu.DOWN_AFTER and (tmp_path / "m.csv").read_bytes() == before
+    assert "5 of 8 (the site did not answer); the other 3" in (tmp_path / "checks" / "note.txt").read_text()
+
+
+def test_the_time_limit_is_for_the_update_only(tmp_path, monkeypatch):
+    asked, _ = _due(tmp_path, monkeypatch, minutes_each=40)
+    assert fu.main(["--refresh-all"]) == 0
+    assert len(asked) == 6 and not (tmp_path / "checks" / "note.txt").exists()
 
 
 def test_esef_download_outage_writes_no_failed_row(tmp_path, monkeypatch):
